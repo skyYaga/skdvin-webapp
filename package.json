@@ -16,17 +16,16 @@
   "dependencies": {
     "@auth0/auth0-vue": "^2.5.0",
     "@mdi/font": "^7.4.47",
-    "@sentry/tracing": "^7.110.1",
-    "@sentry/vue": "^7.110.1",
+    "@sentry/vue": "^11.29.0",
     "axios": "^0.34.0",
     "dompurify": "^3.5.2",
     "luxon": "^3.4.4",
     "pinia": "^2.1.0",
     "typeface-roboto": "^1.1.13",
-    "vue": "^3.4.0",
-    "vue-i18n": "^9.9.0",
-    "vue-router": "^4.2.0",
-    "vuetify": "^3.5.0"
+    "vue": "^3.5.48",
+    "vue-i18n": "^11.5.3",
+    "vue-router": "^4.6.5",
+    "vuetify": "^3.13.8"
   },
   "devDependencies": {
     "@pinia/testing": "^0.1.7",
