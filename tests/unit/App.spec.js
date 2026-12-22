@@ -1,49 +1,22 @@
-import { shallowMount, createLocalVue } from "@vue/test-utils";
-import Vuetify from "vuetify";
-import Vuex from "vuex";
-import App from "@/App.vue";
+import { describe, it, expect } from 'vitest'
+import { mountComponent } from './helpers'
+import App from '@/App.vue'
 
-const localVue = createLocalVue();
+describe('App.vue', () => {
+  it('contains NavBar', async () => {
+    const wrapper = await mountComponent(App)
+    expect(wrapper.html()).toContain('nav')
+  })
 
-localVue.use(Vuex);
-localVue.use(Vuetify);
+  it('contains router-view', async () => {
+    const wrapper = await mountComponent(App)
+    expect(wrapper.findComponent({ name: 'RouterView' }).exists()).toBe(true)
+  })
 
-describe("App.vue", () => {
-  let store;
-  let actions;
-
-  beforeEach(() => {
-    actions = {
-      setLocaleAction: jest.fn(),
-    };
-    store = new Vuex.Store({
-      actions,
-    });
-  });
-  it("contains Navbar", () => {
-    const msg = "navbar";
-    const wrapper = shallowMount(App, {
-      store,
-      localVue,
-      mocks: {
-        $i18n: { locale: "de", t: (message) => message },
-        $t: (message) => message,
-      },
-      stubs: ["router-link", "router-view"],
-    });
-    expect(wrapper.html()).toContain(msg);
-  });
-  it("contains Router View", () => {
-    const msg = "router-view";
-    const wrapper = shallowMount(App, {
-      store,
-      localVue,
-      mocks: {
-        $i18n: { locale: "de", t: (message) => message },
-        $t: (message) => message,
-      },
-      stubs: ["router-link", "router-view"],
-    });
-    expect(wrapper.html()).toContain(msg);
-  });
-});
+  it('contains footer with links', async () => {
+    const wrapper = await mountComponent(App)
+    const html = wrapper.html()
+    expect(html).toContain('footer')
+    expect(html).toContain('skdv.in')
+  })
+})

@@ -1,0 +1,48 @@
+import { vi } from 'vitest'
+import { atob as nodeAtob } from 'buffer'
+
+// jsdom 23+ has a broken atob implementation when Vitest's populateGlobal
+// sets up globals, causing recursive calls that corrupt base64 decoding.
+// Replace it with Node's Buffer-based implementation.
+// See: https://github.com/vitest-dev/vitest/issues/4602
+globalThis.atob = (b64) => nodeAtob(b64)
+
+// CSS.supports is not implemented in jsdom
+global.CSS = {
+  supports: () => false,
+  escape: (ident) => ident,
+}
+
+// ResizeObserver is not available in jsdom
+global.ResizeObserver = vi.fn().mockImplementation(() => ({
+  observe: vi.fn(),
+  unobserve: vi.fn(),
+  disconnect: vi.fn(),
+}))
+
+// IntersectionObserver is not available in jsdom
+global.IntersectionObserver = vi.fn().mockImplementation(() => ({
+  observe: vi.fn(),
+  unobserve: vi.fn(),
+  disconnect: vi.fn(),
+}))
+
+// matchMedia is not available in jsdom
+global.matchMedia = vi.fn().mockImplementation(query => ({
+  matches: false,
+  media: query,
+  onchange: null,
+  addListener: vi.fn(),
+  removeListener: vi.fn(),
+  addEventListener: vi.fn(),
+  removeEventListener: vi.fn(),
+  dispatchEvent: vi.fn(),
+}))
+
+// Suppress Vuetify warnings about missing layout context in tests
+const originalWarn = console.warn.bind(console)
+console.warn = (...args) => {
+  const msg = args[0]
+  if (typeof msg === 'string' && msg.includes('[Vuetify]')) return
+  originalWarn(...args)
+}

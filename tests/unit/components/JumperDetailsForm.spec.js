@@ -1,0 +1,84 @@
+import { describe, it, expect } from 'vitest'
+import { flushPromises } from '@vue/test-utils'
+import { mountComponent, mockAdmin, mockAuthenticatedUser } from '../helpers'
+import JumperDetailsForm from '@/components/JumperDetailsForm.vue'
+
+const mockJumper = {
+  firstName: 'Jane',
+  lastName: 'Doe',
+  dateOfBirth: '1990-05-15',
+  weight: 70,
+}
+
+describe('JumperDetailsForm.vue', () => {
+  it('renders Springer header with jumper number', async () => {
+    const wrapper = await mountComponent(JumperDetailsForm, {
+      props: { jumperNum: 1, bookedJumper: {} },
+    })
+    // Header is hardcoded in German: "Springer*in N"
+    expect(wrapper.find('h3').text()).toContain('Springer')
+    expect(wrapper.find('h3').text()).toContain('1')
+  })
+
+  it('isAdmin is true for admin users', async () => {
+    const wrapper = await mountComponent(JumperDetailsForm, {
+      props: { jumperNum: 1, bookedJumper: {} },
+      auth: mockAdmin(),
+    })
+    expect(wrapper.vm.isAdmin).toBe(true)
+  })
+
+  it('isAdmin is false for regular users', async () => {
+    const wrapper = await mountComponent(JumperDetailsForm, {
+      props: { jumperNum: 1, bookedJumper: {} },
+      auth: mockAuthenticatedUser(),
+    })
+    expect(wrapper.vm.isAdmin).toBe(false)
+  })
+
+  it('populates jumper data from bookedJumper prop on mount', async () => {
+    const wrapper = await mountComponent(JumperDetailsForm, {
+      props: { jumperNum: 1, bookedJumper: mockJumper },
+    })
+    await flushPromises()
+    expect(wrapper.vm.jumper.firstName).toBe('Jane')
+    expect(wrapper.vm.jumper.lastName).toBe('Doe')
+    expect(wrapper.vm.jumper.weight).toBe(70)
+  })
+
+  it('getJumper returns current jumper data', async () => {
+    const wrapper = await mountComponent(JumperDetailsForm, {
+      props: { jumperNum: 1, bookedJumper: mockJumper },
+    })
+    await flushPromises()
+    const jumper = wrapper.vm.getJumper()
+    expect(jumper.firstName).toBe('Jane')
+    expect(jumper.weight).toBe(70)
+  })
+
+  it('renders remove icon in text field append slot for admin users', async () => {
+    // The v-icon lives inside:
+    //   v-menu > #activator scoped slot > v-text-field > #append slot
+    // v-menu is an unregistered custom element in tests and won't render
+    // named/scoped slots on its own — stub it to render its #activator slot.
+    // v-text-field is stubbed to only render the Vuetify 3 'append' slot
+    // (not the removed 'append-outer' slot from Vuetify 2).
+    const vMenuStub = { template: '<div><slot name="activator" :props="{}" /></div>' }
+    const vTextFieldStub = { template: '<div><slot name="append" /></div>' }
+    const wrapper = await mountComponent(JumperDetailsForm, {
+      props: { jumperNum: 1, bookedJumper: {} },
+      auth: mockAdmin(),
+      stubs: { 'v-menu': vMenuStub, 'v-text-field': vTextFieldStub },
+    })
+    expect(wrapper.find('v-icon').exists()).toBe(true)
+  })
+
+  it('emits on-remove-jumper with jumper number when removeJumper is called', async () => {
+    const wrapper = await mountComponent(JumperDetailsForm, {
+      props: { jumperNum: 3, bookedJumper: {} },
+    })
+    wrapper.vm.removeJumper()
+    expect(wrapper.emitted('on-remove-jumper')).toBeTruthy()
+    expect(wrapper.emitted('on-remove-jumper')[0][0]).toBe(3)
+  })
+})

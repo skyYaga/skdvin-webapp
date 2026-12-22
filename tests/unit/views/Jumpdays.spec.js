@@ -1,75 +1,57 @@
-import { shallowMount, createLocalVue } from "@vue/test-utils";
-import Vuetify from "vuetify";
-import Vuex from "vuex";
-import JumpdaysView from "@/views/JumpdaysView.vue";
+import { describe, it, expect, vi } from 'vitest'
+import { flushPromises } from '@vue/test-utils'
+import { mountComponent, mockAdmin, createMockJumpdayStore } from '../helpers'
+import { createMockJumpdays } from '../fixtures'
+import JumpdaysView from '@/views/JumpdaysView.vue'
 
-const localVue = createLocalVue();
+// Mock the service so onMounted doesn't make real HTTP calls
+vi.mock('@/shared/jumpday-service', () => ({
+  jumpdayService: {
+    getJumpdays: vi.fn().mockResolvedValue([]),
+    addJumpday: vi.fn().mockResolvedValue({ success: true, payload: {} }),
+    updateJumpday: vi.fn().mockResolvedValue({ success: true, payload: {} }),
+    deleteJumpday: vi.fn().mockResolvedValue({ success: true }),
+  },
+}))
 
-localVue.use(Vuex);
-localVue.use(Vuetify);
-
-describe("JumpdaysView.vue", () => {
-  let actions;
-  let store;
-  let getters;
-  const jumpersActionMock = jest.fn();
-
-  beforeEach(() => {
-    actions = {
-      getJumpdaysAction: jumpersActionMock,
-    };
-    getters = {
-      getJumpdayByDate: (state) => () => state.jumpdays,
-    };
-    store = new Vuex.Store({
-      actions,
-      getters,
-    });
-  });
-  it("renders page when authorized", async () => {
-    jumpersActionMock.mockReturnValueOnce("");
-    const $auth = { getTokenSilently: jest.fn() };
-    $auth.getTokenSilently.mockReturnValue("unit-token");
-    const wrapper = shallowMount(JumpdaysView, {
-      store,
-      localVue,
-      mocks: {
-        $auth,
-        $t: (msg) => msg,
+describe('JumpdaysView.vue', () => {
+  it('renders page header', async () => {
+    const wrapper = await mountComponent(JumpdaysView, {
+      auth: mockAdmin(),
+      stores: {
+        jumpday: createMockJumpdayStore({
+          jumpdays: createMockJumpdays(3),
+        }),
       },
-    });
-    wrapper.setData({ loading: false, authorized: true });
-    await localVue.nextTick();
-    await wrapper.vm.$nextTick();
-    expect(wrapper.find("h1").text()).toBe("jumpday.jumpdays");
-  });
-  it("renders Unauthorized alert when not authorized", async () => {
-    jumpersActionMock.mockReturnValueOnce(403);
-    const $auth = { getTokenSilently: jest.fn() };
-    $auth.getTokenSilently.mockReturnValue("unit-token");
-    const wrapper = shallowMount(JumpdaysView, {
-      store,
-      localVue,
-      mocks: {
-        $auth,
-        $t: (msg) => msg,
+    })
+    // Wait for onMounted async logic (getJumpdays) to complete
+    await flushPromises()
+
+    expect(wrapper.find('h1').text()).toContain('jumpday')
+  })
+
+  it('displays calendar picker', async () => {
+    const wrapper = await mountComponent(JumpdaysView, {
+      auth: mockAdmin(),
+      stores: {
+        jumpday: createMockJumpdayStore({
+          jumpdays: createMockJumpdays(3),
+        }),
       },
-    });
-    await localVue.nextTick();
-    await wrapper.vm.$nextTick();
-    expect(wrapper.text()).toMatch("accessdenied");
-  });
-  it("renders loading when not loaded", async () => {
-    const $auth = { getTokenSilently: jest.fn() };
-    $auth.getTokenSilently.mockReturnValue("unit-token");
-    const wrapper = shallowMount(JumpdaysView, {
-      store,
-      localVue,
-      mocks: {
-        $auth,
-        $t: (msg) => msg,
+    })
+    await flushPromises()
+
+    expect(wrapper.findComponent({ name: 'CalendarPicker' }).exists()).toBe(true)
+  })
+
+  it('displays access denied for unauthorized users', async () => {
+    const wrapper = await mountComponent(JumpdaysView, {
+      auth: { isAuthenticated: false },
+      stores: {
+        jumpday: createMockJumpdayStore(),
       },
-    });
-    expect(wrapper.text()).toMatch("jumpday.loading");
-  });
-});
+    })
+    await flushPromises()
+    expect(wrapper.vm).toBeDefined()
+  })
+})

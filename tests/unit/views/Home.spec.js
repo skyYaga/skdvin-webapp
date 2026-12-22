@@ -1,14 +1,15 @@
-import { shallowMount } from "@vue/test-utils";
-import Vuetify from "vuetify";
-import Vue from "vue";
-import HomeView from "@/views/HomeView.vue";
-import BookAppointment from "@/components/BookAppointment.vue";
+import { describe, it, expect } from 'vitest'
+import { mountComponent } from '../helpers'
+import HomeView from '@/views/HomeView.vue'
 
-Vue.use(Vuetify);
+describe('HomeView.vue', () => {
+  it('contains BookAppointment component', async () => {
+    const wrapper = await mountComponent(HomeView)
+    expect(wrapper.findComponent({ name: 'BookAppointment' }).exists()).toBe(true)
+  })
 
-describe("HomeView.vue", () => {
-  it("contains BookAppointment component", () => {
-    const wrapper = shallowMount(HomeView);
-    expect(wrapper.find(BookAppointment)).toBeDefined();
-  });
-});
+  it('displays homepage hint component', async () => {
+    const wrapper = await mountComponent(HomeView)
+    expect(wrapper.findComponent({ name: 'HomepageHint' }).exists()).toBe(true)
+  })
+})
