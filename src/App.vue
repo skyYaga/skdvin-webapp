@@ -11,7 +11,7 @@
             :href="link.url"
             target="_blank"
             rel="noopener noreferrer"
-            text
+            variant="text"
             rounded
             class="mt-2"
           >
@@ -24,66 +24,92 @@
         </v-row>
       </v-footer>
     </v-main>
-    <v-overlay :value="overlay">
+    <v-overlay v-model="overlay">
       <v-progress-circular indeterminate size="64"></v-progress-circular>
     </v-overlay>
   </v-app>
 </template>
 
-<script>
+<script setup>
+import { ref, onMounted, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useLocale } from 'vuetify';
 import NavBar from "@/components/NavBar.vue";
-import { mapActions, mapState } from "vuex";
+import { useSettingsStore } from "@/stores/settings";
+import { useAppointmentsStore } from "@/stores/appointments";
 
-export default {
-  name: "App",
-  components: { NavBar },
-  data: function () {
-    return {
-      overlay: false,
-      links: [
-        {
-          url: "https://skdv.in/datenschutzerklaerung/",
-          name: "privacyStatement",
-        },
-        {
-          url: "https://skdv.in/impressum/",
-          name: "imprint",
-        },
-      ],
-    };
+const { locale } = useI18n();
+const { current: vuetifyLocale } = useLocale();
+const settingsStore = useSettingsStore();
+const appointmentsStore = useAppointmentsStore();
+
+// Sync vue-i18n locale with Vuetify locale
+watch(locale, (newLocale) => {
+  vuetifyLocale.value = newLocale;
+}, { immediate: true });
+
+const overlay = ref(false);
+const links = [
+  {
+    url: "https://skdv.in/datenschutzerklaerung/",
+    name: "privacyStatement",
   },
-  computed: { ...mapState(["settings"]) },
-  async created() {
-    this.overlay = true;
-    this.setLocaleAction(this.$i18n.locale);
-    await this.loadCommonSettings();
-    if (
-      typeof this.settings.commonSettings !== "undefined" &&
-      "dropzone" in this.settings.commonSettings
-    ) {
-      document.title = this.settings.commonSettings.dropzone.name;
-    }
-    this.overlay = false;
+  {
+    url: "https://skdv.in/impressum/",
+    name: "imprint",
   },
-  methods: {
-    ...mapActions(["setLocaleAction", "getCommonSettingsAction"]),
-    // Log the user in
-    login() {
-      this.$auth.loginWithRedirect();
-    },
-    // Log the user out
-    logout() {
-      this.$auth.logout({
-        returnTo: window.location.origin,
-      });
-    },
-    async loadCommonSettings() {
-      await this.getCommonSettingsAction();
-    },
-  },
+];
+
+const loadCommonSettings = async () => {
+  await settingsStore.getCommonSettings(locale.value);
 };
+
+onMounted(async () => {
+  overlay.value = true;
+  appointmentsStore.setLocale(locale.value);
+  await loadCommonSettings();
+  if (
+    typeof settingsStore.commonSettings !== "undefined" &&
+    "dropzone" in settingsStore.commonSettings
+  ) {
+    document.title = settingsStore.commonSettings.dropzone.name;
+  }
+  overlay.value = false;
+});
 </script>
 
 <style lang="sass">
 @import '../node_modules/typeface-roboto/index.css'
+</style>
+
+<style>
+/* Override default link colors to match theme */
+a {
+  color: #f44336 !important; /* Primary red color */
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* Ensure router-link active state uses primary color */
+.router-link-active {
+  color: #f44336 !important;
+}
+
+/* Keep navigation menu items black and smaller font size */
+.v-list-item-title {
+  color: rgba(0, 0, 0, 0.87) !important;
+  font-size: 0.875rem !important;
+}
+
+.v-navigation-drawer a {
+  color: rgba(0, 0, 0, 0.87) !important;
+}
+
+/* Reduce icon size in navigation drawer to match v2 */
+.v-navigation-drawer .v-list-item__prepend > .v-icon {
+  font-size: 1.5rem;
+}
 </style>

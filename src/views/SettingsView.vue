@@ -14,24 +14,24 @@
   >
 </template>
 
-<script>
-import { mapActions } from "vuex";
+<script setup>
+import { ref, onMounted } from "vue";
+import { useAuth0 } from "@auth0/auth0-vue";
+import { useSettingsStore } from "@/stores/settings";
 
-export default {
-  data: () => ({
-    settings: {},
-  }),
-  async created() {
-    await this.loadSettings();
-  },
-  methods: {
-    ...mapActions(["getSettingsAction"]),
-    async loadSettings() {
-      let result = await this.getSettingsAction(
-        await this.$auth.getTokenSilently()
-      );
-      this.settings = result.payload;
-    },
-  },
-};
+const auth = useAuth0();
+const settingsStore = useSettingsStore();
+
+const settings = ref({});
+
+async function loadSettings() {
+  let result = await settingsStore.getSettings(
+    await auth.getAccessTokenSilently()
+  );
+  settings.value = result.payload;
+}
+
+onMounted(async () => {
+  await loadSettings();
+});
 </script>

@@ -1,33 +1,29 @@
-import Vue from "vue";
-import Router from "vue-router";
+import { createRouter, createWebHistory } from "vue-router";
 import HomeView from "./views/HomeView.vue";
 import { authGuard } from "./auth/authGuard";
 import i18n from "./i18n.js";
 import RouterView from "./components/RouterView";
 
-Vue.use(Router);
-
 const parseProps = (r) => ({ id: parseInt(r.params.id) });
 
-let router = new Router({
-  mode: "history",
-  base: process.env.BASE_URL,
+const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
       path: "/:lang",
       component: RouterView,
       beforeEnter(to, from, next) {
         const lang = to.params.lang;
-        if (!i18n.availableLocales.includes(lang)) return next("de");
-        if (i18n.locale !== lang) {
-          i18n.locale = lang;
+        if (!i18n.global.availableLocales.includes(lang)) return next("de");
+        if (i18n.global.locale.value !== lang) {
+          i18n.global.locale.value = lang;
         }
         return next();
       },
       children: [
         {
           path: "",
-          redirect: "/" + i18n.locale + "/home",
+          redirect: () => "/" + i18n.global.locale.value + "/home",
         },
         {
           path: "home",
@@ -113,12 +109,12 @@ let router = new Router({
       ],
     },
     {
-      path: "*",
+      path: "/:pathMatch(.*)*",
       redirect: "/de",
     },
   ],
   scrollBehavior() {
-    return { x: 0, y: 0, behavior: "smooth" };
+    return { left: 0, top: 0, behavior: "smooth" };
   },
 });
 

@@ -3,28 +3,28 @@
     <v-form ref="form">
       <v-row>
         <v-checkbox
-          :input-value="assignment.assigned"
+          :model-value="assignment.assigned"
           :readonly="!isEditable"
           :disabled="!isEditable"
           :label="$d(getDate(day), 'dateYearMonthDayWeekdayLong')"
-          @change="updateAssignment('assigned', $event)"
+          @update:model-value="updateAssignment('assigned', $event)"
         ></v-checkbox
       ></v-row>
       <v-row>
         <v-checkbox
           v-if="assignment.assigned"
-          :input-value="assignment.allday"
+          :model-value="assignment.allday"
           :readonly="!isEditable"
           :disabled="!isEditable"
           class="pl-5 mt-n4"
           :label="$t('allDay')"
-          @change="updateAssignment('allday', $event)"
+          @update:model-value="updateAssignment('allday', $event)"
         ></v-checkbox
       ></v-row>
       <v-row v-if="assignment.assigned && !assignment.allday">
         <v-col :lg="6" :sm="12">
           <v-text-field
-            :value="assignment.from"
+            :model-value="assignment.from"
             class="pl-2 mt-n7"
             :label="$t('from')"
             placeholder="HH:MM"
@@ -32,12 +32,12 @@
             :readonly="!isEditable"
             :disabled="!isEditable"
             :rules="rules"
-            @input="updateAssignment('from', $event)"
+            @update:model-value="updateAssignment('from', $event)"
           ></v-text-field>
         </v-col>
         <v-col :lg="6" :sm="12">
           <v-text-field
-            :value="assignment.to"
+            :model-value="assignment.to"
             class="pl-2 mt-n7"
             :label="$t('to')"
             placeholder="HH:MM"
@@ -45,7 +45,7 @@
             :readonly="!isEditable"
             :disabled="!isEditable"
             :rules="rules"
-            @input="updateAssignment('to', $event)"
+            @update:model-value="updateAssignment('to', $event)"
           ></v-text-field>
         </v-col>
       </v-row>
@@ -53,15 +53,15 @@
         <v-col>
           <v-textarea
             v-if="assignment.assigned"
-            :value="assignment.note"
+            :model-value="assignment.note"
             class="pl-2 mt-n5"
             :label="$t('notes')"
             :readonly="!isEditable"
             :disabled="!isEditable"
             rows="1"
-            outlined
+            variant="outlined"
             auto-grow
-            @input="updateAssignment('note', $event)"
+            @update:model-value="updateAssignment('note', $event)"
           ></v-textarea>
         </v-col>
       </v-row>
@@ -69,93 +69,98 @@
   </v-container>
 </template>
 
-<script>
+<script setup>
+import { ref, computed, watch, onMounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { DateTime } from "luxon";
 
-export default {
-  name: "AssignmentSelectionPanel",
-  props: {
-    assignment: {
-      type: Object,
-      default: () => {},
-    },
-    day: {
-      type: String,
-      default: () => DateTime().now().toJSDate(),
-    },
-    selfAssign: { type: Boolean, default: false },
-    selfAssignmentMode: { type: String, default: "" },
+const props = defineProps({
+  assignment: {
+    type: Object,
+    default: () => ({}),
   },
-  data: () => ({
-    initiallyAssigned: false,
-  }),
-  computed: {
-    isEditable() {
-      if (!this.selfAssign) {
-        return true;
-      }
-      if (this.selfAssign && this.selfAssignmentMode === "WRITE_DELETE") {
-        return true;
-      }
-      if (this.selfAssign && this.selfAssignmentMode === "NODELETE") {
-        if (!this.initiallyAssigned) {
-          return true;
-        }
-      }
-      return false;
-    },
-    rules() {
-      const rules = [];
+  day: {
+    type: String,
+    default: () => DateTime.now().toJSDate(),
+  },
+  selfAssign: { type: Boolean, default: false },
+  selfAssignmentMode: { type: String, default: "" },
+});
 
-      const rule = (v) =>
-        v === null ||
-        v === "" ||
-        (v !== null &&
-          /[0-9]{2}:[0-9]{2}/.test(v) &&
-          DateTime.fromISO(v).isValid) ||
-        this.$t("rules.invalidTime");
-      rules.push(rule);
+const emit = defineEmits(['update-assignment']);
 
-      if (
-        this.assignment.from !== null &&
-        this.assignment.to !== null &&
-        this.assignment.from !== "" &&
-        this.assignment.to !== ""
-      ) {
-        const beforeRule = () =>
-          DateTime.fromISO(this.assignment.from) <
-            DateTime.fromISO(this.assignment.to) ||
-          this.$t("rules.fromSmallerTo");
-        rules.push(beforeRule);
-      }
+const { t } = useI18n();
 
-      return rules;
-    },
-  },
-  watch: {
-    "assignment.from": "validateField",
-    "assignment.to": "validateField",
-  },
-  created() {
-    this.initiallyAssigned = this.assignment.assigned;
-  },
-  methods: {
-    getDate(date) {
-      return DateTime.fromISO(date).toJSDate();
-    },
-    allowedStep: (m) => m % 15 === 0,
-    updateAssignment(field, value) {
-      let tmpAssignment = JSON.parse(JSON.stringify(this.assignment));
-      tmpAssignment[field] = value;
-      if (tmpAssignment.allday) {
-        tmpAssignment.from = null;
-        tmpAssignment.to = null;
-      }
-      this.$emit("update-assignment", this.day, tmpAssignment);
-    },
-    validateField() {
-      this.$refs.form.validate();
-    },
-  },
+const form = ref(null);
+const initiallyAssigned = ref(false);
+
+const isEditable = computed(() => {
+  if (!props.selfAssign) {
+    return true;
+  }
+  if (props.selfAssign && props.selfAssignmentMode === "WRITE_DELETE") {
+    return true;
+  }
+  if (props.selfAssign && props.selfAssignmentMode === "NODELETE") {
+    if (!initiallyAssigned.value) {
+      return true;
+    }
+  }
+  return false;
+});
+
+const rules = computed(() => {
+  const rulesArray = [];
+
+  const rule = (v) =>
+    v === null ||
+    v === "" ||
+    (v !== null &&
+      /[0-9]{2}:[0-9]{2}/.test(v) &&
+      DateTime.fromISO(v).isValid) ||
+    t("rules.invalidTime");
+  rulesArray.push(rule);
+
+  if (
+    props.assignment.from !== null &&
+    props.assignment.to !== null &&
+    props.assignment.from !== "" &&
+    props.assignment.to !== ""
+  ) {
+    const beforeRule = () =>
+      DateTime.fromISO(props.assignment.from) <
+        DateTime.fromISO(props.assignment.to) ||
+      t("rules.fromSmallerTo");
+    rulesArray.push(beforeRule);
+  }
+
+  return rulesArray;
+});
+
+const getDate = (date) => {
+  return DateTime.fromISO(date).toJSDate();
 };
+
+const allowedStep = (m) => m % 15 === 0;
+
+const updateAssignment = (field, value) => {
+  let tmpAssignment = JSON.parse(JSON.stringify(props.assignment));
+  tmpAssignment[field] = value;
+  if (tmpAssignment.allday) {
+    tmpAssignment.from = null;
+    tmpAssignment.to = null;
+  }
+  emit("update-assignment", props.day, tmpAssignment);
+};
+
+const validateField = () => {
+  form.value?.validate();
+};
+
+watch(() => props.assignment.from, validateField);
+watch(() => props.assignment.to, validateField);
+
+onMounted(() => {
+  initiallyAssigned.value = props.assignment.assigned;
+});
 </script>

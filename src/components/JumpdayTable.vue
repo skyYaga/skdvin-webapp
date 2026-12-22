@@ -1,18 +1,18 @@
 <template>
   <div v-if="jumpday.jumping" fluid>
-    <v-row dense>
+    <v-row>
       <v-col v-for="slot in jumpday.slots" :key="slot.time" :lg="4" :md="6">
         <v-card>
           <v-card-title>{{ slot.time }}</v-card-title>
 
-          <v-simple-table>
+          <v-table>
             <template #default>
               <thead>
                 <tr>
                   <th scope="col" class="text-left"></th>
-                  <th scope="col" class="text-left">Slots</th>
-                  <th scope="col" class="text-left">Gebucht</th>
-                  <th scope="col" class="text-left">Frei</th>
+                  <th scope="col" class="text-left" style="width: 110px">{{ $t("slot.slots") }}</th>
+                  <th scope="col" class="text-left">{{ $t("booked") }}</th>
+                  <th scope="col" class="text-left">{{ $t("free") }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -72,7 +72,7 @@
                 </tr>
               </tbody>
             </template>
-          </v-simple-table>
+          </v-table>
           <v-card-actions
             ><v-spacer></v-spacer
             ><v-icon
@@ -91,52 +91,59 @@
   </div>
 </template>
 
-<script>
-export default {
-  props: {
-    jumpday: {
-      type: Object,
-      default: function () {
-        return {};
-      },
+<script setup>
+import { useI18n } from "vue-i18n";
+
+const props = defineProps({
+  jumpday: {
+    type: Object,
+    default: function () {
+      return {};
     },
   },
-  methods: {
-    calculateItems(minCount) {
-      if (typeof minCount !== "undefined") {
-        return [...Array(11).keys()].filter(
-          (key) => key > 0 && key >= minCount
-        );
-      }
-      return [...Array(11).keys()].filter((key) => key > 0);
-    },
-    calculateItemsZero(minCount) {
-      if (typeof minCount !== "undefined") {
-        return [...Array(11).keys()].filter((key) => key >= minCount);
-      }
-      return [...Array(11).keys()];
-    },
-    deleteSlot(slot) {
-      let tmpJumpday = JSON.parse(JSON.stringify(this.jumpday));
-      tmpJumpday.slots = tmpJumpday.slots.filter((s) => s.time !== slot.time);
-      this.$emit("update-jumpday", tmpJumpday);
-    },
-    lessVideoThanTandemRule(slot) {
-      if (
-        slot.tandemTotal < slot.picOrVidTotal ||
-        slot.tandemTotal < slot.picAndVidTotal ||
-        slot.tandemTotal < slot.handcamTotal
-      ) {
-        return this.$t("rules.moreVideoThanTandemSlots");
-      }
-      return true;
-    },
-    lessPicAndVidThanPicOrVidRule(slot) {
-      if (slot.picOrVidTotal < slot.picAndVidTotal) {
-        return this.$t("rules.morePicAndVidThanPicOrVidSlots");
-      }
-      return true;
-    },
-  },
-};
+});
+
+const emit = defineEmits(["update-jumpday"]);
+
+const { t } = useI18n();
+
+function calculateItems(minCount) {
+  if (typeof minCount !== "undefined") {
+    return [...Array(11).keys()].filter(
+      (key) => key > 0 && key >= minCount
+    );
+  }
+  return [...Array(11).keys()].filter((key) => key > 0);
+}
+
+function calculateItemsZero(minCount) {
+  if (typeof minCount !== "undefined") {
+    return [...Array(11).keys()].filter((key) => key >= minCount);
+  }
+  return [...Array(11).keys()];
+}
+
+function deleteSlot(slot) {
+  let tmpJumpday = JSON.parse(JSON.stringify(props.jumpday));
+  tmpJumpday.slots = tmpJumpday.slots.filter((s) => s.time !== slot.time);
+  emit("update-jumpday", tmpJumpday);
+}
+
+function lessVideoThanTandemRule(slot) {
+  if (
+    slot.tandemTotal < slot.picOrVidTotal ||
+    slot.tandemTotal < slot.picAndVidTotal ||
+    slot.tandemTotal < slot.handcamTotal
+  ) {
+    return t("rules.moreVideoThanTandemSlots");
+  }
+  return true;
+}
+
+function lessPicAndVidThanPicOrVidRule(slot) {
+  if (slot.picOrVidTotal < slot.picAndVidTotal) {
+    return t("rules.morePicAndVidThanPicOrVidSlots");
+  }
+  return true;
+}
 </script>

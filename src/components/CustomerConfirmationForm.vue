@@ -25,8 +25,8 @@
           <v-checkbox :rules="[(v) => !!v || $t('rules.privacyPolicy')]"
             ><template #label
               ><div>
-                <i18n
-                  path="privacyPolicy.accept"
+                <i18n-t
+                  keypath="privacyPolicy.accept"
                   tag="label"
                   for="privacyPolicy.privacyPolicy"
                 >
@@ -37,7 +37,7 @@
                     @click.stop
                     >{{ $t("privacyPolicy.privacyPolicy") }}</a
                   >
-                </i18n>
+                </i18n-t>
               </div></template
             ></v-checkbox
           >
@@ -64,67 +64,69 @@
   </div>
 </template>
 
-<script>
-import { mapActions } from "vuex";
+<script setup>
+import { ref, computed } from "vue";
+import { useRouter } from "vue-router";
+import { useAuth0 } from "@auth0/auth0-vue";
+import { useAppointmentsStore } from "@/stores/appointments";
 import AppointmentDetailsPanel from "./AppointmentDetailsPanel.vue";
 import { roleUtil } from "../shared/roles";
 
-export default {
-  components: {
-    AppointmentDetailsPanel,
-  },
-  props: {
-    appointment: {
-      type: Object,
-      default: function () {
-        return {};
-      },
+const props = defineProps({
+  appointment: {
+    type: Object,
+    default: function () {
+      return {};
     },
   },
-  data: () => ({
-    valid: false,
-    loading: false,
-  }),
-  computed: {
-    isAdminOrModerator() {
-      return roleUtil.isAdminOrModerator(this.$auth);
-    },
-  },
-  methods: {
-    ...mapActions(["addAppointmentAction", "addAdminAppointmentAction"]),
-    async saveAppointment() {
-      this.loading = true;
-      if (this.$refs.form.validate()) {
-        let result;
-        if (roleUtil.isAdminOrModerator(this.$auth)) {
-          result = await this.addAdminAppointmentAction({
-            appointment: this.appointment,
-            token: await this.$auth.getTokenSilently(),
-          });
-        } else {
-          result = await this.addAppointmentAction(this.appointment);
-        }
-        this.onAppointmentSaved(result);
-      }
-      this.loading = false;
-    },
-    onAppointmentSaved(result) {
-      let message = "";
-      if (!result.success) {
-        message = result.message;
-      }
+});
 
-      this.$router.push({
-        name: "appointment-confirm",
-        query: {
-          message: message,
-          noemail: roleUtil.isAdminOrModerator(this.$auth),
-        },
-      });
+const emit = defineEmits(["on-customer-confirmation-back"]);
+
+const router = useRouter();
+const auth = useAuth0();
+const appointmentsStore = useAppointmentsStore();
+
+const valid = ref(false);
+const loading = ref(false);
+const form = ref(null);
+
+const isAdminOrModerator = computed(() => roleUtil.isAdminOrModerator(auth));
+
+async function saveAppointment() {
+  loading.value = true;
+  const { valid } = await form.value.validate();
+  if (valid) {
+    let result;
+    if (roleUtil.isAdminOrModerator(auth)) {
+      result = await appointmentsStore.addAdminAppointment(
+        props.appointment,
+        await auth.getAccessTokenSilently()
+      );
+    } else {
+      result = await appointmentsStore.addAppointment(props.appointment);
+    }
+    onAppointmentSaved(result);
+  }
+  loading.value = false;
+}
+
+function onAppointmentSaved(result) {
+  let message = "";
+  if (!result.success) {
+    message = result.message;
+  }
+
+  router.push({
+    name: "appointment-confirm",
+    query: {
+      message: message,
+      noemail: roleUtil.isAdminOrModerator(auth),
     },
-    back() {
-      this.$emit("on-customer-confirmation-back", this.customer);
-    },
-  },
-};
+  });
+}
+
+function back() {
+  emit("on-customer-confirmation-back", props.customer);
+}
 </script>

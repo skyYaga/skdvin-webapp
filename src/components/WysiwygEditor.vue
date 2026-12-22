@@ -80,7 +80,8 @@
   </div>
 </template>
 
-<script>
+<script setup>
+import { ref, watch, onMounted, onBeforeUnmount } from "vue";
 import { Editor, EditorContent, EditorMenuBar } from "tiptap";
 import {
   Heading,
@@ -94,52 +95,46 @@ import {
   History,
 } from "tiptap-extensions";
 
-export default {
-  components: {
-    EditorMenuBar,
-    EditorContent,
+const props = defineProps({
+  editorHtml: {
+    type: String,
+    default: "",
   },
-  props: {
-    editorHtml: {
-      type: String,
-      default: "",
-    },
-  },
-  data() {
-    return {
-      editor: null,
-    };
-  },
-  watch: {
-    editorHtml(newVal) {
-      this.editor.setContent(newVal, false, { preserveWhitespace: "full" });
-    },
-  },
-  mounted() {
-    this.editor = new Editor({
-      content: this.editorHtml,
-      extensions: [
-        new Heading({ levels: [1, 2, 3] }),
-        new Bold(),
-        new Italic(),
-        new Underline(),
-        new BulletList(),
-        new OrderedList(),
-        new ListItem(),
-        new HorizontalRule(),
-        new History(),
-      ],
-    });
-    this.editor.on("update", ({ getHTML }) => {
-      // get new content on update
-      this.$emit("editor-update", getHTML());
-    });
-  },
-  beforeDestroy() {
-    // Always destroy your editor instance when it's no longer needed
-    this.editor.destroy();
-  },
-};
+});
+
+const emit = defineEmits(["editor-update"]);
+
+const editor = ref(null);
+
+watch(() => props.editorHtml, (newVal) => {
+  editor.value?.setContent(newVal, false, { preserveWhitespace: "full" });
+});
+
+onMounted(() => {
+  editor.value = new Editor({
+    content: props.editorHtml,
+    extensions: [
+      new Heading({ levels: [1, 2, 3] }),
+      new Bold(),
+      new Italic(),
+      new Underline(),
+      new BulletList(),
+      new OrderedList(),
+      new ListItem(),
+      new HorizontalRule(),
+      new History(),
+    ],
+  });
+  editor.value.on("update", ({ getHTML }) => {
+    // get new content on update
+    emit("editor-update", getHTML());
+  });
+});
+
+onBeforeUnmount(() => {
+  // Always destroy your editor instance when it's no longer needed
+  editor.value?.destroy();
+});
 </script>
 
 <style lang="scss">

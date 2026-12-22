@@ -1,13 +1,13 @@
 <template>
   <v-container>
-    <v-row dense
+    <v-row
       ><v-col :lg="6"
         ><v-text-field
           v-model="tmpVideoflyer.firstName"
           :label="$t('firstName')"
           :rules="nameRules"
           required
-          @input="updateVideoflyer()"
+          @update:model-value="updateVideoflyer()"
         ></v-text-field></v-col
       ><v-col :lg="6"
         ><v-text-field
@@ -15,17 +15,17 @@
           :label="$t('lastName')"
           :rules="nameRules"
           required
-          @input="updateVideoflyer()"
+          @update:model-value="updateVideoflyer()"
         ></v-text-field></v-col
     ></v-row>
-    <v-row dense
+    <v-row
       ><v-col :lg="6"
         ><v-text-field
           v-model="tmpVideoflyer.tel"
           type="tel"
           :label="$t('tel')"
           :rules="telRules"
-          @input="updateVideoflyer()"
+          @update:model-value="updateVideoflyer()"
         ></v-text-field></v-col
       ><v-col :lg="6"
         ><v-text-field
@@ -33,65 +33,64 @@
           type="email"
           :label="$t('email.email')"
           :rules="emailRules"
-          @input="updateVideoflyer()"
+          @update:model-value="updateVideoflyer()"
         ></v-text-field></v-col
     ></v-row>
-    <v-row dense
+    <v-row
       ><v-col :lg="6"
         ><v-checkbox
           v-model="tmpVideoflyer.picAndVid"
           :label="$t('picAndVid.picAndVid')"
-          @change="updateVideoflyer()"
+          @update:model-value="updateVideoflyer()"
         ></v-checkbox
       ></v-col>
       <v-col :lg="6"
         ><v-checkbox
           v-model="tmpVideoflyer.favorite"
           :label="$t('favorite')"
-          @change="updateVideoflyer()"
+          @update:model-value="updateVideoflyer()"
         ></v-checkbox></v-col
     ></v-row>
   </v-container>
 </template>
 
-<script>
+<script setup>
+import { ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
 import {
   telRulesOptional,
   emailRulesOptional,
   nameRules,
 } from "../shared/rules";
 
-export default {
-  props: {
-    videoflyer: {
-      type: Object,
-      default: () => ({
-        firstName: "",
-        lastName: "",
-        email: "",
-        tel: "",
-        picAndVid: false,
-        favorite: false,
-      }),
-    },
+const props = defineProps({
+  videoflyer: {
+    type: Object,
+    default: () => ({
+      firstName: "",
+      lastName: "",
+      email: "",
+      tel: "",
+      picAndVid: false,
+      favorite: false,
+    }),
   },
-  data: function () {
-    return {
-      nameRules: nameRules(this.$i18n),
-      emailRules: emailRulesOptional(this.$i18n),
-      telRules: telRulesOptional(this.$i18n),
-      tmpVideoflyer: JSON.parse(JSON.stringify(this.videoflyer)),
-    };
-  },
-  watch: {
-    videoflyer(val) {
-      this.tmpVideoflyer = JSON.parse(JSON.stringify(val));
-    },
-  },
-  methods: {
-    updateVideoflyer() {
-      this.$emit("update-videoflyer", this.tmpVideoflyer);
-    },
-  },
-};
+});
+
+const emit = defineEmits(["update-videoflyer"]);
+
+const i18n = useI18n();
+
+const nameRulesComputed = nameRules(i18n);
+const emailRules = emailRulesOptional(i18n);
+const telRules = telRulesOptional(i18n);
+const tmpVideoflyer = ref(JSON.parse(JSON.stringify(props.videoflyer)));
+
+watch(() => props.videoflyer, (val) => {
+  tmpVideoflyer.value = JSON.parse(JSON.stringify(val));
+});
+
+function updateVideoflyer() {
+  emit("update-videoflyer", tmpVideoflyer.value);
+}
 </script>

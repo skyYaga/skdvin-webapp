@@ -20,10 +20,10 @@
   </v-row>
 </template>
 
-<script>
-import { mapState } from "vuex";
+<script setup>
+import { computed } from "vue";
+import { useSettingsStore } from "@/stores/settings";
 
-export default {
-  computed: { ...mapState(["settings"]) },
-};
+const settingsStore = useSettingsStore();
+const settings = computed(() => settingsStore);
 </script>

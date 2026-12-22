@@ -1,7 +1,7 @@
 <template>
-  <v-dialog slot="append-outer" v-model="dialog" width="300"
-    ><template #activator="{ on }"
-      ><v-icon v-on="on">mdi-information</v-icon></template
+  <v-dialog v-model="dialog" width="300"
+    ><template #activator="{ props }"
+      ><v-icon v-bind="props">mdi-information</v-icon></template
     ><v-card>
       <v-card-title>{{ heading }}</v-card-title>
       <v-card-text>
@@ -16,7 +16,7 @@
       </v-card-text>
       <v-card-actions
         ><v-spacer></v-spacer>
-        <v-btn color="primary" text @click="dialog = false">
+        <v-btn color="primary" variant="text" @click="dialog = false">
           {{ $t("ok") }}
         </v-btn></v-card-actions
       ></v-card
@@ -24,36 +24,32 @@
   >
 </template>
 
-<script>
-import { mapGetters } from "vuex";
+<script setup>
+import { ref, computed } from "vue";
+import { useSettingsStore } from "@/stores/settings";
 import DOMPurify from "dompurify";
 
-export default {
-  props: {
-    heading: {
-      type: String,
-      default: "",
-    },
-    text: { type: String, default: "" },
+const props = defineProps({
+  heading: {
+    type: String,
+    default: "",
   },
-  data: () => ({
-    dialog: false,
-  }),
-  computed: {
-    ...mapGetters(["getCommonSettings"]),
-    commonSettings() {
-      return this.getCommonSettings();
-    },
-    pricelist() {
-      let commonSettings = this.getCommonSettings();
-      if (typeof commonSettings?.dropzone?.priceListUrl !== "undefined") {
-        return commonSettings.dropzone.priceListUrl;
-      }
-      return "";
-    },
-    sanitizedText() {
-      return DOMPurify.sanitize(this.text);
-    },
-  },
-};
+  text: { type: String, default: "" },
+});
+
+const settingsStore = useSettingsStore();
+
+const dialog = ref(false);
+
+const commonSettings = computed(() => settingsStore.commonSettings);
+
+const pricelist = computed(() => {
+  let commonSettings = settingsStore.commonSettings;
+  if (typeof commonSettings?.dropzone?.priceListUrl !== "undefined") {
+    return commonSettings.dropzone.priceListUrl;
+  }
+  return "";
+});
+
+const sanitizedText = computed(() => DOMPurify.sanitize(props.text));
 </script>

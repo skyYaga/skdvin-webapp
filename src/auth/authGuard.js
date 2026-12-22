@@ -1,27 +1,43 @@
 import { getInstance } from "./index";
 
-export const authGuard = (to, from, next) => {
-  const authService = getInstance();
+export const authGuard = (to) => {
+  const auth = getInstance();
 
-  const fn = () => {
-    // If the user is authenticated, continue with the route
-    if (authService.isAuthenticated) {
-      return next();
-    }
+  // The official @auth0/auth0-vue library provides reactive properties
+  // that work correctly with Vue 3
 
-    // Otherwise, log in
-    authService.loginWithRedirect({ appState: { targetUrl: to.fullPath } });
-  };
-
-  // If loading has already finished, check our auth state using `fn()`
-  if (!authService.loading) {
-    return fn();
+  // Check if auth is still loading
+  if (auth.isLoading.value) {
+    // Return false to wait for auth to finish loading
+    // The router will wait for this to resolve
+    return new Promise((resolve) => {
+      // Watch for loading to finish
+      const unwatch = auth.isLoading.watch((loading) => {
+        if (!loading) {
+          unwatch();
+          // Once loaded, check authentication
+          if (auth.isAuthenticated.value) {
+            resolve(true);
+          } else {
+            auth.loginWithRedirect({
+              appState: { target: to.fullPath },
+            });
+            resolve(false);
+          }
+        }
+      });
+    });
   }
 
-  // Watch for the loading property to change before we check isAuthenticated
-  authService.$watch("loading", (loading) => {
-    if (loading === false) {
-      return fn();
-    }
+  // If already loaded, check authentication immediately
+  if (auth.isAuthenticated.value) {
+    return true;
+  }
+
+  // Not authenticated, redirect to login
+  auth.loginWithRedirect({
+    appState: { target: to.fullPath },
   });
+
+  return false;
 };

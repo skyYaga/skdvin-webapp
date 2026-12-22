@@ -16,14 +16,7 @@
   </v-container>
 </template>
 
-<script>
+<script setup>
 import ResearchForm from "../components/ResearchForm.vue";
 import ResearchTable from "../components/ResearchTable.vue";
-
-export default {
-  components: {
-    ResearchForm,
-    ResearchTable,
-  },
-};
 </script>

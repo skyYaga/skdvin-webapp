@@ -8,12 +8,12 @@
       ><v-col
         ><v-expansion-panels
           ><v-expansion-panel v-for="pair in faq" :key="pair.id">
-            <v-expansion-panel-header>{{
+            <v-expansion-panel-title>{{
               pair.question
-            }}</v-expansion-panel-header
-            ><v-expansion-panel-content>{{
+            }}</v-expansion-panel-title
+            ><v-expansion-panel-text>{{
               pair.answer
-            }}</v-expansion-panel-content></v-expansion-panel
+            }}</v-expansion-panel-text></v-expansion-panel
           ></v-expansion-panels
         ></v-col
       ></v-row
@@ -21,15 +21,10 @@
   >
 </template>
 
-<script>
-import { mapGetters } from "vuex";
+<script setup>
+import { computed } from "vue";
+import { useSettingsStore } from "@/stores/settings";
 
-export default {
-  computed: {
-    ...mapGetters(["getFaq"]),
-    faq() {
-      return this.getFaq();
-    },
-  },
-};
+const settingsStore = useSettingsStore();
+const faq = computed(() => settingsStore.faqGetter);
 </script>

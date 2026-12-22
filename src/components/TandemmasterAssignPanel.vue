@@ -2,7 +2,7 @@
   <v-row>
     <v-snackbar v-model="showHint" :color="hintColor" :timeout="5000">
       {{ hintText }}
-      <v-btn text @click="showHint = false">
+      <v-btn variant="text" @click="showHint = false">
         {{ $t("ok") }}
       </v-btn>
     </v-snackbar>
@@ -23,7 +23,7 @@
               }}</v-btn></v-col
             >
           </v-row>
-          <v-row v-if="loading" dense>
+          <v-row v-if="loading">
             <v-alert type="info">
               <v-progress-circular indeterminate></v-progress-circular>
               {{ message }}
@@ -74,119 +74,118 @@
   </v-row>
 </template>
 
-<script>
-import { mapActions } from "vuex";
+<script setup>
+import { ref, computed, watch, onMounted } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useAuth0 } from '@auth0/auth0-vue';
+import { useTandemmasterStore } from "@/stores/tandemmaster";
 import { DateTime } from "luxon";
 import { converters } from "../shared/converters";
 import AssignmentSelectionPanel from "./AssignmentSelectionPanel.vue";
 
-export default {
-  components: {
-    AssignmentSelectionPanel,
+const props = defineProps({
+  tandemmaster: {
+    type: Object,
+    default: () => ({}),
   },
-  props: {
-    tandemmaster: {
-      type: Object,
-      default: function () {
-        return {};
-      },
-    },
-    selfAssign: { type: Boolean, default: false },
-    selfAssignmentMode: { type: String, default: "" },
-  },
-  data: () => ({
-    message: "",
-    loading: false,
-    updating: false,
-    tandemmasterDetails: {},
-    showHint: false,
-    hintText: "",
-    hintColor: "",
-  }),
-  computed: {
-    editable() {
-      return this.selfAssignmentMode !== "READONLY";
-    },
-  },
-  watch: {
-    tandemmaster: "loadTandemmaster",
-  },
-  async created() {
-    this.loading = true;
-    await this.loadTandemmaster();
-    this.loading = false;
-  },
-  methods: {
-    ...mapActions([
-      "getTandemmasterDetailsAction",
-      "updateTandemmasterAssigmentsAction",
-      "updateMeTandemmasterAssigmentsAction",
-    ]),
-    async loadTandemmaster() {
-      this.message = this.$t("tandemmaster.loading");
+  selfAssign: { type: Boolean, default: false },
+  selfAssignmentMode: { type: String, default: "" },
+});
 
-      if (this.selfAssign) {
-        this.tandemmasterDetails = this.tandemmaster;
-      } else {
-        let result = await this.getTandemmasterDetailsAction({
-          tandemmasterId: this.tandemmaster.id,
-          token: await this.$auth.getTokenSilently(),
-        });
-        this.tandemmasterDetails = result.payload;
-      }
+const { t } = useI18n();
+const auth = useAuth0();
+const tandemmasterStore = useTandemmasterStore();
 
-      this.message = "";
-    },
-    getDate(month) {
-      return DateTime.fromISO(month).toJSDate();
-    },
-    jumpMonths() {
-      return converters.sortedJumpMonths(this.tandemmasterDetails);
-    },
-    jumpdaysInMonth(month) {
-      return converters.sortedJumpdaysInMonth(this.tandemmasterDetails, month);
-    },
-    async updateAssignments() {
-      this.updating = true;
-      let result;
-      if (this.selfAssign) {
-        result = await this.updateMeTandemmasterAssigmentsAction({
-          tandemmasterDetails: this.tandemmasterDetails,
-          token: await this.$auth.getTokenSilently(),
-        });
-      } else {
-        result = await this.updateTandemmasterAssigmentsAction({
-          tandemmasterDetails: this.tandemmasterDetails,
-          token: await this.$auth.getTokenSilently(),
-        });
-      }
-      if (result.success) {
-        this.hintText = this.$t("tandemmaster.update.successful");
-        this.hintColor = "green";
-      } else {
-        this.hintText = this.$t("tandemmaster.update.error");
-        this.hintColor = "red";
-      }
-      this.showHint = true;
-      this.updating = false;
-    },
-    selectAll() {
-      Object.values(this.tandemmasterDetails.assignments).forEach(
-        (assignment) => {
-          assignment.assigned = true;
-        }
-      );
-    },
-    selectNone() {
-      Object.values(this.tandemmasterDetails.assignments).forEach(
-        (assignment) => {
-          assignment.assigned = false;
-        }
-      );
-    },
-    updateLocalTandemmasterAssignment(day, assignment) {
-      this.tandemmasterDetails.assignments[day] = assignment;
-    },
-  },
+const message = ref("");
+const loading = ref(false);
+const updating = ref(false);
+const tandemmasterDetails = ref({});
+const showHint = ref(false);
+const hintText = ref("");
+const hintColor = ref("");
+
+const editable = computed(() => {
+  return props.selfAssignmentMode !== "READONLY";
+});
+
+const loadTandemmaster = async () => {
+  message.value = t("tandemmaster.loading");
+
+  if (props.selfAssign) {
+    tandemmasterDetails.value = props.tandemmaster;
+  } else {
+    let result = await tandemmasterStore.getTandemmasterDetails(
+      props.tandemmaster.id,
+      await auth.getAccessTokenSilently()
+    );
+    tandemmasterDetails.value = result.payload;
+  }
+
+  message.value = "";
 };
+
+const getDate = (month) => {
+  return DateTime.fromISO(month).toJSDate();
+};
+
+const jumpMonths = () => {
+  return converters.sortedJumpMonths(tandemmasterDetails.value);
+};
+
+const jumpdaysInMonth = (month) => {
+  return converters.sortedJumpdaysInMonth(tandemmasterDetails.value, month);
+};
+
+const updateAssignments = async () => {
+  updating.value = true;
+  let result;
+  if (props.selfAssign) {
+    result = await tandemmasterStore.updateMeTandemmasterAssigments(
+      tandemmasterDetails.value,
+      await auth.getAccessTokenSilently()
+    );
+  } else {
+    result = await tandemmasterStore.updateTandemmasterAssigments(
+      tandemmasterDetails.value,
+      await auth.getAccessTokenSilently()
+    );
+  }
+  if (result.success) {
+    hintText.value = t("tandemmaster.update.successful");
+    hintColor.value = "green";
+  } else {
+    hintText.value = t("tandemmaster.update.error");
+    hintColor.value = "red";
+  }
+  showHint.value = true;
+  updating.value = false;
+};
+
+const selectAll = () => {
+  Object.values(tandemmasterDetails.value.assignments).forEach(
+    (assignment) => {
+      assignment.assigned = true;
+    }
+  );
+};
+
+const selectNone = () => {
+  Object.values(tandemmasterDetails.value.assignments).forEach(
+    (assignment) => {
+      assignment.assigned = false;
+    }
+  );
+};
+
+const updateLocalTandemmasterAssignment = (day, assignment) => {
+  tandemmasterDetails.value.assignments[day] = assignment;
+};
+
+watch(() => props.tandemmaster, loadTandemmaster);
+
+onMounted(async () => {
+  loading.value = true;
+  await loadTandemmaster();
+  loading.value = false;
+});
 </script>

@@ -2,7 +2,7 @@
   <v-row>
     <v-snackbar v-model="showHint" :color="hintColor" :timeout="5000">
       {{ hintText }}
-      <v-btn text @click="showHint = false">
+      <v-btn variant="text" @click="showHint = false">
         {{ $t("ok") }}
       </v-btn>
     </v-snackbar>
@@ -23,7 +23,7 @@
               }}</v-btn></v-col
             >
           </v-row>
-          <v-row v-if="loading" dense>
+          <v-row v-if="loading">
             <v-alert type="info">
               <v-progress-circular indeterminate></v-progress-circular>
               {{ message }}
@@ -74,120 +74,119 @@
   </v-row>
 </template>
 
-<script>
-import { mapActions } from "vuex";
+<script setup>
+import { ref, computed, watch, onMounted } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useAuth0 } from '@auth0/auth0-vue';
+import { useVideoflyerStore } from "@/stores/videoflyer";
 import { DateTime } from "luxon";
 import { converters } from "../shared/converters";
 import AssignmentSelectionPanel from "./AssignmentSelectionPanel.vue";
 
-export default {
-  components: {
-    AssignmentSelectionPanel,
+const props = defineProps({
+  videoflyer: {
+    type: Object,
+    default: () => ({}),
   },
-  props: {
-    videoflyer: {
-      type: Object,
-      default: function () {
-        return {};
-      },
-    },
-    selfAssign: { type: Boolean, default: false },
-    selfAssignmentMode: { type: String, default: "" },
-  },
-  data: () => ({
-    message: "",
-    loading: false,
-    updating: false,
-    videoflyerDetails: {},
-    showHint: false,
-    hintText: "",
-    hintColor: "",
-  }),
-  computed: {
-    editable() {
-      return this.selfAssignmentMode !== "READONLY";
-    },
-  },
-  watch: {
-    videoflyer: "loadVideoflyer",
-  },
-  async created() {
-    this.loading = true;
-    await this.loadVideoflyer();
-    this.loading = false;
-  },
-  methods: {
-    ...mapActions([
-      "getVideoflyerDetailsAction",
-      "updateVideoflyerAssigmentsAction",
-      "updateMeVideoflyerAssigmentsAction",
-    ]),
-    async loadVideoflyer() {
-      this.message = this.$t("videoflyer.loading");
+  selfAssign: { type: Boolean, default: false },
+  selfAssignmentMode: { type: String, default: "" },
+});
 
-      if (this.selfAssign) {
-        this.videoflyerDetails = this.videoflyer;
-      } else {
-        let result = await this.getVideoflyerDetailsAction({
-          videoflyerId: this.videoflyer.id,
-          token: await this.$auth.getTokenSilently(),
-        });
-        this.videoflyerDetails = result.payload;
-      }
+const { t } = useI18n();
+const auth = useAuth0();
+const videoflyerStore = useVideoflyerStore();
 
-      this.message = "";
-    },
-    getDate(month) {
-      return DateTime.fromISO(month).toJSDate();
-    },
-    jumpMonths() {
-      return converters.sortedJumpMonths(this.videoflyerDetails);
-    },
-    jumpdaysInMonth(month) {
-      return converters.sortedJumpdaysInMonth(this.videoflyerDetails, month);
-    },
-    async updateAssignments() {
-      this.updating = true;
-      let result;
-      if (this.selfAssign) {
-        result = await this.updateMeVideoflyerAssigmentsAction({
-          videoflyerDetails: this.videoflyerDetails,
-          token: await this.$auth.getTokenSilently(),
-        });
-      } else {
-        result = await this.updateVideoflyerAssigmentsAction({
-          videoflyerDetails: this.videoflyerDetails,
-          token: await this.$auth.getTokenSilently(),
-        });
-      }
+const message = ref("");
+const loading = ref(false);
+const updating = ref(false);
+const videoflyerDetails = ref({});
+const showHint = ref(false);
+const hintText = ref("");
+const hintColor = ref("");
 
-      if (result.success) {
-        this.hintText = this.$t("videoflyer.update.successful");
-        this.hintColor = "green";
-      } else {
-        this.hintText = this.$t("videoflyer.update.error");
-        this.hintColor = "red";
-      }
-      this.showHint = true;
-      this.updating = false;
-    },
-    selectAll() {
-      Object.values(this.videoflyerDetails.assignments).forEach(
-        (assignment) => {
-          assignment.assigned = true;
-        }
-      );
-    },
-    selectNone() {
-      Object.values(this.videoflyerDetails.assignments).forEach(
-        (assignment) => {
-          assignment.assigned = false;
-        }
-      );
-    },
-    updateLocalVideoflyerAssignment(day, assignment) {
-      this.videoflyerDetails.assignments[day] = assignment;
-    },
-  },
+const editable = computed(() => {
+  return props.selfAssignmentMode !== "READONLY";
+});
+
+const loadVideoflyer = async () => {
+  message.value = t("videoflyer.loading");
+
+  if (props.selfAssign) {
+    videoflyerDetails.value = props.videoflyer;
+  } else {
+    let result = await videoflyerStore.getVideoflyerDetails(
+      props.videoflyer.id,
+      await auth.getAccessTokenSilently()
+    );
+    videoflyerDetails.value = result.payload;
+  }
+
+  message.value = "";
 };
+
+const getDate = (month) => {
+  return DateTime.fromISO(month).toJSDate();
+};
+
+const jumpMonths = () => {
+  return converters.sortedJumpMonths(videoflyerDetails.value);
+};
+
+const jumpdaysInMonth = (month) => {
+  return converters.sortedJumpdaysInMonth(videoflyerDetails.value, month);
+};
+
+const updateAssignments = async () => {
+  updating.value = true;
+  let result;
+  if (props.selfAssign) {
+    result = await videoflyerStore.updateMeVideoflyerAssigments(
+      videoflyerDetails.value,
+      await auth.getAccessTokenSilently()
+    );
+  } else {
+    result = await videoflyerStore.updateVideoflyerAssigments(
+      videoflyerDetails.value,
+      await auth.getAccessTokenSilently()
+    );
+  }
+
+  if (result.success) {
+    hintText.value = t("videoflyer.update.successful");
+    hintColor.value = "green";
+  } else {
+    hintText.value = t("videoflyer.update.error");
+    hintColor.value = "red";
+  }
+  showHint.value = true;
+  updating.value = false;
+};
+
+const selectAll = () => {
+  Object.values(videoflyerDetails.value.assignments).forEach(
+    (assignment) => {
+      assignment.assigned = true;
+    }
+  );
+};
+
+const selectNone = () => {
+  Object.values(videoflyerDetails.value.assignments).forEach(
+    (assignment) => {
+      assignment.assigned = false;
+    }
+  );
+};
+
+const updateLocalVideoflyerAssignment = (day, assignment) => {
+  videoflyerDetails.value.assignments[day] = assignment;
+};
+
+watch(() => props.videoflyer, loadVideoflyer);
+
+onMounted(async () => {
+  loading.value = true;
+  await loadVideoflyer();
+  loading.value = false;
+});
 </script>

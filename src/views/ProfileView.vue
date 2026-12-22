@@ -2,7 +2,7 @@
   <v-container fluid>
     <v-row>
       <v-col>
-        <h2>{{ $auth.user.email }}</h2>
+        <h2>{{ auth.user.value?.email }}</h2>
       </v-col>
     </v-row>
     <v-row v-if="!loading && tmError">
@@ -17,7 +17,7 @@
         ><TandemmasterAssignPanel
           :tandemmaster="tandemmaster"
           :self-assign="true"
-          :self-assignment-mode="settings.commonSettings.selfAssignmentMode"
+          :self-assignment-mode="settingsStore.commonSettings.selfAssignmentMode"
         ></TandemmasterAssignPanel></v-col
     ></v-row>
     <v-row v-if="!loading && vfError"
@@ -32,7 +32,7 @@
         ><VideoflyerAssignPanel
           :videoflyer="videoflyer"
           :self-assign="true"
-          :self-assignment-mode="settings.commonSettings.selfAssignmentMode"
+          :self-assignment-mode="settingsStore.commonSettings.selfAssignmentMode"
         ></VideoflyerAssignPanel></v-col
     ></v-row>
 
@@ -43,7 +43,7 @@
           ><v-card-text
             ><ul>
               <li
-                v-for="role in $auth.user['https://skdv.in/roles']"
+                v-for="role in auth.user.value?.['https://skdv.in/roles']"
                 :key="role"
               >
                 {{ role }}
@@ -56,65 +56,65 @@
   </v-container>
 </template>
 
-<script>
+<script setup>
+import { ref, computed, onMounted } from 'vue';
+import { useAuth0 } from '@auth0/auth0-vue';
 import { roleUtil } from "../shared/roles";
-import { mapActions, mapState } from "vuex";
+import { useSettingsStore } from "@/stores/settings";
+import { useTandemmasterStore } from "@/stores/tandemmaster";
+import { useVideoflyerStore } from "@/stores/videoflyer";
 import VideoflyerAssignPanel from "../components/VideoflyerAssignPanel.vue";
 import TandemmasterAssignPanel from "../components/TandemmasterAssignPanel.vue";
 
-export default {
-  components: {
-    TandemmasterAssignPanel,
-    VideoflyerAssignPanel,
-  },
-  data: () => ({
-    loading: true,
-    tandemmaster: {},
-    tmError: false,
-    videoflyer: {},
-    vfError: false,
-  }),
-  computed: {
-    ...mapState(["settings"]),
-    isTandemmaster() {
-      return roleUtil.isTandemmaster(this.$auth);
-    },
-    isVideoflyer() {
-      return roleUtil.isVideoflyer(this.$auth);
-    },
-  },
-  async created() {
-    if (this.isTandemmaster) {
-      await this.loadTandemmaster();
-    }
-    if (this.isVideoflyer) {
-      await this.loadVideoflyer();
-    }
-    this.loading = false;
-  },
-  methods: {
-    ...mapActions(["getMeTandemmasterAction", "getMeVideoflyerAction"]),
-    async loadTandemmaster() {
-      let result = await this.getMeTandemmasterAction(
-        await this.$auth.getTokenSilently()
-      );
+const auth = useAuth0();
+const settingsStore = useSettingsStore();
+const tandemmasterStore = useTandemmasterStore();
+const videoflyerStore = useVideoflyerStore();
 
-      if (!result.success) {
-        this.tmError = true;
-      } else {
-        this.tandemmaster = result.payload;
-      }
-    },
-    async loadVideoflyer() {
-      let result = await this.getMeVideoflyerAction(
-        await this.$auth.getTokenSilently()
-      );
-      if (!result.success) {
-        this.vfError = true;
-      } else {
-        this.videoflyer = result.payload;
-      }
-    },
-  },
+const loading = ref(true);
+const tandemmaster = ref({});
+const tmError = ref(false);
+const videoflyer = ref({});
+const vfError = ref(false);
+
+const isTandemmaster = computed(() => {
+  return roleUtil.isTandemmaster(auth);
+});
+
+const isVideoflyer = computed(() => {
+  return roleUtil.isVideoflyer(auth);
+});
+
+const loadTandemmaster = async () => {
+  let result = await tandemmasterStore.getMeTandemmaster(
+    await auth.getAccessTokenSilently()
+  );
+
+  if (!result.success) {
+    tmError.value = true;
+  } else {
+    tandemmaster.value = result.payload;
+  }
 };
+
+const loadVideoflyer = async () => {
+  let result = await videoflyerStore.getMeVideoflyer(
+    await auth.getAccessTokenSilently()
+  );
+  if (!result.success) {
+    vfError.value = true;
+  } else {
+    videoflyer.value = result.payload;
+  }
+};
+
+onMounted(async () => {
+  if (isTandemmaster.value) {
+    await loadTandemmaster();
+  }
+  if (isVideoflyer.value) {
+    await loadVideoflyer();
+  }
+  loading.value = false;
+});
 </script>

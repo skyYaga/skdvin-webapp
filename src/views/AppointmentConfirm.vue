@@ -4,7 +4,7 @@
     :style="{
       background:
         'center top no-repeat fixed url(' +
-        require('../assets/tandem-background.jpeg') +
+        backgroundImage +
         ')',
       backgroundSize: 'cover',
       height: '100%',
@@ -34,16 +34,12 @@
   </v-container>
 </template>
 
-<script>
-export default {
-  name: "AppointmentConfirm",
-  computed: {
-    noEmail() {
-      return this.$route.query.noemail;
-    },
-    getMessage() {
-      return this.$route.query.message;
-    },
-  },
-};
+<script setup>
+import { computed } from "vue";
+import { useRoute } from "vue-router";
+import backgroundImage from "@/assets/tandem-background.jpeg";
+
+const route = useRoute();
+const noEmail = computed(() => route.query.noemail);
+const getMessage = computed(() => route.query.message);
 </script>

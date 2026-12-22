@@ -1,19 +1,25 @@
-import Vue from "vue";
+import { createApp } from "vue";
+import { createPinia } from "pinia";
 import App from "./App.vue";
 import router from "./router";
-import store from "./store";
 import * as Sentry from "@sentry/vue";
-import { Integrations } from "@sentry/tracing";
+
+// Import plugins
+import { createAuth0, setAuth0Plugin } from "./auth";
+import vuetify from "./plugins/vuetify";
+import i18n from "./i18n";
+
+// Create the app instance
+const app = createApp(App);
 
 // Setup Sentry integration
-if (process.env.NODE_ENV === "production") {
+if (import.meta.env.MODE === "production") {
   Sentry.init({
-    Vue,
-    dsn: process.env.VUE_APP_SENTRY_DSN,
+    app,
+    dsn: import.meta.env.VITE_SENTRY_DSN,
     integrations: [
-      new Integrations.BrowserTracing({
-        routingInstrumentation: Sentry.vueRouterInstrumentation(router),
-        tracingOrigins: [process.env.VUE_APP_API_DOMAIN],
+      Sentry.browserTracingIntegration({
+        router,
       }),
     ],
     tracesSampleRate: 0.3,
@@ -21,36 +27,41 @@ if (process.env.NODE_ENV === "production") {
 }
 
 // Import the Auth0 configuration
-let domain = process.env.VUE_APP_AUTH0_DOMAIN;
-let clientId = process.env.VUE_APP_AUTH0_CLIENT_ID;
-let audience = process.env.VUE_APP_AUTH0_AUDIENCE;
+let domain = import.meta.env.VITE_AUTH0_DOMAIN;
+let clientId = import.meta.env.VITE_AUTH0_CLIENT_ID;
+let audience = import.meta.env.VITE_AUTH0_AUDIENCE;
 
-// Import the plugin here
-import { Auth0Plugin } from "./auth";
-
-import vuetify from "./plugins/vuetify";
-import i18n from "./i18n";
-
-// Install the authentication plugin here
-Vue.use(Auth0Plugin, {
+// Create Auth0 instance
+const auth0 = createAuth0({
   domain,
   clientId,
-  audience,
+  authorizationParams: {
+    audience,
+    redirect_uri: window.location.origin,
+  },
+  cacheLocation: 'localstorage',
   onRedirectCallback: (appState) => {
     router.push(
-      appState && appState.targetUrl
-        ? appState.targetUrl
+      appState && appState.target
+        ? appState.target
         : window.location.pathname
     );
   },
 });
 
-Vue.config.productionTip = false;
+// Use plugins
+app.use(createPinia());
+app.use(router);
+app.use(vuetify);
+app.use(i18n);
+app.use(auth0);
 
-new Vue({
-  router,
-  store,
-  vuetify,
-  i18n,
-  render: (h) => h(App),
-}).$mount("#app");
+// The official library doesn't automatically set $auth in compat mode
+// We need to manually set it as a global property
+app.config.globalProperties.$auth = auth0;
+
+// Store the instance for use in authGuard
+setAuth0Plugin(auth0);
+
+// Mount the app
+app.mount("#app");

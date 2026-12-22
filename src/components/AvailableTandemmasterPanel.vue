@@ -2,7 +2,7 @@
   <div>
     <v-card
       ><v-card-title>{{ $t("tandemmaster.available") }}</v-card-title>
-      <v-simple-table>
+      <v-table>
         <thead>
           <tr>
             <th scope="col">{{ $t("name") }}</th>
@@ -20,23 +20,27 @@
               {{ tandemmaster.flyer.lastName }}
             </td>
             <td>
-              <v-simple-checkbox
+              <v-checkbox
                 v-model="tandemmaster.flyer.handcam"
                 disabled
-              ></v-simple-checkbox>
+                hide-details
+                density="compact"
+              ></v-checkbox>
             </td>
             <td>
-              <v-simple-checkbox
+              <v-checkbox
                 v-model="tandemmaster.allday"
                 disabled
-              ></v-simple-checkbox>
+                hide-details
+                density="compact"
+              ></v-checkbox>
             </td>
             <td>{{ tandemmaster.from }}</td>
             <td>{{ tandemmaster.to }}</td>
             <td>
-              <v-tooltip v-if="tandemmaster.note" bottom>
-                <template #activator="{ on, attrs }">
-                  <v-icon color="primary" dark v-bind="attrs" v-on="on">
+              <v-tooltip v-if="tandemmaster.note" location="bottom">
+                <template #activator="{ props }">
+                  <v-icon color="primary" v-bind="props">
                     mdi-note
                   </v-icon>
                 </template>
@@ -44,19 +48,17 @@
               </v-tooltip>
             </td>
           </tr>
-        </tbody></v-simple-table
+        </tbody></v-table
       ></v-card
     >
   </div>
 </template>
 
-<script>
-export default {
-  props: {
-    tandemmasters: {
-      type: Array,
-      default: () => [],
-    },
+<script setup>
+defineProps({
+  tandemmasters: {
+    type: Array,
+    default: () => [],
   },
-};
+});
 </script>

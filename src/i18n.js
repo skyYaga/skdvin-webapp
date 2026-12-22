@@ -1,28 +1,66 @@
-import Vue from "vue";
-import VueI18n from "vue-i18n";
-
-Vue.use(VueI18n);
+import { createI18n } from "vue-i18n";
 
 function loadLocaleMessages() {
-  const locales = require.context(
-    "./locales",
-    true,
-    /[A-Za-z0-9-_,\s]+\.json$/i
-  );
+  // Vite uses import.meta.glob instead of require.context
+  const locales = import.meta.glob('./locales/*.json', { eager: true });
   const messages = {};
-  locales.keys().forEach((key) => {
+
+  Object.keys(locales).forEach((key) => {
     const matched = key.match(/([A-Za-z0-9-_]+)\./i);
     if (matched && matched.length > 1) {
       const locale = matched[1];
-      messages[locale] = locales(key);
+      messages[locale] = locales[key].default || locales[key];
     }
   });
+
   return messages;
 }
 
-export default new VueI18n({
-  locale: process.env.VUE_APP_I18N_LOCALE || "en",
-  fallbackLocale: process.env.VUE_APP_I18N_FALLBACK_LOCALE || "en",
-  messages: loadLocaleMessages(),
-  dateTimeFormats: loadLocaleMessages(),
+const messages = loadLocaleMessages();
+
+// Define dateTimeFormats separately for vue-i18n
+const dateTimeFormats = {
+  en: {
+    dateYearMonthDayShort: {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    },
+    dateYearMonthDayWeekdayLong: {
+      day: '2-digit',
+      month: '2-digit',
+      weekday: 'long',
+      year: 'numeric'
+    },
+    dateYearMonthLong: {
+      month: 'long',
+      year: 'numeric'
+    }
+  },
+  de: {
+    dateYearMonthDayShort: {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    },
+    dateYearMonthDayWeekdayLong: {
+      day: '2-digit',
+      month: '2-digit',
+      weekday: 'long',
+      year: 'numeric'
+    },
+    dateYearMonthLong: {
+      month: 'long',
+      year: 'numeric'
+    }
+  }
+};
+
+export default createI18n({
+  legacy: false, // Use Composition API mode
+  locale: import.meta.env.VITE_I18N_LOCALE || "de",
+  fallbackLocale: import.meta.env.VITE_I18N_FALLBACK_LOCALE || "en",
+  availableLocales: ['de', 'en'],
+  messages: messages,
+  datetimeFormats: dateTimeFormats,
 });

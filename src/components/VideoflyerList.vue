@@ -2,7 +2,7 @@
   <v-card>
     <v-snackbar v-model="showHint" :color="hintColor" :timeout="5000">
       {{ hintText }}
-      <v-btn text @click="showHint = false">
+      <v-btn variant="text" @click="showHint = false">
         {{ $t("ok") }}
       </v-btn>
     </v-snackbar>
@@ -16,10 +16,11 @@
         <v-icon v-if="item.favorite" color="primary"> mdi-star </v-icon>
       </template>
       <template #[`item.picAndVid`]="{ item }">
-        <v-simple-checkbox
+        <v-checkbox
           v-model="item.picAndVid"
           disabled
-        ></v-simple-checkbox> </template
+          hide-details
+        ></v-checkbox> </template
       ><template #top>
         <v-toolbar flat color="white">
           <v-toolbar-title>{{ $t("videoflyer.videoflyer") }}</v-toolbar-title>
@@ -33,14 +34,14 @@
           ></v-text-field>
           <v-spacer></v-spacer>
           <v-dialog v-model="dialog" max-width="500px">
-            <template #activator="{ on }">
-              <v-btn color="primary" dark class="mb-2" v-on="on">{{
+            <template #activator="{ props }">
+              <v-btn color="primary" class="mb-2" v-bind="props">{{
                 $t("videoflyer.add")
               }}</v-btn>
             </template>
             <v-card>
               <v-card-title>
-                <span class="headline">{{ formTitle }}</span>
+                <span class="text-h5">{{ formTitle }}</span>
               </v-card-title>
 
               <v-card-text>
@@ -54,10 +55,10 @@
 
               <v-card-actions>
                 <v-spacer></v-spacer>
-                <v-btn color="blue darken-1" text @click="close">{{
+                <v-btn color="blue-darken-1" variant="text" @click="close">{{
                   $t("cancel")
                 }}</v-btn>
-                <v-btn color="blue darken-1" text @click="save">{{
+                <v-btn color="blue-darken-1" variant="text" @click="save">{{
                   $t("save")
                 }}</v-btn>
               </v-card-actions>
@@ -66,13 +67,13 @@
         </v-toolbar>
       </template>
       <template #[`item.actions`]="{ item }">
-        <v-icon small class="mr-2" @click="editVideoflyer(item)">
+        <v-icon size="small" class="mr-2" @click="editVideoflyer(item)">
           mdi-pencil
         </v-icon>
-        <v-icon small class="mr-2" @click="deleteItem(item)">
+        <v-icon size="small" class="mr-2" @click="deleteItem(item)">
           mdi-delete
         </v-icon>
-        <v-icon small @click="assignVideoflyer(item)">
+        <v-icon size="small" @click="assignVideoflyer(item)">
           mdi-calendar-month
         </v-icon>
       </template></v-data-table
@@ -80,163 +81,170 @@
   >
 </template>
 
-<script>
-import { mapActions } from "vuex";
+<script setup>
+import { ref, computed, watch } from "vue";
+import { useI18n } from "vue-i18n";
+import { useAuth0 } from "@auth0/auth0-vue";
+import { useVideoflyerStore } from "@/stores/videoflyer";
 import EditVideoflyer from "./EditVideoflyer.vue";
 
-export default {
-  components: {
-    EditVideoflyer,
-  },
-  props: {
-    videoflyer: {
-      type: Array,
-      default: function () {
-        return [];
-      },
-    },
-    loading: Boolean,
-  },
-  data() {
-    return {
-      valid: false,
-      dialog: false,
-      hintText: "",
-      hintColor: "",
-      showHint: false,
-      editedIndex: -1,
-      search: "",
-      headers: [
-        { text: this.$t("favorite"), value: "favorite" },
-        { text: this.$t("firstName"), value: "firstName" },
-        { text: this.$t("lastName"), value: "lastName" },
-        { text: this.$t("email.email"), value: "email" },
-        { text: this.$t("tel"), value: "tel" },
-        { text: this.$t("picAndVid.picAndVid"), value: "picAndVid" },
-        { text: this.$t("actions"), value: "actions", sortable: false },
-      ],
-      editedItem: {
-        firstName: "",
-        lastName: "",
-        email: "",
-        tel: "",
-        picAndVid: false,
-      },
-      defaultItem: {
-        firstName: "",
-        lastName: "",
-        email: "",
-        tel: "",
-        picAndVid: false,
-      },
-    };
-  },
-  computed: {
-    formTitle() {
-      return this.editedIndex === -1
-        ? this.$t("videoflyer.add")
-        : this.$t("videoflyer.edit");
+const props = defineProps({
+  videoflyer: {
+    type: Array,
+    default: function () {
+      return [];
     },
   },
-  watch: {
-    dialog(val) {
-      val || this.close();
-    },
-  },
-  methods: {
-    ...mapActions([
-      "addVideoflyerAction",
-      "updateVideoflyerAction",
-      "deleteVideoflyerAction",
-    ]),
-    close() {
-      this.dialog = false;
-      setTimeout(() => {
-        this.editedItem = Object.assign({}, this.defaultItem);
-        this.editedIndex = -1;
-      }, 300);
-    },
-    async save() {
-      if (this.editedIndex > -1) {
-        await this.updateVideoflyer();
-      } else {
-        await this.saveVideoflyer();
-      }
-    },
-    editVideoflyer(item) {
-      this.editedIndex = this.videoflyer.indexOf(item);
-      this.editedItem = Object.assign({}, item);
-      this.dialog = true;
-    },
-    async deleteItem(item) {
-      if (
-        confirm(
-          this.$t("videoflyer.delete.question", {
-            firstName: item.firstName,
-            lastName: item.lastName,
-          })
-        )
-      ) {
-        await this.deleteVideoflyer(item);
-      }
-    },
-    async saveVideoflyer() {
-      if (this.$refs.form.validate()) {
-        this.updating = true;
-        let result = await this.addVideoflyerAction({
-          videoflyer: this.editedItem,
-          token: await this.$auth.getTokenSilently(),
-        });
-        this.updating = false;
-        if (result.success) {
-          this.hintText = this.$t("videoflyer.save.successful");
-          this.hintColor = "green";
-          this.close();
-        } else {
-          this.hintText = this.$t("videoflyer.save.error");
-          this.hintColor = "red";
-        }
-        this.showHint = true;
-      }
-    },
-    async updateVideoflyer() {
-      if (this.$refs.form.validate()) {
-        this.updating = true;
-        let result = await this.updateVideoflyerAction({
-          videoflyer: this.editedItem,
-          token: await this.$auth.getTokenSilently(),
-        });
-        this.updating = false;
-        if (result.success) {
-          this.hintText = this.$t("videoflyer.update.successful");
-          this.hintColor = "green";
-          this.close();
-        } else {
-          this.hintText = this.$t("videoflyer.update.error");
-          this.hintColor = "red";
-        }
-        this.showHint = true;
-      }
-    },
-    async deleteVideoflyer(item) {
-      this.updating = true;
-      let result = await this.deleteVideoflyerAction({
-        id: item.id,
-        token: await this.$auth.getTokenSilently(),
-      });
-      this.updating = false;
-      if (result.success) {
-        this.hintText = this.$t("videoflyer.delete.successful");
-        this.hintColor = "green";
-      } else {
-        this.hintText = this.$t("videoflyer.delete.error");
-        this.hintColor = "red";
-      }
-      this.showHint = true;
-    },
-    assignVideoflyer(item) {
-      this.$emit("handle-assign-click", item);
-    },
-  },
+  loading: Boolean,
+});
+
+const emit = defineEmits(["handle-assign-click"]);
+
+const { t } = useI18n();
+const auth = useAuth0();
+const videoflyerStore = useVideoflyerStore();
+
+const valid = ref(false);
+const dialog = ref(false);
+const hintText = ref("");
+const hintColor = ref("");
+const showHint = ref(false);
+const editedIndex = ref(-1);
+const search = ref("");
+const updating = ref(false);
+const form = ref(null);
+
+const headers = computed(() => [
+  { title: t("favorite"), key: "favorite" },
+  { title: t("firstName"), key: "firstName" },
+  { title: t("lastName"), key: "lastName" },
+  { title: t("email.email"), key: "email" },
+  { title: t("tel"), key: "tel" },
+  { title: t("picAndVid.picAndVid"), key: "picAndVid" },
+  { title: t("actions"), key: "actions", sortable: false },
+]);
+
+const editedItem = ref({
+  firstName: "",
+  lastName: "",
+  email: "",
+  tel: "",
+  picAndVid: false,
+});
+
+const defaultItem = {
+  firstName: "",
+  lastName: "",
+  email: "",
+  tel: "",
+  picAndVid: false,
 };
+
+const formTitle = computed(() => {
+  return editedIndex.value === -1
+    ? t("videoflyer.add")
+    : t("videoflyer.edit");
+});
+
+watch(dialog, (val) => {
+  val || close();
+});
+
+function close() {
+  dialog.value = false;
+  setTimeout(() => {
+    editedItem.value = Object.assign({}, defaultItem);
+    editedIndex.value = -1;
+  }, 300);
+}
+
+async function save() {
+  if (editedIndex.value > -1) {
+    await updateVideoflyer();
+  } else {
+    await saveVideoflyer();
+  }
+}
+
+function editVideoflyer(item) {
+  editedIndex.value = props.videoflyer.indexOf(item);
+  editedItem.value = Object.assign({}, item);
+  dialog.value = true;
+}
+
+async function deleteItem(item) {
+  if (
+    confirm(
+      t("videoflyer.delete.question", {
+        firstName: item.firstName,
+        lastName: item.lastName,
+      })
+    )
+  ) {
+    await deleteVideoflyer(item);
+  }
+}
+
+async function saveVideoflyer() {
+  const { valid } = await form.value.validate();
+  if (valid) {
+    updating.value = true;
+    let result = await videoflyerStore.addVideoflyer(
+      editedItem.value,
+      await auth.getAccessTokenSilently()
+    );
+    updating.value = false;
+    if (result.success) {
+      hintText.value = t("videoflyer.save.successful");
+      hintColor.value = "green";
+      close();
+    } else {
+      hintText.value = t("videoflyer.save.error");
+      hintColor.value = "red";
+    }
+    showHint.value = true;
+  }
+}
+
+async function updateVideoflyer() {
+  const { valid } = await form.value.validate();
+  if (valid) {
+    updating.value = true;
+    let result = await videoflyerStore.updateVideoflyer(
+      editedItem.value,
+      await auth.getAccessTokenSilently()
+    );
+    updating.value = false;
+    if (result.success) {
+      hintText.value = t("videoflyer.update.successful");
+      hintColor.value = "green";
+      close();
+    } else {
+      hintText.value = t("videoflyer.update.error");
+      hintColor.value = "red";
+    }
+    showHint.value = true;
+  }
+}
+
+async function deleteVideoflyer(item) {
+  updating.value = true;
+  let result = await videoflyerStore.deleteVideoflyer(
+    item.id,
+    await auth.getAccessTokenSilently()
+  );
+  updating.value = false;
+  if (result.success) {
+    hintText.value = t("videoflyer.delete.successful");
+    hintColor.value = "green";
+  } else {
+    hintText.value = t("videoflyer.delete.error");
+    hintColor.value = "red";
+  }
+  showHint.value = true;
+}
+
+function assignVideoflyer(item) {
+  emit("handle-assign-click", item);
+}
 </script>

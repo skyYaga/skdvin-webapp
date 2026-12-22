@@ -10,14 +10,14 @@
                 v-model="tmpCommonSettings.selfAssignmentMode"
                 :label="$t('selfassignment.mode')"
                 :items="selfassignmentItems"
-                @change="updateCommonSettings()"
+                @update:model-value="updateCommonSettings()"
               ></v-select
             ></v-col>
             <v-col cols="12">
               <v-checkbox
                 v-model="tmpCommonSettings.picAndVidEnabled"
                 :label="$t('picAndVid.enabled')"
-                @change="updateCommonSettings()"
+                @update:model-value="updateCommonSettings()"
               ></v-checkbox
             ></v-col> </v-row></v-card-text
       ></v-card>
@@ -25,35 +25,38 @@
   </v-container>
 </template>
 
-<script>
-export default {
-  props: {
-    commonSettings: {
-      type: Object,
-      default: function () {
-        return {};
-      },
+<script setup>
+import { ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+const props = defineProps({
+  commonSettings: {
+    type: Object,
+    default: function () {
+      return {};
     },
   },
-  data() {
-    return {
-      tmpCommonSettings: JSON.parse(JSON.stringify(this.commonSettings)),
-      selfassignmentItems: [
-        { text: this.$t("selfassignment.readonly"), value: "READONLY" },
-        { text: this.$t("selfassignment.nodelete"), value: "NODELETE" },
-        { text: this.$t("selfassignment.write-delete"), value: "WRITE_DELETE" },
-      ],
-    };
-  },
-  watch: {
-    commonSettings(val) {
-      this.tmpCommonSettings = JSON.parse(JSON.stringify(val));
-    },
-  },
-  methods: {
-    updateCommonSettings() {
-      this.$emit("update-common-settings", this.tmpCommonSettings);
-    },
-  },
+});
+
+const emit = defineEmits(['update-common-settings']);
+
+const { t } = useI18n();
+
+const tmpCommonSettings = ref(JSON.parse(JSON.stringify(props.commonSettings)));
+const selfassignmentItems = ref([
+  { title: t("selfassignment.readonly"), value: "READONLY" },
+  { title: t("selfassignment.nodelete"), value: "NODELETE" },
+  { title: t("selfassignment.write-delete"), value: "WRITE_DELETE" },
+]);
+
+const updateCommonSettings = () => {
+  emit("update-common-settings", tmpCommonSettings.value);
 };
+
+watch(
+  () => props.commonSettings,
+  (val) => {
+    tmpCommonSettings.value = JSON.parse(JSON.stringify(val));
+  }
+);
 </script>

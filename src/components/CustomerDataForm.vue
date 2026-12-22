@@ -73,10 +73,10 @@
         ></v-row>
         <v-textarea
           v-if="isAdminOrModerator"
-          :value="appointment.note"
+          :model-value="appointment.note"
           :label="$t('notes')"
-          outlined
-          @input="updateAppointmentNote"
+          variant="outlined"
+          @update:model-value="updateAppointmentNote"
         ></v-textarea>
         <v-row v-if="buttonVisible"
           ><v-btn class="mr-4" @click="back">{{ $t("back") }}</v-btn
@@ -90,93 +90,107 @@
   </div>
 </template>
 
-<script>
+<script setup>
+import { ref, computed } from "vue";
+import { useI18n } from "vue-i18n";
+import { useAuth0 } from "@auth0/auth0-vue";
 import JumperDetailsForm from "./JumperDetailsForm.vue";
 import { roleUtil } from "../shared/roles";
 
-export default {
-  components: {
-    JumperDetailsForm,
+const props = defineProps({
+  appointment: {
+    type: Object,
+    default: () => ({}),
   },
-  props: {
-    appointment: {
-      type: Object,
-      default: () => ({}),
-    },
-    buttonVisible: {
-      type: Boolean,
-      default: () => true,
-    },
+  buttonVisible: {
+    type: Boolean,
+    default: () => true,
   },
-  data: function () {
-    return {
-      adminBooking: false,
-      valid: false,
-      nameRules: [
-        (v) => !!v || this.$i18n.t("rules.fieldHasToBeFilled"),
-        (v) => (v && v.length <= 40) || this.$i18n.t("rules.max40Chars"),
-      ],
-      zipRules: [
-        (v) => !!v || this.$i18n.t("rules.zipNeeded"),
-        (v) => v.length === 5 || this.$i18n.t("rules.zip5digit"),
-        (v) => !isNaN(v) || this.$i18n.t("rules.zipNumbers"),
-      ],
-      emailRules: [
-        (v) => !!v || this.$i18n.t("rules.emailNeeded"),
-        (v) => /.+@.+\..+/.test(v) || this.$i18n.t("rules.emailValid"),
-      ],
-      telRules: [
-        (v) => !!v || this.$i18n.t("rules.telNeeded"),
-        (v) =>
-          (v && v.length > 0 && /[0-9 +-]{6,}$/.test(v)) ||
-          this.$i18n.t("rules.telValid"),
-      ],
-    };
-  },
-  computed: {
-    tandemSize() {
-      return this.appointment.tandem;
-    },
-    customer() {
-      return this.appointment.customer;
-    },
-    isAdminOrModerator() {
-      return roleUtil.isAdminOrModerator(this.$auth);
-    },
-  },
-  methods: {
-    back() {
-      this.onCustomerDataFilled();
-      this.$emit("on-customer-data-back", this.customer);
-    },
-    validate() {
-      if (this.$refs.form.validate()) {
-        this.onCustomerDataFilled();
-        this.$emit("on-customer-data-continue", this.customer);
-        return true;
-      }
-      return false;
-    },
-    onCustomerDataFilled() {
-      this.customer.jumpers = [];
-      if (!this.adminBooking) {
-        this.$refs.jumperDetails.forEach((jd) => {
-          this.customer.jumpers.push(jd.getJumper());
-        });
-      }
-    },
-    getJumperIfAvailable(i) {
-      if (typeof this.appointment?.customer !== "undefined") {
-        return this.appointment.customer.jumpers[i - 1];
-      }
-      return null;
-    },
-    removeJumper(i) {
-      this.$emit("remove-jumper", i);
-    },
-    updateAppointmentNote(note) {
-      this.$emit("update-appointment-note", note);
-    },
-  },
-};
+});
+
+const emit = defineEmits([
+  "on-customer-data-back",
+  "on-customer-data-continue",
+  "remove-jumper",
+  "update-appointment-note",
+]);
+
+const { t } = useI18n();
+const auth = useAuth0();
+
+const adminBooking = ref(false);
+const valid = ref(false);
+const form = ref(null);
+const jumperDetails = ref([]);
+
+const nameRules = [
+  (v) => !!v || t("rules.fieldHasToBeFilled"),
+  (v) => (v && v.length <= 40) || t("rules.max40Chars"),
+];
+
+const zipRules = [
+  (v) => !!v || t("rules.zipNeeded"),
+  (v) => v.length === 5 || t("rules.zip5digit"),
+  (v) => !isNaN(v) || t("rules.zipNumbers"),
+];
+
+const emailRules = [
+  (v) => !!v || t("rules.emailNeeded"),
+  (v) => /.+@.+\..+/.test(v) || t("rules.emailValid"),
+];
+
+const telRules = [
+  (v) => !!v || t("rules.telNeeded"),
+  (v) =>
+    (v && v.length > 0 && /[0-9 +-]{6,}$/.test(v)) ||
+    t("rules.telValid"),
+];
+
+const tandemSize = computed(() => props.appointment.tandem);
+const customer = computed(() => props.appointment.customer);
+const isAdminOrModerator = computed(() => roleUtil.isAdminOrModerator(auth));
+
+function back() {
+  onCustomerDataFilled();
+  emit("on-customer-data-back", customer.value);
+}
+
+async function validate() {
+  const { valid } = await form.value.validate();
+  if (valid) {
+    onCustomerDataFilled();
+    emit("on-customer-data-continue", customer.value);
+    return true;
+  }
+  return false;
+}
+
+function onCustomerDataFilled() {
+  customer.value.jumpers = [];
+  if (!adminBooking.value) {
+    jumperDetails.value.forEach((jd) => {
+      customer.value.jumpers.push(jd.getJumper());
+    });
+  }
+}
+
+function getJumperIfAvailable(i) {
+  if (typeof props.appointment?.customer !== "undefined") {
+    return props.appointment.customer.jumpers[i - 1];
+  }
+  return null;
+}
+
+function removeJumper(i) {
+  emit("remove-jumper", i);
+}
+
+function updateAppointmentNote(note) {
+  emit("update-appointment-note", note);
+}
+
+defineExpose({
+  validate,
+  adminBooking,
+});
 </script>

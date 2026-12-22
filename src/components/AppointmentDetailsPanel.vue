@@ -1,5 +1,5 @@
 <template>
-  <v-row dense>
+  <v-row>
     <v-col :cols="12" :lg="3" :md="4" :sm="6">
       <v-card>
         <v-card-title>{{ $t("appointment.appointment") }}</v-card-title>
@@ -52,7 +52,9 @@
               <span>{{ jumper.firstName }} {{ jumper.lastName }}</span
               ><br />
               <span>{{
-                $d(getDate(jumper.dateOfBirth), "dateYearMonthDayShort")
+                getDate(jumper.dateOfBirth) != null
+                  ? $d(getDate(jumper.dateOfBirth), "dateYearMonthDayShort")
+                  : ''
               }}</span>
             </li>
           </ul>
@@ -70,31 +72,29 @@
   </v-row>
 </template>
 
-<script>
+<script setup>
+import { computed } from "vue";
+import { useAuth0 } from "@auth0/auth0-vue";
 import { DateTime } from "luxon";
 import { roleUtil } from "../shared/roles";
-import { mapGetters } from "vuex";
+import { useSettingsStore } from "@/stores/settings";
 
-export default {
-  props: {
-    appointment: {
-      type: Object,
-      default: () => {},
-    },
+defineProps({
+  appointment: {
+    type: Object,
+    default: () => {},
   },
-  computed: {
-    ...mapGetters(["getCommonSettings"]),
-    commonSettings() {
-      return this.getCommonSettings();
-    },
-    isAdminOrModerator() {
-      return roleUtil.isAdminOrModerator(this.$auth);
-    },
-  },
-  methods: {
-    getDate(date) {
-      return DateTime.fromISO(date).toJSDate();
-    },
-  },
-};
+});
+
+const auth = useAuth0();
+const settingsStore = useSettingsStore();
+
+const commonSettings = computed(() => settingsStore.commonSettings);
+const isAdminOrModerator = computed(() => roleUtil.isAdminOrModerator(auth));
+
+function getDate(date) {
+  if (!date) return null;
+  const dt = DateTime.fromISO(date);
+  return dt.isValid ? dt.toJSDate() : null;
+}
 </script>

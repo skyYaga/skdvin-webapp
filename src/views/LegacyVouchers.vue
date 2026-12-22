@@ -7,17 +7,17 @@
     >
       {{ hintText }}
       <v-btn
-        text
+        variant="text"
         @click="showHint = false"
       >
         {{ $t("ok") }}
       </v-btn>
     </v-snackbar>
     <div v-if="authorized">
-      <v-row dense>
+      <v-row>
         <h1>{{ $t("voucher.legacy-vouchers") }}</h1>
       </v-row>
-      <v-row dense>
+      <v-row>
         <v-col
           :cols="12"
           :lg="4"
@@ -158,7 +158,7 @@
       </v-row>
     </div>
     <div v-if="!loading && !authorized">
-      <v-row dense>
+      <v-row>
         <v-alert type="error">
           {{ message }}
         </v-alert>
@@ -167,82 +167,86 @@
   </v-container>
 </template>
 
-<script>
-import { mapActions } from "vuex";
+<script setup>
+import { ref, computed, onMounted } from "vue";
+import { useI18n } from "vue-i18n";
+import { useAuth0 } from "@auth0/auth0-vue";
+import { useLegacyVouchersStore } from "@/stores/legacy-vouchers";
 import { DateTime } from "luxon";
 
-export default {
-  data: () => ({
-    loading: false,
-    authorized: false,
-    message: "",
-    voucherId: null,
-    voucherData: null,
-    hintText: "",
-    hintColor: "",
-    showHint: false,
-  }),
-  computed: {
-    expiredYears: function () {
-      if (this.voucherData !== null) {
-        let validUntilDateTime = DateTime.fromFormat(
-          this.voucherData.validUntil,
-          "dd.MM.yyyy"
-        );
-        let diffInYears = DateTime.now()
-          .diff(validUntilDateTime, "years")
-          .toObject().years;
-        if (diffInYears > 0) {
-          return Math.ceil(diffInYears);
-        }
-      }
-      return 0;
-    },
-    backPayment: function () {
-      return this.expiredYears * 15;
-    },
-  },
-  async created() {
-    this.loading = true;
-    this.loading = false;
-    this.authorized = true;
-  },
-  methods: {
-    ...mapActions(["getLegacyVoucherAction", "redeemLegacyVoucherAction"]),
-    async searchLegacyVoucher() {
-      this.loading = true;
-      let result = await this.getLegacyVoucherAction({
-        id: this.voucherId,
-        token: await this.$auth.getTokenSilently(),
-      });
-      this.voucherData = result.payload;
-      this.loading = false;
-    },
-    async searchOnEnterKey(event) {
-      if (event.key === "Enter") {
-        await this.searchLegacyVoucher();
-      }
-    },
-    async redeemVoucher() {
-      this.loading = true;
-      let result = await this.redeemLegacyVoucherAction({
-        id: this.voucherId,
-        token: await this.$auth.getTokenSilently(),
-      });
-      this.voucherData = result.payload;
+const { t } = useI18n();
+const auth = useAuth0();
+const legacyVouchersStore = useLegacyVouchersStore();
 
-      if (result.success) {
-        this.hintText = this.$t("voucher.redeem-successful");
-        this.hintColor = "green";
-      } else {
-        this.hintText = this.$t("voucher.redeem-error");
-        this.hintColor = "red";
-      }
-      this.showHint = true;
-      this.loading = false;
-    },
-  },
-};
+const loading = ref(false);
+const authorized = ref(false);
+const message = ref("");
+const voucherId = ref(null);
+const voucherData = ref(null);
+const hintText = ref("");
+const hintColor = ref("");
+const showHint = ref(false);
+
+const expiredYears = computed(() => {
+  if (voucherData.value !== null) {
+    let validUntilDateTime = DateTime.fromFormat(
+      voucherData.value.validUntil,
+      "dd.MM.yyyy"
+    );
+    let diffInYears = DateTime.now()
+      .diff(validUntilDateTime, "years")
+      .toObject().years;
+    if (diffInYears > 0) {
+      return Math.ceil(diffInYears);
+    }
+  }
+  return 0;
+});
+
+const backPayment = computed(() => {
+  return expiredYears.value * 15;
+});
+
+async function searchLegacyVoucher() {
+  loading.value = true;
+  let result = await legacyVouchersStore.getLegacyVoucher(
+    voucherId.value,
+    await auth.getAccessTokenSilently()
+  );
+  voucherData.value = result.payload;
+  loading.value = false;
+}
+
+async function searchOnEnterKey(event) {
+  if (event.key === "Enter") {
+    await searchLegacyVoucher();
+  }
+}
+
+async function redeemVoucher() {
+  loading.value = true;
+  let result = await legacyVouchersStore.redeemLegacyVoucher(
+    voucherId.value,
+    await auth.getAccessTokenSilently()
+  );
+  voucherData.value = result.payload;
+
+  if (result.success) {
+    hintText.value = t("voucher.redeem-successful");
+    hintColor.value = "green";
+  } else {
+    hintText.value = t("voucher.redeem-error");
+    hintColor.value = "red";
+  }
+  showHint.value = true;
+  loading.value = false;
+}
+
+onMounted(async () => {
+  loading.value = true;
+  loading.value = false;
+  authorized.value = true;
+});
 </script>
 
 <style lang="scss" scoped></style>

@@ -47,6 +47,7 @@
   "back": "Back",
   "book": "Book",
   "bookable": "bookable",
+  "booked": "Booked",
   "booking": {
     "admin": "Admin booking"
   },
@@ -95,6 +96,7 @@
   },
   "favorite": "Favorite",
   "firstName": "First name",
+  "free": "Free",
   "firstTime": "First Time",
   "from": "From",
   "gdpr": {
@@ -239,7 +241,8 @@
     "availableAt": "Available free slots for this booking on {date} at {time}",
     "count": "Slot Count",
     "noFreeFound": "No free slots found. You can try to book multiple appointments with less jumps.",
-    "searchnew": "Search new slot"
+    "searchnew": "Search new slot",
+    "slots": "Slots"
   },
   "statistics": {
     "header": "Daily Statistics"

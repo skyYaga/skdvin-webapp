@@ -4,20 +4,20 @@
       $t("slot.noFreeFound")
     }}</v-alert>
     <v-expansion-panels>
-      <v-expansion-panel v-for="month in getMonthsForSlots" :key="month.date">
-        <v-expansion-panel-header>{{
+      <v-expansion-panel v-for="month in getMonthsForSlots" :key="month">
+        <v-expansion-panel-title>{{
           $d(getDate(month), "dateYearMonthLong")
-        }}</v-expansion-panel-header>
-        <v-expansion-panel-content>
+        }}</v-expansion-panel-title>
+        <v-expansion-panel-text>
           <v-expansion-panels>
             <v-expansion-panel
               v-for="slot in slotsInMonth(month)"
               :key="slot.date"
             >
-              <v-expansion-panel-header>{{
+              <v-expansion-panel-title>{{
                 $d(getDate(slot.date), "dateYearMonthDayWeekdayLong")
-              }}</v-expansion-panel-header>
-              <v-expansion-panel-content>
+              }}</v-expansion-panel-title>
+              <v-expansion-panel-text>
                 <v-list>
                   <v-list-item
                     v-for="time in slot.times"
@@ -25,71 +25,70 @@
                     :link="true"
                     @click="selectSlot(slot.date, time)"
                   >
-                    <v-list-item-content>
                       <v-list-item-title>{{ time }}</v-list-item-title>
-                    </v-list-item-content>
                   </v-list-item>
                 </v-list>
-              </v-expansion-panel-content>
+              </v-expansion-panel-text>
             </v-expansion-panel>
           </v-expansion-panels>
-        </v-expansion-panel-content>
+        </v-expansion-panel-text>
       </v-expansion-panel>
     </v-expansion-panels>
   </div>
 </template>
 
-<script>
+<script setup>
+import { computed } from "vue";
 import { DateTime } from "luxon";
 
-export default {
-  props: {
-    slots: {
-      type: Array,
-      default: () => [],
-    },
+const props = defineProps({
+  slots: {
+    type: Array,
+    default: () => [],
   },
-  computed: {
-    getMonthsForSlots() {
-      let arrayOfSlots = [
-        ...new Set(
-          this.slots
-            .filter((slot) => !DateTime.fromISO(slot.date) < DateTime.now()) // Today or later
-            .map((slot) => DateTime.fromISO(slot.date).toFormat("yyyy-MM"))
-        ),
-      ];
-      return arrayOfSlots.sort(function (a, b) {
-        if (a === null) return 1;
-        if (b === null) return -1;
-        return DateTime.fromISO(a).toJSDate() - DateTime.fromISO(b).toJSDate();
-      });
-    },
-  },
-  methods: {
-    selectSlot(date, time) {
-      this.$emit("on-slot-selected", date, time);
-    },
-    getDate(date) {
-      return DateTime.fromISO(date).toJSDate();
-    },
-    slotsInMonth(month) {
-      return this.slots
-        .filter(
-          (slot) =>
-            DateTime.fromISO(slot.date).hasSame(
-              DateTime.fromISO(month),
-              "month"
-            ) && !DateTime.fromISO(slot.date) < DateTime.now()
-        )
-        .sort(function (a, b) {
-          if (a === null) return 1;
-          if (b === null) return -1;
-          return (
-            DateTime.fromISO(a.date).toJSDate() -
-            DateTime.fromISO(b.date).toJSDate()
-          );
-        });
-    },
-  },
-};
+});
+
+const emit = defineEmits(["on-slot-selected"]);
+
+const getMonthsForSlots = computed(() => {
+  let arrayOfSlots = [
+    ...new Set(
+      props.slots
+        .filter((slot) => !DateTime.fromISO(slot.date) < DateTime.now()) // Today or later
+        .map((slot) => DateTime.fromISO(slot.date).toFormat("yyyy-MM"))
+    ),
+  ];
+  return arrayOfSlots.sort(function (a, b) {
+    if (a === null) return 1;
+    if (b === null) return -1;
+    return DateTime.fromISO(a).toJSDate() - DateTime.fromISO(b).toJSDate();
+  });
+});
+
+function selectSlot(date, time) {
+  emit("on-slot-selected", date, time);
+}
+
+function getDate(date) {
+  return DateTime.fromISO(date).toJSDate();
+}
+
+function slotsInMonth(month) {
+  return props.slots
+    .filter(
+      (slot) =>
+        DateTime.fromISO(slot.date).hasSame(
+          DateTime.fromISO(month),
+          "month"
+        ) && !DateTime.fromISO(slot.date) < DateTime.now()
+    )
+    .sort(function (a, b) {
+      if (a === null) return 1;
+      if (b === null) return -1;
+      return (
+        DateTime.fromISO(a.date).toJSDate() -
+        DateTime.fromISO(b.date).toJSDate()
+      );
+    });
+}
 </script>

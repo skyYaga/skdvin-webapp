@@ -1,7 +1,7 @@
 <template>
   <v-container fluid>
     <div v-if="loading">
-      <v-row dense>
+      <v-row>
         <v-alert type="info">
           <v-progress-circular indeterminate></v-progress-circular>
           {{ message }}
@@ -9,7 +9,7 @@
       </v-row>
     </div>
     <div v-if="!loading && authorized">
-      <v-row dense
+      <v-row
         ><h1>{{ $t("tandemmaster.tandemmaster") }}</h1></v-row
       >
       <v-row
@@ -27,52 +27,47 @@
       ></v-row>
     </div>
     <div v-if="!loading && !authorized">
-      <v-row dense>
+      <v-row>
         <v-alert type="error">{{ message }}</v-alert>
       </v-row>
     </div>
   </v-container>
 </template>
 
-<script>
-import { mapActions, mapState } from "vuex";
+<script setup>
+import { ref, computed, onMounted } from "vue";
+import { useAuth0 } from "@auth0/auth0-vue";
+import { useTandemmasterStore } from "@/stores/tandemmaster";
 import TandemmasterList from "../components/TandemmasterList.vue";
 import TandemmasterAssignPanel from "../components/TandemmasterAssignPanel.vue";
 
-export default {
-  components: {
-    TandemmasterList,
-    TandemmasterAssignPanel,
-  },
-  data: () => ({
-    menu: false,
-    loading: false,
-    authorized: false,
-    message: "",
-    selectedTandemmaster: {},
-    showAssignmentPanel: false,
-  }),
-  computed: {
-    ...mapState(["tandemmaster"]),
-    getTandemmasters() {
-      return JSON.parse(JSON.stringify(this.tandemmaster.tandemmasters));
-    },
-  },
-  async created() {
-    this.loading = true;
-    await this.loadTandemmaster();
-    this.loading = false;
-    this.authorized = true;
-  },
-  methods: {
-    ...mapActions(["getTandemmasterAction"]),
-    async loadTandemmaster() {
-      await this.getTandemmasterAction(await this.$auth.getTokenSilently());
-    },
-    tandemmasterSelected(tm) {
-      this.selectedTandemmaster = tm;
-      this.showAssignmentPanel = true;
-    },
-  },
-};
+const auth = useAuth0();
+const tandemmasterStore = useTandemmasterStore();
+
+const menu = ref(false);
+const loading = ref(false);
+const authorized = ref(false);
+const message = ref("");
+const selectedTandemmaster = ref({});
+const showAssignmentPanel = ref(false);
+
+const getTandemmasters = computed(() => {
+  return JSON.parse(JSON.stringify(tandemmasterStore.tandemmasters));
+});
+
+async function loadTandemmaster() {
+  await tandemmasterStore.getTandemmaster(await auth.getAccessTokenSilently());
+}
+
+function tandemmasterSelected(tm) {
+  selectedTandemmaster.value = tm;
+  showAssignmentPanel.value = true;
+}
+
+onMounted(async () => {
+  loading.value = true;
+  await loadTandemmaster();
+  loading.value = false;
+  authorized.value = true;
+});
 </script>

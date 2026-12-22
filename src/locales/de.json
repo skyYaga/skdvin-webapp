@@ -47,6 +47,7 @@
   "back": "Zurück",
   "book": "Buchen",
   "bookable": "buchbar",
+  "booked": "Gebucht",
   "booking": {
     "admin": "Adminbuchung"
   },
@@ -95,6 +96,7 @@
   },
   "favorite": "Favorit",
   "firstName": "Vorname",
+  "free": "Frei",
   "firstTime": "Erste Zeit",
   "from": "Von",
   "gdpr": {
@@ -239,7 +241,8 @@
     "availableAt": "Für diesen Termin am {date} um {time} Uhr zubuchbare Slots",
     "count": "Anzahl Slots",
     "noFreeFound": "Keine freien Slots gefunden. Du kannst stattdessen versuchen mehrere Termine mit weniger Sprüngen zu buchen.",
-    "searchnew": "Neuen Slot suchen"
+    "searchnew": "Neuen Slot suchen",
+    "slots": "Slots"
   },
   "statistics": {
     "header": "Tagesstatistik"

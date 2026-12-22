@@ -6,7 +6,7 @@
       </v-row>
     </div>
     <div v-if="!loading">
-      <v-row dense
+      <v-row
         ><h1>{{ $t("appointment.details") }}</h1></v-row
       >
       <v-row>
@@ -102,12 +102,12 @@
     </div>
     <v-snackbar v-model="showHint" :color="hintColor" :timeout="5000">
       {{ hintText }}
-      <v-btn text @click="showHint = false"> OK </v-btn>
+      <v-btn variant="text" @click="showHint = false"> OK </v-btn>
     </v-snackbar>
     <div class="text-center">
       <v-dialog v-model="showDeletionDialog" width="500">
         <v-card>
-          <v-card-title class="headline" primary-title>
+          <v-card-title class="text-h5">
             {{ $t("appointment.delete.question") }}
           </v-card-title>
 
@@ -115,10 +115,10 @@
 
           <v-card-actions>
             <v-spacer></v-spacer>
-            <v-btn color="primary" text @click="deleteAppointment">
+            <v-btn color="primary" variant="text" @click="deleteAppointment">
               {{ $t("delete") }}
             </v-btn>
-            <v-btn color="primary" text @click="showDeletionDialog = false">
+            <v-btn color="primary" variant="text" @click="showDeletionDialog = false">
               {{ $t("cancel") }}
             </v-btn>
           </v-card-actions>
@@ -128,196 +128,205 @@
   </v-container>
 </template>
 
-<script>
+<script setup>
+import { ref, onMounted } from "vue";
+import { useRouter } from "vue-router";
+import { useI18n } from "vue-i18n";
+import { useAuth0 } from "@auth0/auth0-vue";
 import CustomerDataForm from "../components/CustomerDataForm.vue";
 import EditAppointmentAdminPanel from "../components/EditAppointmentAdminPanel.vue";
 import AvailableSlotsPanel from "../components/AvailableSlotsPanel.vue";
-import { mapActions, mapGetters, mapState } from "vuex";
+import { useAppointmentsStore } from "@/stores/appointments";
+import { useJumpdayStore } from "@/stores/jumpday";
 import { DateTime } from "luxon";
 
-export default {
-  name: "AppointmentDetails",
-  components: {
-    CustomerDataForm,
-    EditAppointmentAdminPanel,
-    AvailableSlotsPanel,
+const props = defineProps({
+  id: {
+    type: Number,
+    default: 0,
   },
-  props: {
-    id: {
-      type: Number,
-      default: 0,
-    },
-  },
-  data: () => ({
-    loading: true,
-    slots: null,
-    localAppointment: {},
-    valid: false,
-    showHint: false,
-    hintColor: "",
-    hintText: "",
-    updating: false,
-    availableSlots: [],
-    slotSelected: false,
-    showDeletionDialog: false,
-  }),
-  computed: {
-    ...mapState(["jumpdays"]),
-    ...mapGetters(["getJumpdayByDate"]),
-  },
-  async created() {
-    await this.loadPage();
-  },
-  methods: {
-    async loadPage() {
-      await this.loadAppointment();
-      await this.loadSlots(this.localAppointment.date);
-    },
-    ...mapActions([
-      "getAppointmentAction",
-      "getJumpdaysAction",
-      "updateAppointmentAction",
-      "updateAdminAppointmentAction",
-      "searchSlotsAction",
-      "deleteAppointmentAction",
-    ]),
-    async loadAppointment() {
-      let token = await this.$auth.getTokenSilently();
-      this.localAppointment = await this.getAppointmentAction({
-        appointmentId: this.id,
-        token,
-      });
-      this.loading = false;
-    },
-    async loadSlots(date) {
-      await this.loadJumpdays(date);
+});
 
-      this.slots = {
-        ...this.getJumpdayByDate(
-          DateTime.fromISO(date).toISODate()
-        ).slots.filter(
-          (slot) => slot.time === DateTime.fromISO(date).toFormat("HH:mm")
-        )[0],
-      };
-    },
-    async loadJumpdays(date) {
-      this.message = this.$t("jumpday.loading");
-      let unauthorizedMessage = await this.getJumpdaysAction({
-        yearMonth: DateTime.fromISO(date).toFormat("yyyy-MM"),
-        token: await this.$auth.getTokenSilently(),
-      });
-      if (unauthorizedMessage !== "") {
-        this.message = this.$t("accessdenied");
-        this.authorized = false;
-      } else {
-        this.message = "";
-        this.authorized = true;
-      }
-      this.loading = false;
-    },
-    async updateAppointment() {
-      if (!this.slotSelected && !this.$refs.editAppointmentPanel.validate()) {
-        return false;
-      }
-      if (this.$refs.customerDataForm.validate()) {
-        this.updating = true;
-        let result;
-        if (this.$refs.customerDataForm.adminBooking) {
-          result = await this.updateAdminAppointmentAction({
-            appointment: this.localAppointment,
-            token: await this.$auth.getTokenSilently(),
-          });
-        } else {
-          result = await this.updateAppointmentAction({
-            appointment: this.localAppointment,
-            token: await this.$auth.getTokenSilently(),
-          });
-        }
-        this.updating = false;
-        if (result.success) {
-          this.hintText = this.$t("appointment.update.successful");
-          this.hintColor = "green";
-        } else {
-          this.hintText = this.$t("appointment.update.error");
-          this.hintColor = "red";
-        }
-        this.showHint = true;
-        await this.reset();
-      }
-    },
-    async deleteAppointment() {
-      this.updating = true;
-      this.showDeletionDialog = false;
-      let result = await this.deleteAppointmentAction({
-        appointmentId: this.localAppointment.appointmentId,
-        token: await this.$auth.getTokenSilently(),
-      });
-      if (result.success) {
-        this.backToOverview();
-      } else {
-        this.updating = false;
-        this.hintText = this.$t("appointment.delete.error");
-        this.hintColor = "red";
-        this.showHint = true;
-      }
-    },
-    async searchForSlots() {
-      if (
-        this.$refs.customerDataForm.validate() &&
-        this.$refs.editAppointmentPanel.validate()
-      ) {
-        let query = {
-          tandem: this.localAppointment.tandem,
-          picOrVid: this.localAppointment.picOrVid,
-          picAndVid: this.localAppointment.picAndVid,
-          handcam: this.localAppointment.handcam,
-        };
-        this.availableSlots = await this.searchSlotsAction(query);
-        this.availableSlots = this.availableSlots.sort(function (a, b) {
-          return new Date(a.date) - new Date(b.date);
-        });
-        setTimeout(() => {
-          this.$vuetify.goTo("#availableSlotsPanel");
-        }, 1);
-      }
-    },
-    selectSlot(date, time) {
-      this.localAppointment.date = DateTime.fromISO(date + "T" + time).toUTC();
-      this.loadSlots(this.localAppointment.date);
-      this.slotSelected = true;
-      this.availableSlots = [];
-      setTimeout(() => {
-        this.$vuetify.goTo("#selectedSlotDiv");
-      }, 1);
-    },
-    getDate() {
-      return DateTime.fromISO(this.localAppointment.date).toFormat(
-        "dd.MM.yyyy"
+const router = useRouter();
+const { t } = useI18n();
+const auth = useAuth0();
+
+const appointmentsStore = useAppointmentsStore();
+const jumpdayStore = useJumpdayStore();
+
+const loading = ref(true);
+const slots = ref(null);
+const localAppointment = ref({});
+const valid = ref(false);
+const showHint = ref(false);
+const hintColor = ref("");
+const hintText = ref("");
+const updating = ref(false);
+const availableSlots = ref([]);
+const slotSelected = ref(false);
+const showDeletionDialog = ref(false);
+const message = ref("");
+const authorized = ref(false);
+
+const customerDataForm = ref(null);
+const editAppointmentPanel = ref(null);
+
+async function loadPage() {
+  await loadAppointment();
+  await loadSlots(localAppointment.value.date);
+}
+
+async function loadAppointment() {
+  let token = await auth.getAccessTokenSilently();
+  localAppointment.value = await appointmentsStore.getAppointment(
+    props.id,
+    token
+  );
+  loading.value = false;
+}
+
+async function loadSlots(date) {
+  await loadJumpdays(date);
+
+  slots.value = {
+    ...jumpdayStore.getJumpdayByDate(
+      DateTime.fromISO(date).toISODate()
+    ).slots.filter(
+      (slot) => slot.time === DateTime.fromISO(date).toFormat("HH:mm")
+    )[0],
+  };
+}
+
+async function loadJumpdays(date) {
+  message.value = t("jumpday.loading");
+  let unauthorizedMessage = await jumpdayStore.getJumpdays(
+    DateTime.fromISO(date).toFormat("yyyy-MM"),
+    await auth.getAccessTokenSilently()
+  );
+  if (unauthorizedMessage !== "") {
+    message.value = t("accessdenied");
+    authorized.value = false;
+  } else {
+    message.value = "";
+    authorized.value = true;
+  }
+  loading.value = false;
+}
+
+async function updateAppointment() {
+  if (!slotSelected.value && !(await editAppointmentPanel.value.validate())) {
+    return false;
+  }
+  if (await customerDataForm.value.validate()) {
+    updating.value = true;
+    let result;
+    if (customerDataForm.value.adminBooking) {
+      result = await appointmentsStore.updateAdminAppointment(
+        localAppointment.value,
+        await auth.getAccessTokenSilently()
       );
+    } else {
+      result = await appointmentsStore.updateAppointment(
+        localAppointment.value,
+        await auth.getAccessTokenSilently()
+      );
+    }
+    updating.value = false;
+    if (result.success) {
+      hintText.value = t("appointment.update.successful");
+      hintColor.value = "green";
+    } else {
+      hintText.value = t("appointment.update.error");
+      hintColor.value = "red";
+    }
+    showHint.value = true;
+    await reset();
+  }
+}
+
+async function deleteAppointment() {
+  updating.value = true;
+  showDeletionDialog.value = false;
+  let result = await appointmentsStore.deleteAppointment(
+    localAppointment.value.appointmentId,
+    await auth.getAccessTokenSilently()
+  );
+  if (result.success) {
+    backToOverview();
+  } else {
+    updating.value = false;
+    hintText.value = t("appointment.delete.error");
+    hintColor.value = "red";
+    showHint.value = true;
+  }
+}
+
+async function searchForSlots() {
+  if (
+    (await customerDataForm.value.validate()) &&
+    (await editAppointmentPanel.value.validate())
+  ) {
+    let query = {
+      tandem: localAppointment.value.tandem,
+      picOrVid: localAppointment.value.picOrVid,
+      picAndVid: localAppointment.value.picAndVid,
+      handcam: localAppointment.value.handcam,
+    };
+    availableSlots.value = await appointmentsStore.searchSlots(query);
+    availableSlots.value = availableSlots.value.sort(function (a, b) {
+      return new Date(a.date) - new Date(b.date);
+    });
+    setTimeout(() => {
+      document.querySelector("#availableSlotsPanel")?.scrollIntoView({ behavior: "smooth" });
+    }, 1);
+  }
+}
+
+function selectSlot(date, time) {
+  localAppointment.value.date = DateTime.fromISO(date + "T" + time).toUTC();
+  loadSlots(localAppointment.value.date);
+  slotSelected.value = true;
+  availableSlots.value = [];
+  setTimeout(() => {
+    document.querySelector("#selectedSlotDiv")?.scrollIntoView({ behavior: "smooth" });
+  }, 1);
+}
+
+function getDate() {
+  return DateTime.fromISO(localAppointment.value.date).toFormat(
+    "dd.MM.yyyy"
+  );
+}
+
+function getTime() {
+  return DateTime.fromISO(localAppointment.value.date).toFormat("HH:mm");
+}
+
+async function reset() {
+  await loadPage();
+  slotSelected.value = false;
+  availableSlots.value = [];
+}
+
+function backToOverview() {
+  router.push({
+    name: "appointments",
+    query: {
+      date: DateTime.fromISO(localAppointment.value.date).toISODate(),
     },
-    getTime() {
-      return DateTime.fromISO(this.localAppointment.date).toFormat("HH:mm");
-    },
-    async reset() {
-      await this.loadPage();
-      this.slotSelected = false;
-      this.availableSlots = [];
-    },
-    backToOverview() {
-      this.$router.push({
-        name: "appointments",
-        query: {
-          date: DateTime.fromISO(this.localAppointment.date).toISODate(),
-        },
-      });
-    },
-    removeJumperFromAppointment(num) {
-      this.localAppointment.customer.jumpers.splice(num - 1, 1);
-      this.localAppointment.tandem--;
-    },
-    updateAppointmentNote(note) {
-      this.localAppointment.note = note;
-    },
-  },
-};
+  });
+}
+
+function removeJumperFromAppointment(num) {
+  localAppointment.value.customer.jumpers.splice(num - 1, 1);
+  localAppointment.value.tandem--;
+}
+
+function updateAppointmentNote(note) {
+  localAppointment.value.note = note;
+}
+
+onMounted(async () => {
+  await loadPage();
+});
 </script>

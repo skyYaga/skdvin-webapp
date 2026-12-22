@@ -1,7 +1,7 @@
 <template>
   <v-container fluid>
     <div v-if="loading">
-      <v-row dense>
+      <v-row>
         <v-alert type="info">
           <v-progress-circular indeterminate></v-progress-circular>
           {{ message }}
@@ -10,7 +10,7 @@
     </div>
     <div v-if="!loading && authorized">
       <h1>{{ $t("jumpday.jumpdays") }}</h1>
-      <v-row dense>
+      <v-row>
         <v-col :cols="12" :lg="4" :md="4" :sm="12">
           <CalendarPicker
             d-flex
@@ -46,89 +46,79 @@
       </v-row>
     </div>
     <div v-if="!loading && !authorized">
-      <v-row dense>
+      <v-row>
         <v-alert type="error">{{ message }}</v-alert>
       </v-row>
     </div>
   </v-container>
 </template>
 
-<script>
+<script setup>
+import { ref, onMounted } from "vue";
+import { useI18n } from "vue-i18n";
+import { useAuth0 } from "@auth0/auth0-vue";
 import CalendarPicker from "../components/CalendarPicker.vue";
 import JumpdayTable from "../components/JumpdayTable.vue";
 import EditJumpdayPanel from "../components/EditJumpdayPanel.vue";
 import AvailableTandemmasterPanel from "../components/AvailableTandemmasterPanel.vue";
 import AvailableVideoflyerPanel from "../components/AvailableVideoflyerPanel.vue";
-import { mapActions, mapState, mapGetters } from "vuex";
+import { useJumpdayStore } from "@/stores/jumpday";
 import { DateTime } from "luxon";
 
-export default {
-  name: "JumpdaysView",
-  components: {
-    CalendarPicker,
-    JumpdayTable,
-    EditJumpdayPanel,
-    AvailableTandemmasterPanel,
-    AvailableVideoflyerPanel,
-  },
-  data() {
-    return {
-      loading: true,
-      authorized: false,
-      date: this.nowFormatted(),
-      message: "",
-      jumpday: {
-        date: this.nowFormatted(),
-        jumping: false,
-      },
-    };
-  },
-  computed: {
-    ...mapState(["jumpdays"]),
-    ...mapGetters(["getJumpdayByDate"]),
-  },
-  async created() {
-    await this.loadJumpdays(DateTime.now().toFormat("yyyy-MM"));
-    this.loadJumpday(this.date);
-  },
-  methods: {
-    ...mapActions(["getJumpdaysAction"]),
-    async loadJumpdays(yearMonth) {
-      this.message = this.$t("jumpday.loading");
-      let unauthorizedMessage = await this.getJumpdaysAction({
-        yearMonth: yearMonth,
-        token: await this.$auth.getTokenSilently(),
-      });
-      if (unauthorizedMessage !== "") {
-        this.message = this.$t("accessdenied");
-        this.authorized = false;
-      } else {
-        this.message = "";
-        this.authorized = true;
-      }
-      this.loading = false;
-    },
-    loadJumpday(date) {
-      if (this.authorized) {
-        this.date = date;
-        let loadedJumpday = { ...this.getJumpdayByDate(this.date) };
+const { t } = useI18n();
+const auth = useAuth0();
+const jumpdayStore = useJumpdayStore();
 
-        if (
-          Object.entries(loadedJumpday).length === 0 &&
-          loadedJumpday.constructor === Object
-        ) {
-          this.jumpday = {
-            jumping: false,
-            date: this.date,
-          };
-        } else {
-          this.jumpday = JSON.parse(JSON.stringify(loadedJumpday));
-        }
-      }
-    },
-    nowFormatted() {
-      return DateTime.now().toISODate();
-    },
-  },
-};
+function nowFormatted() {
+  return DateTime.now().toISODate();
+}
+
+const loading = ref(true);
+const authorized = ref(false);
+const date = ref(nowFormatted());
+const message = ref("");
+const jumpday = ref({
+  date: nowFormatted(),
+  jumping: false,
+});
+
+async function loadJumpdays(yearMonth) {
+  message.value = t("jumpday.loading");
+  let unauthorizedMessage = await jumpdayStore.getJumpdays(
+    yearMonth,
+    await auth.getAccessTokenSilently()
+  );
+  if (unauthorizedMessage !== "") {
+    message.value = t("accessdenied");
+    authorized.value = false;
+  } else {
+    message.value = "";
+    authorized.value = true;
+  }
+  loading.value = false;
+}
+
+function loadJumpday(newDate) {
+  if (authorized.value) {
+    date.value = newDate;
+    let loadedJumpday = { ...jumpdayStore.getJumpdayByDate(date.value) };
+
+    if (
+      Object.entries(loadedJumpday).length === 0 &&
+      loadedJumpday.constructor === Object
+    ) {
+      jumpday.value = {
+        jumping: false,
+        date: date.value,
+      };
+    } else {
+      jumpday.value = JSON.parse(JSON.stringify(loadedJumpday));
+    }
+  }
+}
+
+onMounted(async () => {
+  await loadJumpdays(DateTime.now().toFormat("yyyy-MM"));
+  loadJumpday(date.value);
+});
 </script>

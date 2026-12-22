@@ -23,25 +23,24 @@
   </v-form>
 </template>
 
-<script>
-import { mapActions } from "vuex";
+<script setup>
+import { ref } from "vue";
+import { useAuth0 } from "@auth0/auth0-vue";
+import { useAppointmentsStore } from "@/stores/appointments";
 
-export default {
-  data: () => ({
-    loading: false,
-    tandemCount: 1,
-    items: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
-  }),
-  methods: {
-    ...mapActions(["getGroupSlotsAction"]),
-    async searchGroupSlots() {
-      this.loading = true;
-      await this.getGroupSlotsAction({
-        query: { tandem: this.tandemCount },
-        token: await this.$auth.getTokenSilently(),
-      });
-      this.loading = false;
-    },
-  },
-};
+const auth = useAuth0();
+const appointmentsStore = useAppointmentsStore();
+
+const loading = ref(false);
+const tandemCount = ref(1);
+const items = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+
+async function searchGroupSlots() {
+  loading.value = true;
+  await appointmentsStore.getGroupSlots(
+    { tandem: tandemCount.value },
+    await auth.getAccessTokenSilently()
+  );
+  loading.value = false;
+}
 </script>

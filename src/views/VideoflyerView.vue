@@ -1,7 +1,7 @@
 <template>
   <v-container fluid>
     <div v-if="loading">
-      <v-row dense>
+      <v-row>
         <v-alert type="info">
           <v-progress-circular indeterminate></v-progress-circular>
           {{ message }}
@@ -9,7 +9,7 @@
       </v-row>
     </div>
     <div v-if="!loading && authorized">
-      <v-row dense
+      <v-row
         ><h1>{{ $t("videoflyer.videoflyer") }}</h1></v-row
       >
       <v-row
@@ -27,52 +27,47 @@
       ></v-row>
     </div>
     <div v-if="!loading && !authorized">
-      <v-row dense>
+      <v-row>
         <v-alert type="error">{{ message }}</v-alert>
       </v-row>
     </div>
   </v-container>
 </template>
 
-<script>
-import { mapActions, mapState } from "vuex";
+<script setup>
+import { ref, computed, onMounted } from "vue";
+import { useAuth0 } from "@auth0/auth0-vue";
+import { useVideoflyerStore } from "@/stores/videoflyer";
 import VideoflyerList from "../components/VideoflyerList.vue";
 import VideoflyerAssignPanel from "../components/VideoflyerAssignPanel.vue";
 
-export default {
-  components: {
-    VideoflyerList,
-    VideoflyerAssignPanel,
-  },
-  data: () => ({
-    menu: false,
-    loading: false,
-    authorized: false,
-    message: "",
-    selectedVideoflyer: {},
-    showAssignmentPanel: false,
-  }),
-  computed: {
-    ...mapState(["videoflyer"]),
-    getVideoflyers() {
-      return JSON.parse(JSON.stringify(this.videoflyer.videoflyers));
-    },
-  },
-  async created() {
-    this.loading = true;
-    await this.loadVideoflyer();
-    this.loading = false;
-    this.authorized = true;
-  },
-  methods: {
-    ...mapActions(["getVideoflyerAction"]),
-    async loadVideoflyer() {
-      await this.getVideoflyerAction(await this.$auth.getTokenSilently());
-    },
-    videoflyerSelected(tm) {
-      this.selectedVideoflyer = tm;
-      this.showAssignmentPanel = true;
-    },
-  },
-};
+const auth = useAuth0();
+const videoflyerStore = useVideoflyerStore();
+
+const menu = ref(false);
+const loading = ref(false);
+const authorized = ref(false);
+const message = ref("");
+const selectedVideoflyer = ref({});
+const showAssignmentPanel = ref(false);
+
+const getVideoflyers = computed(() => {
+  return JSON.parse(JSON.stringify(videoflyerStore.videoflyers));
+});
+
+async function loadVideoflyer() {
+  await videoflyerStore.getVideoflyer(await auth.getAccessTokenSilently());
+}
+
+function videoflyerSelected(tm) {
+  selectedVideoflyer.value = tm;
+  showAssignmentPanel.value = true;
+}
+
+onMounted(async () => {
+  loading.value = true;
+  await loadVideoflyer();
+  loading.value = false;
+  authorized.value = true;
+});
 </script>

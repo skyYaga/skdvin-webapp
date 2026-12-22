@@ -2,19 +2,18 @@
   <v-card>
     <v-snackbar v-model="showHint" :color="hintColor" :timeout="5000">
       {{ hintText }}
-      <v-btn text @click="showHint = false">
+      <v-btn variant="text" @click="showHint = false">
         {{ $t("ok") }}
       </v-btn>
     </v-snackbar>
     <v-dialog v-model="dialog" max-width="500px">
       <v-card>
-        <v-card-title class="headline">Benutzer bearbeiten</v-card-title>
+        <v-card-title class="text-h5">Benutzer bearbeiten</v-card-title>
         <v-card-text
           ><p>{{ currentUser.email }}</p>
           <v-select
             v-model="currentUser.roles"
             :items="roles"
-            attach
             chips
             :label="$t('roles')"
             multiple
@@ -24,8 +23,8 @@
         <v-card-actions>
           <v-spacer></v-spacer>
           <v-btn
-            color="blue darken-1"
-            text
+            color="blue-darken-1"
+            variant="text"
             :disabled="loading"
             :loading="loading"
             @click="updateUser"
@@ -39,12 +38,12 @@
     <v-data-table
       :headers="headers"
       :items="users"
-      :options.sync="options"
       :server-items-length="total"
       :loading="loading"
-      :footer-props="footerProps"
+      :items-per-page="5"
+      @update:options="handleOptionsUpdate"
       ><template #[`item.actions`]="{ item }">
-        <v-icon small class="mr-2" @click="editUser(item)"> mdi-pencil </v-icon>
+        <v-icon size="small" class="mr-2" @click="editUser(item)"> mdi-pencil </v-icon>
       </template>
       <template #[`item.roles`]="{ item }">
         <span v-for="role in item.roles" :key="role.id">
@@ -55,107 +54,95 @@
   </v-card>
 </template>
 
-<script>
-import { mapActions } from "vuex";
+<script setup>
+import { ref, computed, onMounted } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useAuth0 } from '@auth0/auth0-vue';
+import { useUsersStore } from "@/stores/users";
 
-export default {
-  data() {
-    return {
-      total: 0,
-      options: {},
-      footerProps: {
-        itemsPerPageOptions: [3, 5, 8],
-      },
-      dialog: false,
-      currentUser: {},
-      headers: [
-        { text: this.$t("email.email"), value: "email" },
-        { text: this.$t("roles"), value: "roles" },
-        { text: this.$t("actions"), value: "actions", sortable: false },
-      ],
-      hintText: "",
-      hintColor: "",
-      showHint: false,
-      loading: true,
-      roles: [],
-      users: [],
-    };
-  },
-  computed: {
-    mappedRoles() {
-      if (typeof this.currentUser.roles !== "undefined") {
-        return this.currentUser.roles.map((r) => r.name);
-      }
-      return [];
-    },
-  },
-  watch: {
-    options: {
-      handler() {
-        this.loadUsers();
-      },
-      deep: true,
-    },
-  },
-  async created() {
-    await this.loadRoles();
-  },
-  methods: {
-    ...mapActions(["getUsersAction", "getRolesAction", "updateUserAction"]),
-    async loadUsers() {
-      this.loading = true;
-      const { page, itemsPerPage } = this.options;
+const { t } = useI18n();
+const auth = useAuth0();
+const usersStore = useUsersStore();
 
-      let token = await this.$auth.getTokenSilently();
-      let result = await this.getUsersAction({
-        page: page - 1,
-        itemsPerPage,
-        token,
-      });
-      this.loading = false;
-      if (result.payload != null) {
-        this.users = result.payload.users;
-        this.total = result.payload.total;
-      }
-    },
-    async loadRoles() {
-      this.loading = true;
-      let result = await this.getRolesAction(
-        await this.$auth.getTokenSilently()
-      );
-      this.loading = false;
-      if (result.payload != null) {
-        let viewRoles = [];
+const total = ref(0);
+const dialog = ref(false);
+const currentUser = ref({});
+const headers = computed(() => [
+  { title: t("email.email"), key: "email" },
+  { title: t("roles"), key: "roles" },
+  { title: t("actions"), key: "actions", sortable: false },
+]);
+const hintText = ref("");
+const hintColor = ref("");
+const showHint = ref(false);
+const loading = ref(true);
+const roles = ref([]);
+const users = ref([]);
 
-        result.payload.forEach((role) => {
-          viewRoles.push({ text: role.name, value: role });
-        });
+const mappedRoles = computed(() => {
+  if (typeof currentUser.value.roles !== "undefined") {
+    return currentUser.value.roles.map((r) => r.name);
+  }
+  return [];
+});
 
-        this.roles = viewRoles;
-      }
-    },
-    editUser(item) {
-      this.currentUser = JSON.parse(JSON.stringify(item));
-      this.dialog = true;
-    },
-    async updateUser() {
-      this.loading = true;
-      let result = await this.updateUserAction({
-        user: this.currentUser,
-        token: await this.$auth.getTokenSilently(),
-      });
-      this.dialog = false;
-      this.loading = false;
-      if (result == "") {
-        this.hintText = this.$t("user.update.successful");
-        this.hintColor = "green";
-      } else {
-        this.hintText = this.$t("user.update.error");
-        this.hintColor = "red";
-      }
-      this.showHint = true;
-      await this.loadUsers();
-    },
-  },
+const loadUsers = async (page = 1, itemsPerPage = 5) => {
+  loading.value = true;
+  let token = await auth.getAccessTokenSilently();
+  let result = await usersStore.getUsers(page - 1, itemsPerPage, token);
+  loading.value = false;
+  if (result.payload != null) {
+    users.value = result.payload.users;
+    total.value = result.payload.total;
+  }
 };
+
+const handleOptionsUpdate = ({ page, itemsPerPage }) => {
+  loadUsers(page, itemsPerPage);
+};
+
+const loadRoles = async () => {
+  loading.value = true;
+  let result = await usersStore.getRoles(
+    await auth.getAccessTokenSilently()
+  );
+  loading.value = false;
+  if (result.payload != null) {
+    let viewRoles = [];
+
+    result.payload.forEach((role) => {
+      viewRoles.push({ title: role.name, value: role });
+    });
+
+    roles.value = viewRoles;
+  }
+};
+
+const editUser = (item) => {
+  currentUser.value = JSON.parse(JSON.stringify(item));
+  dialog.value = true;
+};
+
+const updateUser = async () => {
+  loading.value = true;
+  let result = await usersStore.updateUser(
+    currentUser.value,
+    await auth.getAccessTokenSilently()
+  );
+  dialog.value = false;
+  loading.value = false;
+  if (result == "") {
+    hintText.value = t("user.update.successful");
+    hintColor.value = "green";
+  } else {
+    hintText.value = t("user.update.error");
+    hintColor.value = "red";
+  }
+  showHint.value = true;
+  await loadUsers();
+};
+
+onMounted(async () => {
+  await loadRoles();
+});
 </script>

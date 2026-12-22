@@ -4,7 +4,7 @@
     :style="{
       background:
         'center top no-repeat fixed url(' +
-        require('../assets/tandem-background.jpeg') +
+        backgroundImage +
         ')',
       backgroundSize: 'cover',
       height: '100%',
@@ -18,47 +18,44 @@
   </v-container>
 </template>
 
-<script>
-import { mapActions } from "vuex";
+<script setup>
+import { ref, computed, onMounted } from "vue";
+import { useRoute } from "vue-router";
+import { useI18n } from "vue-i18n";
+import { useAppointmentsStore } from "@/stores/appointments";
+import backgroundImage from "@/assets/tandem-background.jpeg";
 
-export default {
-  name: "AppointmentVerify",
-  data: () => ({
-    message: "",
-    error: "",
-    loaded: false,
-    alertType: "info",
-  }),
-  computed: {
-    getId() {
-      return this.$route.query.id;
-    },
-    getToken() {
-      return this.$route.query.token;
-    },
-  },
-  async created() {
-    await this.verifyAppointment();
-  },
-  methods: {
-    ...mapActions(["verifyAppointmentAction"]),
-    async verifyAppointment() {
-      this.message = this.$t("appointment.verify");
-      this.error = await this.verifyAppointmentAction({
-        id: this.getId,
-        token: this.getToken,
-      });
+const route = useRoute();
+const { t } = useI18n();
+const appointmentsStore = useAppointmentsStore();
 
-      this.loaded = true;
+const message = ref("");
+const error = ref("");
+const loaded = ref(false);
+const alertType = ref("info");
 
-      if (this.error === "") {
-        this.message = this.$t("appointment.confirmation.success");
-        this.alertType = "success";
-      } else {
-        this.message = this.$t("appointment.confirmation.error");
-        this.alertType = "error";
-      }
-    },
-  },
-};
+const getId = computed(() => route.query.id);
+const getToken = computed(() => route.query.token);
+
+async function verifyAppointment() {
+  message.value = t("appointment.verify");
+  error.value = await appointmentsStore.verifyAppointment(
+    getId.value,
+    getToken.value
+  );
+
+  loaded.value = true;
+
+  if (error.value === "") {
+    message.value = t("appointment.confirmation.success");
+    alertType.value = "success";
+  } else {
+    message.value = t("appointment.confirmation.error");
+    alertType.value = "error";
+  }
+}
+
+onMounted(async () => {
+  await verifyAppointment();
+});
 </script>

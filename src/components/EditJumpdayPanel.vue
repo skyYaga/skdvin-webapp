@@ -1,9 +1,9 @@
 <template>
-  <v-card class="d-inline-block mx-auto">
+  <v-card>
     <v-container>
       <v-snackbar v-model="showHint" :color="hintColor" :timeout="5000">
         {{ hintText }}
-        <v-btn text @click="showHint = false">
+        <v-btn variant="text" @click="showHint = false">
           {{ $t("ok") }}
         </v-btn>
       </v-snackbar>
@@ -11,11 +11,11 @@
         <v-form ref="form" v-model="valid">
           <v-row>
             <v-switch
-              inset
               :label="$t('operating')"
-              :input-value="jumpday.jumping"
+              :model-value="jumpday.jumping"
               :disabled="hasBookedAppointments"
-              @change="toggleJumping"
+              color="primary"
+              @update:model-value="toggleJumping"
             ></v-switch>
           </v-row>
           <div>
@@ -163,234 +163,249 @@
   </v-card>
 </template>
 
-<script>
-import { mapActions, mapGetters } from "vuex";
+<script setup>
+import { ref, computed, onMounted } from "vue";
+import { useI18n } from "vue-i18n";
+import { useAuth0 } from "@auth0/auth0-vue";
+import { useSettingsStore } from "@/stores/settings";
+import { useJumpdayStore } from "@/stores/jumpday";
 import { DateTime, Duration } from "luxon";
 
-export default {
-  props: {
-    jumpday: {
-      type: Object,
-      default: function () {
-        return { jumping: false };
-      },
+const props = defineProps({
+  jumpday: {
+    type: Object,
+    default: function () {
+      return { jumping: false };
     },
   },
-  data: () => ({
-    settings: {
-      startHour: "09",
-      startMinute: "30",
-      endHour: "18",
-      endMinute: "00",
-      tandem: 5,
-      picOrVid: 0,
-      picAndVid: 0,
-      handcam: 0,
-      sequence: "1:30",
-    },
-    addHour: "08",
-    addMinute: "00",
-    hours: [
-      "08",
-      "09",
-      "10",
-      "11",
-      "12",
-      "13",
-      "14",
-      "15",
-      "16",
-      "17",
-      "18",
-      "19",
-      "20",
-    ], // eslint-disable-line
-    minutes: ["00", "15", "30", "45"],
-    sequences: ["0:30", "1:00", "1:30", "2:00", "2:30"],
-    updating: false,
-    showHint: false,
-    hintText: "",
-    hintColor: "",
-    valid: false,
-  }),
-  computed: {
-    ...mapGetters(["getSettings"]),
-    hasBookedAppointments() {
-      let count = 0;
-      this.jumpday?.slots?.forEach(
-        (s) =>
-          typeof s.appointments !== "undefined" &&
-          (count = count + s.appointments.length)
-      );
-      return count > 0;
-    },
-    counts() {
-      return [...Array(11).keys()].filter((key) => key > 0);
-    },
-    countsZero() {
-      return [...Array(11).keys()];
-    },
-  },
-  async created() {
-    await this.loadSettings();
-  },
-  methods: {
-    ...mapActions([
-      "getSettingsAction",
-      "addJumpdayAction",
-      "updateJumpdayAction",
-      "deleteJumpdayAction",
-      "updateLocalSettingsAction",
-    ]),
-    async loadSettings() {
-      this.loading = true;
-      let result = await this.getSettingsAction(
-        await this.$auth.getTokenSilently()
-      );
-      this.loading = false;
-      if (result.payload != null) {
-        this.settings.startHour =
-          result.payload.adminSettings.tandemsFrom.split(":")[0];
-        this.settings.startMinute =
-          result.payload.adminSettings.tandemsFrom.split(":")[1];
-        this.settings.endHour =
-          result.payload.adminSettings.tandemsTo.split(":")[0];
-        this.settings.endMinute =
-          result.payload.adminSettings.tandemsTo.split(":")[1];
-        this.settings.sequence = result.payload.adminSettings.interval;
-        this.settings.tandem = result.payload.adminSettings.tandemCount;
-        this.settings.picOrVid = result.payload.adminSettings.picOrVidCount;
-        this.settings.picAndVid = result.payload.adminSettings.picAndVidCount;
-        this.settings.handcam = result.payload.adminSettings.handcamCount;
-      }
-    },
-    async saveJumpday() {
-      this.updating = true;
+});
 
-      this.updateLocalSettingsAction(this.settings);
+const emit = defineEmits(["handle-jumpday-changed", "handle-dirty-jumpday"]);
 
-      let newJumpday = {
-        date: this.jumpday.date,
-        jumping: this.jumpday.jumping,
-        slots: [],
-      };
+const { t } = useI18n();
+const auth = useAuth0();
+const settingsStore = useSettingsStore();
+const jumpdayStore = useJumpdayStore();
 
-      let currentTime = DateTime.fromISO(
-        this.settings.startHour + ":" + this.settings.startMinute
-      );
-      let endTime = DateTime.fromISO(
-        this.settings.endHour + ":" + this.settings.endMinute
-      );
-      let duration = Duration.fromObject({
-        hours: this.settings.sequence.split(":")[0],
-        minutes: this.settings.sequence.split(":")[1],
-      });
+const settings = ref({
+  startHour: "09",
+  startMinute: "30",
+  endHour: "18",
+  endMinute: "00",
+  tandem: 5,
+  picOrVid: 0,
+  picAndVid: 0,
+  handcam: 0,
+  sequence: "1:30",
+});
 
-      while (currentTime < endTime) {
-        let slot = {
-          time: currentTime.toFormat("HH:mm"),
-          tandemTotal: this.settings.tandem,
-          picOrVidTotal: this.settings.picOrVid,
-          picAndVidTotal: this.settings.picAndVid,
-          handcamTotal: this.settings.handcam,
-        };
-        newJumpday.slots.push(slot);
+const addHour = ref("08");
+const addMinute = ref("00");
+const hours = [
+  "08",
+  "09",
+  "10",
+  "11",
+  "12",
+  "13",
+  "14",
+  "15",
+  "16",
+  "17",
+  "18",
+  "19",
+  "20",
+];
+const minutes = ["00", "15", "30", "45"];
+const sequences = ["0:30", "1:00", "1:30", "2:00", "2:30"];
+const updating = ref(false);
+const showHint = ref(false);
+const hintText = ref("");
+const hintColor = ref("");
+const valid = ref(false);
+const loading = ref(false);
+const form = ref(null);
 
-        currentTime = currentTime.plus(duration);
-      }
+const hasBookedAppointments = computed(() => {
+  let count = 0;
+  props.jumpday?.slots?.forEach(
+    (s) =>
+      typeof s.appointments !== "undefined" &&
+      (count = count + s.appointments.length)
+  );
+  return count > 0;
+});
 
-      let result = await this.addJumpdayAction({
-        jumpday: newJumpday,
-        token: await this.$auth.getTokenSilently(),
-      });
-      if (result.success) {
-        this.onJumpdayChanged(result.payload.date);
-      }
-      this.updating = false;
-      this.handleHint(result);
-    },
-    onJumpdayChanged(date) {
-      this.$emit("handle-jumpday-changed", date);
-    },
-    async updateJumpday() {
-      this.updating = true;
-      let result = await this.updateJumpdayAction({
-        jumpday: this.jumpday,
-        token: await this.$auth.getTokenSilently(),
-      });
-      this.onJumpdayChanged(this.jumpday.date);
-      this.updating = false;
-      this.handleHint(result);
-    },
-    toggleJumping() {
-      let localJumpday = JSON.parse(JSON.stringify(this.jumpday));
-      localJumpday.jumping = !localJumpday.jumping;
-      this.$emit("handle-dirty-jumpday", localJumpday);
-    },
-    handleHint(result) {
-      if (result.success) {
-        this.hintText = this.$t("jumpday.update.successful");
-        this.hintColor = "green";
-      } else {
-        this.hintText = this.$t("jumpday.update.error", {
-          message: result.message,
-        });
-        this.hintColor = "red";
-      }
-      this.showHint = true;
-    },
-    timeExistsRule() {
-      let duplicateSlot = this.jumpday.slots.filter(
-        (s) =>
-          s.time ===
-          DateTime.fromISO(this.addHour + ":" + this.addMinute).toFormat(
-            "HH:mm"
-          )
-      );
-      return duplicateSlot.length === 0 || this.$t("rules.slotExists");
-    },
-    lessVideoThanTandemRule() {
-      if (
-        this.settings.tandem < this.settings.picOrVid ||
-        this.settings.tandem < this.settings.picAndVid ||
-        this.settings.tandem < this.settings.handcam
-      ) {
-        return this.$t("rules.moreVideoThanTandemSlots");
-      }
-      return true;
-    },
-    lessPicAndVidThanPicOrVidRule() {
-      if (this.settings.picOrVid < this.settings.picAndVid) {
-        return this.$t("rules.morePicAndVidThanPicOrVidSlots");
-      }
-      return true;
-    },
-    async addSlot() {
-      if (this.$refs.form.validate()) {
-        let slot = {
-          time: DateTime.fromISO(this.addHour + ":" + this.addMinute).toFormat(
-            "HH:mm"
-          ),
-          tandemTotal: this.settings.tandem,
-          picOrVidTotal: this.settings.picOrVid,
-          picAndVidTotal: this.settings.picAndVid,
-          handcamTotal: this.settings.handcam,
-        };
-        let localJumpday = JSON.parse(JSON.stringify(this.jumpday));
-        localJumpday.slots.push(slot);
-        this.$emit("handle-dirty-jumpday", localJumpday);
-      }
-    },
-    async deleteJumpday() {
-      this.updating = true;
-      let result = await this.deleteJumpdayAction({
-        date: this.jumpday.date,
-        token: await this.$auth.getTokenSilently(),
-      });
-      this.onJumpdayChanged(this.jumpday.date);
-      this.updating = false;
-      this.handleHint(result);
-    },
-  },
-};
+const counts = computed(() => {
+  return [...Array(11).keys()].filter((key) => key > 0);
+});
+
+const countsZero = computed(() => {
+  return [...Array(11).keys()];
+});
+
+async function loadSettings() {
+  loading.value = true;
+  let result = await settingsStore.getSettings(
+    await auth.getAccessTokenSilently()
+  );
+  loading.value = false;
+  if (result.payload != null) {
+    settings.value.startHour =
+      result.payload.adminSettings.tandemsFrom.split(":")[0];
+    settings.value.startMinute =
+      result.payload.adminSettings.tandemsFrom.split(":")[1];
+    settings.value.endHour =
+      result.payload.adminSettings.tandemsTo.split(":")[0];
+    settings.value.endMinute =
+      result.payload.adminSettings.tandemsTo.split(":")[1];
+    settings.value.sequence = result.payload.adminSettings.interval;
+    settings.value.tandem = result.payload.adminSettings.tandemCount;
+    settings.value.picOrVid = result.payload.adminSettings.picOrVidCount;
+    settings.value.picAndVid = result.payload.adminSettings.picAndVidCount;
+    settings.value.handcam = result.payload.adminSettings.handcamCount;
+  }
+}
+
+async function saveJumpday() {
+  updating.value = true;
+
+  settingsStore.updateLocalSettings(settings.value);
+
+  let newJumpday = {
+    date: props.jumpday.date,
+    jumping: props.jumpday.jumping,
+    slots: [],
+  };
+
+  let currentTime = DateTime.fromISO(
+    settings.value.startHour + ":" + settings.value.startMinute
+  );
+  let endTime = DateTime.fromISO(
+    settings.value.endHour + ":" + settings.value.endMinute
+  );
+  let duration = Duration.fromObject({
+    hours: settings.value.sequence.split(":")[0],
+    minutes: settings.value.sequence.split(":")[1],
+  });
+
+  while (currentTime < endTime) {
+    let slot = {
+      time: currentTime.toFormat("HH:mm"),
+      tandemTotal: settings.value.tandem,
+      picOrVidTotal: settings.value.picOrVid,
+      picAndVidTotal: settings.value.picAndVid,
+      handcamTotal: settings.value.handcam,
+    };
+    newJumpday.slots.push(slot);
+
+    currentTime = currentTime.plus(duration);
+  }
+
+  let result = await jumpdayStore.addJumpday(
+    newJumpday,
+    await auth.getAccessTokenSilently()
+  );
+  if (result.success) {
+    onJumpdayChanged(result.payload.date);
+  }
+  updating.value = false;
+  handleHint(result);
+}
+
+function onJumpdayChanged(date) {
+  emit("handle-jumpday-changed", date);
+}
+
+async function updateJumpday() {
+  updating.value = true;
+  let result = await jumpdayStore.updateJumpday(
+    props.jumpday,
+    await auth.getAccessTokenSilently()
+  );
+  onJumpdayChanged(props.jumpday.date);
+  updating.value = false;
+  handleHint(result);
+}
+
+function toggleJumping() {
+  let localJumpday = JSON.parse(JSON.stringify(props.jumpday));
+  localJumpday.jumping = !localJumpday.jumping;
+  emit("handle-dirty-jumpday", localJumpday);
+}
+
+function handleHint(result) {
+  if (result.success) {
+    hintText.value = t("jumpday.update.successful");
+    hintColor.value = "green";
+  } else {
+    hintText.value = t("jumpday.update.error", {
+      message: result.message,
+    });
+    hintColor.value = "red";
+  }
+  showHint.value = true;
+}
+
+function timeExistsRule() {
+  let duplicateSlot = props.jumpday.slots.filter(
+    (s) =>
+      s.time ===
+      DateTime.fromISO(addHour.value + ":" + addMinute.value).toFormat(
+        "HH:mm"
+      )
+  );
+  return duplicateSlot.length === 0 || t("rules.slotExists");
+}
+
+function lessVideoThanTandemRule() {
+  if (
+    settings.value.tandem < settings.value.picOrVid ||
+    settings.value.tandem < settings.value.picAndVid ||
+    settings.value.tandem < settings.value.handcam
+  ) {
+    return t("rules.moreVideoThanTandemSlots");
+  }
+  return true;
+}
+
+function lessPicAndVidThanPicOrVidRule() {
+  if (settings.value.picOrVid < settings.value.picAndVid) {
+    return t("rules.morePicAndVidThanPicOrVidSlots");
+  }
+  return true;
+}
+
+async function addSlot() {
+  const { valid } = await form.value.validate();
+  if (valid) {
+    let slot = {
+      time: DateTime.fromISO(addHour.value + ":" + addMinute.value).toFormat(
+        "HH:mm"
+      ),
+      tandemTotal: settings.value.tandem,
+      picOrVidTotal: settings.value.picOrVid,
+      picAndVidTotal: settings.value.picAndVid,
+      handcamTotal: settings.value.handcam,
+    };
+    let localJumpday = JSON.parse(JSON.stringify(props.jumpday));
+    localJumpday.slots.push(slot);
+    emit("handle-dirty-jumpday", localJumpday);
+  }
+}
+
+async function deleteJumpday() {
+  updating.value = true;
+  let result = await jumpdayStore.deleteJumpday(
+    props.jumpday.date,
+    await auth.getAccessTokenSilently()
+  );
+  onJumpdayChanged(props.jumpday.date);
+  updating.value = false;
+  handleHint(result);
+}
+
+onMounted(async () => {
+  await loadSettings();
+});
 </script>

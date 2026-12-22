@@ -20,25 +20,25 @@
                       <v-text-field
                         v-model="languageSetting.dropzone.name"
                         :label="$t('dropzone.name')"
-                        @input="updateLanguageSettings()"
+                        @update:model-value="updateLanguageSettings()"
                       ></v-text-field></v-col
                     ><v-col cols="12"
                       ><v-text-field
                         v-model="languageSetting.dropzone.email"
                         :label="$t('email.email')"
-                        @input="updateLanguageSettings()"
+                        @update:model-value="updateLanguageSettings()"
                       ></v-text-field></v-col
                     ><v-col cols="12"
                       ><v-text-field
                         v-model="languageSetting.dropzone.phone"
                         :label="$t('tel')"
-                        @input="updateLanguageSettings()"
+                        @update:model-value="updateLanguageSettings()"
                       ></v-text-field></v-col
                     ><v-col cols="12"
                       ><v-text-field
                         v-model="languageSetting.dropzone.mobile"
                         :label="$t('mobile')"
-                        @input="updateLanguageSettings()"
+                        @update:model-value="updateLanguageSettings()"
                       ></v-text-field
                     ></v-col>
                   </v-row>
@@ -49,7 +49,7 @@
                       ><v-text-field
                         v-model="languageSetting.dropzone.priceListUrl"
                         :label="$t('pricelist.url')"
-                        @input="updateLanguageSettings()"
+                        @update:model-value="updateLanguageSettings()"
                       ></v-text-field
                     ></v-col>
                     <v-col cols="12"
@@ -58,34 +58,34 @@
                           languageSetting.dropzone.transportationAgreementUrl
                         "
                         :label="$t('transportationAgreement.url')"
-                        @input="updateLanguageSettings()"
+                        @update:model-value="updateLanguageSettings()"
                       ></v-text-field
                     ></v-col>
                     <v-col cols="12"
                       ><v-text-field
                         v-model="languageSetting.homepageHintTitle"
                         :label="$t('homepageHint.title')"
-                        @input="updateLanguageSettings()"
+                        @update:model-value="updateLanguageSettings()"
                       ></v-text-field
                     ></v-col>
                     <v-col cols="12">
                       <v-textarea
                         v-model="languageSetting.homepageHint"
-                        outlined
+                        variant="outlined"
                         rows="2"
                         auto-grow
                         :label="$t('homepageHint.hint')"
-                        @input="updateLanguageSettings()"
+                        @update:model-value="updateLanguageSettings()"
                       ></v-textarea
                     ></v-col>
                     <v-col cols="12">
                       <v-textarea
                         v-model="languageSetting.additionalReminderHint"
-                        outlined
+                        variant="outlined"
                         rows="2"
                         auto-grow
                         :label="$t('additionalReminderHint.hint')"
-                        @input="updateLanguageSettings()"
+                        @update:model-value="updateLanguageSettings()"
                       ></v-textarea
                     ></v-col>
                   </v-row>
@@ -96,34 +96,34 @@
                       v-for="(pair, faqIndex) in languageSetting.faq"
                       :key="faqIndex"
                     >
-                      <v-expansion-panel-header
+                      <v-expansion-panel-title
                         >{{ pair.id }}.
-                        {{ pair.question }}</v-expansion-panel-header
+                        {{ pair.question }}</v-expansion-panel-title
                       >
-                      <v-expansion-panel-content>
+                      <v-expansion-panel-text>
                         <v-row>
                           <v-col cols="2"
                             ><v-text-field
                               v-model="pair.id"
                               type="number"
-                              @input="updateLanguageSettings()"
+                              @update:model-value="updateLanguageSettings()"
                             ></v-text-field
                           ></v-col>
                           <v-col cols="10">
                             <v-text-field
                               v-model="pair.question"
                               :label="$t('faq.question')"
-                              @input="updateLanguageSettings()"
+                              @update:model-value="updateLanguageSettings()"
                             ></v-text-field
                           ></v-col>
                           <v-col cols="12">
                             <v-textarea
                               v-model="pair.answer"
-                              outlined
+                              variant="outlined"
                               rows="3"
                               auto-grow
                               :label="$t('faq.answer')"
-                              @input="updateLanguageSettings()"
+                              @update:model-value="updateLanguageSettings()"
                             ></v-textarea></v-col
                         ></v-row>
                         <v-row
@@ -133,7 +133,7 @@
                             >mdi-delete</v-icon
                           ></v-row
                         >
-                      </v-expansion-panel-content>
+                      </v-expansion-panel-text>
                     </v-expansion-panel>
                   </v-expansion-panels>
                   <v-btn class="mt-3" @click="addFaq(languageSetting.faq)">{{
@@ -149,38 +149,40 @@
   </v-container>
 </template>
 
-<script>
-export default {
-  props: {
-    languageSettings: {
-      type: Object,
-      default: function () {
-        return {};
-      },
+<script setup>
+import { ref, watch } from 'vue';
+
+const props = defineProps({
+  languageSettings: {
+    type: Object,
+    default: function () {
+      return {};
     },
   },
-  data() {
-    return {
-      tmpLanguageSettings: JSON.parse(JSON.stringify(this.languageSettings)),
-    };
-  },
-  watch: {
-    languageSettings(val) {
-      this.tmpLanguageSettings = JSON.parse(JSON.stringify(val));
-    },
-  },
-  methods: {
-    addFaq(faq) {
-      faq.push({ id: "", question: "", answer: "" });
-      this.updateLanguageSettings();
-    },
-    deleteFaq(faq, id) {
-      faq.splice(id, 1);
-      this.updateLanguageSettings();
-    },
-    updateLanguageSettings() {
-      this.$emit("update-language-settings", this.tmpLanguageSettings);
-    },
-  },
+});
+
+const emit = defineEmits(['update-language-settings']);
+
+const tmpLanguageSettings = ref(JSON.parse(JSON.stringify(props.languageSettings)));
+
+const addFaq = (faq) => {
+  faq.push({ id: "", question: "", answer: "" });
+  updateLanguageSettings();
 };
+
+const deleteFaq = (faq, id) => {
+  faq.splice(id, 1);
+  updateLanguageSettings();
+};
+
+const updateLanguageSettings = () => {
+  emit("update-language-settings", tmpLanguageSettings.value);
+};
+
+watch(
+  () => props.languageSettings,
+  (val) => {
+    tmpLanguageSettings.value = JSON.parse(JSON.stringify(val));
+  }
+);
 </script>

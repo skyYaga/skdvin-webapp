@@ -63,55 +63,61 @@
   </div>
 </template>
 
-<script>
-export default {
-  props: {
-    jumpday: {
-      type: Object,
-      default: () => ({ slots: [] }),
-    },
+<script setup>
+import { computed } from "vue";
+
+const props = defineProps({
+  jumpday: {
+    type: Object,
+    default: () => ({ slots: [] }),
   },
-  computed: {
-    tandemsBooked() {
-      let sum = 0;
-      this.jumpday.slots.forEach((j) => (sum += j.tandemBooked));
-      return sum;
-    },
-    picOrVidBooked() {
-      let sum = 0;
-      this.jumpday.slots.forEach((j) => (sum += j.picOrVidBooked));
-      return sum;
-    },
-    picAndVidBooked() {
-      let sum = 0;
-      this.jumpday.slots.forEach((j) => (sum += j.picAndVidBooked));
-      return sum;
-    },
-    handcamBooked() {
-      let sum = 0;
-      this.jumpday.slots.forEach((j) => (sum += j.handcamBooked));
-      return sum;
-    },
-    tandemsAvailable() {
-      let sum = 0;
-      this.jumpday.slots.forEach((j) => (sum += j.tandemAvailable));
-      return sum;
-    },
-    picOrVidAvailable() {
-      let sum = 0;
-      this.jumpday.slots.forEach((j) => (sum += j.picOrVidAvailable));
-      return sum;
-    },
-    picAndVidAvailable() {
-      let sum = 0;
-      this.jumpday.slots.forEach((j) => (sum += j.picAndVidAvailable));
-      return sum;
-    },
-    handcamAvailable() {
-      let sum = 0;
-      this.jumpday.slots.forEach((j) => (sum += j.handcamAvailable));
-      return sum;
-    },
-  },
-};
+});
+
+const tandemsBooked = computed(() => {
+  let sum = 0;
+  props.jumpday.slots.forEach((j) => (sum += j.tandemBooked));
+  return sum;
+});
+
+const picOrVidBooked = computed(() => {
+  let sum = 0;
+  props.jumpday.slots.forEach((j) => (sum += j.picOrVidBooked));
+  return sum;
+});
+
+const picAndVidBooked = computed(() => {
+  let sum = 0;
+  props.jumpday.slots.forEach((j) => (sum += j.picAndVidBooked));
+  return sum;
+});
+
+const handcamBooked = computed(() => {
+  let sum = 0;
+  props.jumpday.slots.forEach((j) => (sum += j.handcamBooked));
+  return sum;
+});
+
+const tandemsAvailable = computed(() => {
+  let sum = 0;
+  props.jumpday.slots.forEach((j) => (sum += j.tandemAvailable));
+  return sum;
+});
+
+const picOrVidAvailable = computed(() => {
+  let sum = 0;
+  props.jumpday.slots.forEach((j) => (sum += j.picOrVidAvailable));
+  return sum;
+});
+
+const picAndVidAvailable = computed(() => {
+  let sum = 0;
+  props.jumpday.slots.forEach((j) => (sum += j.picAndVidAvailable));
+  return sum;
+});
+
+const handcamAvailable = computed(() => {
+  let sum = 0;
+  props.jumpday.slots.forEach((j) => (sum += j.handcamAvailable));
+  return sum;
+});
 </script>

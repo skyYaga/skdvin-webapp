@@ -33,32 +33,31 @@
       </p>
       <v-textarea
         v-if="appointment.note !== ''"
-        :value="appointment.note"
+        :model-value="appointment.note"
         disabled
         rows="1"
         auto-grow
-        solo
-        background-color="amber lighten-4"
-        class="body-2"
+        variant="solo"
+        class="text-body-2 bg-amber-lighten-4"
       ></v-textarea>
     </v-card-text>
     <v-card-actions class="mt-n5">
       <v-btn
-        small
+        size="small"
         :loading="loading"
         :disabled="loading"
         @click="changeAppointmentState('ACTIVE')"
         >{{ $t("active") }}</v-btn
       >
       <v-btn
-        small
+        size="small"
         :loading="loading"
         :disabled="loading"
         @click="changeAppointmentState('DONE')"
         >{{ $t("done") }}</v-btn
       >
       <v-btn
-        small
+        size="small"
         :loading="loading"
         :disabled="loading"
         @click="changeAppointmentState('CONFIRMED')"
@@ -68,47 +67,45 @@
   </v-card>
 </template>
 
-<script>
-import { mapActions } from "vuex";
+<script setup>
+import { ref, computed } from "vue";
+import { useAuth0 } from "@auth0/auth0-vue";
+import { useAppointmentsStore } from "@/stores/appointments";
 
-export default {
-  name: "AppointmentOverview",
-  props: {
-    appointment: {
-      type: Object,
-      default: () => {},
-    },
+const props = defineProps({
+  appointment: {
+    type: Object,
+    default: () => {},
   },
-  data: () => ({ loading: false }),
-  computed: {
-    getColorForState() {
-      let appointmentState = this.appointment.state;
-      if (appointmentState === "UNCONFIRMED") {
-        return "amber";
-      }
-      if (appointmentState === "ACTIVE") {
-        return "light-green";
-      }
-      if (appointmentState === "DONE") {
-        return "grey";
-      }
-      return "white";
-    },
-  },
-  methods: {
-    ...mapActions(["updateAppointmentStateAction"]),
-    async changeAppointmentState(newState) {
-      this.loading = true;
-      let token = await this.$auth.getTokenSilently();
-      await this.updateAppointmentStateAction({
-        appointmentId: this.appointment.appointmentId,
-        appointmentState: {
-          state: newState,
-        },
-        token,
-      });
-      this.loading = false;
-    },
-  },
-};
+});
+
+const auth = useAuth0();
+const appointmentsStore = useAppointmentsStore();
+
+const loading = ref(false);
+
+const getColorForState = computed(() => {
+  let appointmentState = props.appointment.state;
+  if (appointmentState === "UNCONFIRMED") {
+    return "amber";
+  }
+  if (appointmentState === "ACTIVE") {
+    return "light-green";
+  }
+  if (appointmentState === "DONE") {
+    return "grey";
+  }
+  return "white";
+});
+
+async function changeAppointmentState(newState) {
+  loading.value = true;
+  let token = await auth.getAccessTokenSilently();
+  await appointmentsStore.updateAppointmentState(
+    props.appointment.appointmentId,
+    { state: newState },
+    token
+  );
+  loading.value = false;
+}
 </script>

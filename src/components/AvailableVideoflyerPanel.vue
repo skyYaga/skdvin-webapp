@@ -2,7 +2,7 @@
   <div>
     <v-card
       ><v-card-title>{{ $t("videoflyer.available") }}</v-card-title>
-      <v-simple-table>
+      <v-table>
         <thead>
           <tr>
             <th scope="col">{{ $t("name") }}</th>
@@ -19,23 +19,27 @@
               {{ videoflyer.flyer.firstName }} {{ videoflyer.flyer.lastName }}
             </td>
             <td>
-              <v-simple-checkbox
+              <v-checkbox
                 v-model="videoflyer.flyer.picAndVid"
                 disabled
-              ></v-simple-checkbox>
+                hide-details
+                density="compact"
+              ></v-checkbox>
             </td>
             <td>
-              <v-simple-checkbox
+              <v-checkbox
                 v-model="videoflyer.allday"
                 disabled
-              ></v-simple-checkbox>
+                hide-details
+                density="compact"
+              ></v-checkbox>
             </td>
             <td>{{ videoflyer.from }}</td>
             <td>{{ videoflyer.to }}</td>
             <td>
-              <v-tooltip v-if="videoflyer.note" bottom>
-                <template #activator="{ on, attrs }">
-                  <v-icon color="primary" dark v-bind="attrs" v-on="on">
+              <v-tooltip v-if="videoflyer.note" location="bottom">
+                <template #activator="{ props }">
+                  <v-icon color="primary" v-bind="props">
                     mdi-note
                   </v-icon>
                 </template>
@@ -43,19 +47,17 @@
               </v-tooltip>
             </td>
           </tr>
-        </tbody></v-simple-table
+        </tbody></v-table
       ></v-card
     >
   </div>
 </template>
 
-<script>
-export default {
-  props: {
-    videoflyers: {
-      type: Array,
-      default: () => [],
-    },
+<script setup>
+defineProps({
+  videoflyers: {
+    type: Array,
+    default: () => [],
   },
-};
+});
 </script>
