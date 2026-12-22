@@ -11,13 +11,13 @@ const mockJumper = {
 }
 
 describe('JumperDetailsForm.vue', () => {
-  it('renders Springer header with jumper number', async () => {
+  it('renders the translated jumper heading', async () => {
     const wrapper = await mountComponent(JumperDetailsForm, {
       props: { jumperNum: 1, bookedJumper: {} },
     })
-    // Header is hardcoded in German: "Springer*in N"
-    expect(wrapper.find('h3').text()).toContain('Springer')
-    expect(wrapper.find('h3').text()).toContain('1')
+    // messages are empty in unit tests, so the key is rendered; the
+    // translated text ("Springer*in 1" / "Jumper 1") is checked in e2e
+    expect(wrapper.find('h3').text()).toBe('jumperHeading')
   })
 
   it('isAdmin is true for admin users', async () => {

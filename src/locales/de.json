@@ -130,6 +130,7 @@
     }
   },
   "jumperData": "Springerdaten",
+  "jumperHeading": "Springer*in {num}",
   "jumpregulations": {
     "accept": "Die obenstehenden Sprungbestimmungen habe ich gelesen und akzeptiert.",
     "heading": "Sprungbestimmungen",
