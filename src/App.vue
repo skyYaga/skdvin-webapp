@@ -43,18 +43,22 @@
 import { ref, onMounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useLocale } from 'vuetify';
+import { useRouter } from 'vue-router';
 import NavBar from "@/components/NavBar.vue";
 import { useSettingsStore } from "@/stores/settings";
 import { useAppointmentsStore } from "@/stores/appointments";
 
 const { locale } = useI18n();
 const { current: vuetifyLocale } = useLocale();
+const router = useRouter();
 const settingsStore = useSettingsStore();
 const appointmentsStore = useAppointmentsStore();
 
-// Sync vue-i18n locale with Vuetify locale
+// Sync vue-i18n locale (set by the /:lang route guard) with Vuetify and with
+// the Accept-Language the appointments store sends to the backend.
 watch(locale, (newLocale) => {
   vuetifyLocale.value = newLocale;
+  appointmentsStore.setLocale(newLocale);
 }, { immediate: true });
 
 const overlay = ref(false);
@@ -75,7 +79,9 @@ const loadCommonSettings = async () => {
 
 onMounted(async () => {
   overlay.value = true;
-  appointmentsStore.setLocale(locale.value);
+  // The route's /:lang guard sets the locale during the initial navigation,
+  // which finishes after mount: wait for it so /en/... loads English data.
+  await router.isReady();
   await loadCommonSettings();
   if (
     typeof settingsStore.commonSettings !== "undefined" &&
