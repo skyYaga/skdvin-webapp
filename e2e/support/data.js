@@ -1,6 +1,7 @@
 /**
- * Default backend payloads for the mocked e2e suite. Dates are relative to
- * today so the tests never go stale.
+ * Default backend payloads for the mocked e2e suite, shaped after the API's
+ * OpenAPI schemas (https://skdvin-api-acc.herokuapp.com/docs/api-docs).
+ * Dates are relative to today so the tests never go stale.
  */
 import { DateTime } from "luxon";
 
@@ -21,16 +22,21 @@ export const freeDayInCurrentMonth = () => {
   return t.day < 15 ? t.plus({ days: 3 }) : t.minus({ days: 3 });
 };
 
+/** PublicSettingsResponse (GET /settings/common) */
 export const commonSettings = (overrides = {}) => ({
   dropzone: {
     name: "E2E Dropzone",
     email: "info@e2e.example",
-    mobile: "0123 456789",
+    phone: "0123 45678",
+    mobile: "0170 456789",
     priceListUrl: "https://e2e.example/prices",
     transportationAgreementUrl: "https://e2e.example/agreement.pdf",
   },
   picAndVidEnabled: false,
   selfAssignmentMode: "READONLY",
+  homepageHint: "",
+  homepageHintTitle: "",
+  additionalReminderHint: "",
   faq: [
     { id: 1, question: "Wie lange dauert ein Tandemsprung?", answer: "Etwa drei Stunden inklusive Einweisung." },
     { id: 2, question: "Gibt es ein Mindestalter?", answer: "Ja, 14 Jahre." },
@@ -38,8 +44,9 @@ export const commonSettings = (overrides = {}) => ({
   ...overrides,
 });
 
+/** SettingsDTO (GET /settings), only the parts the app reads */
 export const adminSettings = () => ({
-  id: 1,
+  id: "e2e-settings",
   adminSettings: {
     tandemsFrom: "10:00",
     tandemsTo: "13:00",
@@ -51,11 +58,12 @@ export const adminSettings = () => ({
   },
 });
 
-/** Slots as returned by GET /appointment/slots. */
+/** FreeSlot[] (GET /appointment/slots) */
 export const slots = (day = bookingDay()) => [
   { date: isoDate(day), times: ["10:00", "11:30"] },
 ];
 
+/** Slot (part of JumpdayDTO) */
 export const slot = (time, overrides = {}) => ({
   time,
   tandemTotal: 4,
@@ -74,8 +82,10 @@ export const slot = (time, overrides = {}) => ({
   ...overrides,
 });
 
+/** JumpdayDTO */
 export const jumpday = (day = adminJumpday(), overrides = {}) => ({
   date: isoDate(day),
+  timezone: ZONE,
   jumping: true,
   freeTimes: false,
   slots: [slot("10:00"), slot("11:30")],
@@ -86,6 +96,7 @@ export const jumpday = (day = adminJumpday(), overrides = {}) => ({
 
 let nextId = 100;
 
+/** AppointmentDTO */
 export const appointment = (overrides = {}) => {
   const day = overrides.day || adminJumpday();
   const time = overrides.time || "10:00";

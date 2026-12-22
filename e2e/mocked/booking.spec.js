@@ -57,8 +57,8 @@ test.describe("customer booking", () => {
     await booking.choose({ tandem: 2 });
     await booking.search();
     await booking.pickSlot();
-    await expect(booking.jumperForm(1)).toBeVisible();
-    await expect(booking.jumperForm(2)).toBeVisible();
+    await expect(booking.customerForm.getByRole("heading", { name: "Springer*in 1", exact: true })).toBeVisible();
+    await expect(booking.customerForm.getByRole("heading", { name: "Springer*in 2", exact: true })).toBeVisible();
     await booking.fillCustomer();
     await booking.fillJumper(1);
     await booking.fillJumper(2);
@@ -159,6 +159,8 @@ test.describe("customer booking", () => {
     await booking.goto();
     await booking.search();
     await booking.pickSlot();
+    await expect(booking.customerForm.getByRole("heading", { name: "Jumper 1", exact: true })).toBeVisible();
+    await expect(booking.customerForm.getByText("Springer")).toHaveCount(0);
     await booking.fillCustomer();
     await booking.fillJumper(1);
     await booking.continue();

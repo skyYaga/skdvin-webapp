@@ -4,6 +4,7 @@
  */
 import { test, expect } from "@playwright/test";
 import { t } from "../support/ui.js";
+import * as data from "../support/data.js";
 
 const settingsResponse = (page) => page.waitForResponse((r) => /\/settings\/common$/.test(new URL(r.url()).pathname));
 
@@ -48,3 +49,41 @@ test("protected pages redirect to the Auth0 login", async ({ page, baseURL }) =>
   await expect.poll(() => new URL(page.url()).origin, { timeout: 15_000 }).not.toBe(new URL(baseURL).origin);
   expect(page.url()).toMatch(/\/authorize|\/login|\/u\/login/);
 });
+
+// The mocked suite's fake data must keep matching the real API. These compare
+// the field names of live (public, read-only) responses with e2e/support/data.js.
+test.describe("mock data matches the real API", () => {
+  const keys = (o) => Object.keys(o || {}).sort();
+
+  test("public settings", async ({ request, browser }) => {
+    const real = (await (await request.get(`${await apiBase(browser)}/settings/common`)).json()).payload;
+    const mock = data.commonSettings();
+    expect(keys(real)).toEqual(expect.arrayContaining(keys(mock)));
+    expect(keys(real.dropzone)).toEqual(expect.arrayContaining(keys(mock.dropzone)));
+    if (real.faq?.length) expect(keys(real.faq[0])).toEqual(keys(mock.faq[0]));
+  });
+
+  test("free slots", async ({ request, browser }) => {
+    const res = await request.get(`${await apiBase(browser)}/appointment/slots`, {
+      params: { tandem: 1, picOrVid: 0, picAndVid: 0, handcam: 0 },
+    });
+    expect(res.status()).toBe(200);
+    const real = (await res.json()).payload;
+    expect(Array.isArray(real)).toBe(true);
+    if (real.length) expect(keys(real[0])).toEqual(keys(data.slots()[0]));
+  });
+});
+
+/** The API base the deployed app talks to (VITE_API is inlined at build time). */
+let cachedApiBase;
+async function apiBase(browser) {
+  if (process.env.E2E_API_URL) return process.env.E2E_API_URL;
+  if (!cachedApiBase) {
+    const page = await browser.newPage();
+    const res = page.waitForResponse((r) => /\/settings\/common$/.test(new URL(r.url()).pathname));
+    await page.goto("/");
+    cachedApiBase = (await res).url().replace(/\/settings\/common$/, "");
+    await page.close();
+  }
+  return cachedApiBase;
+}

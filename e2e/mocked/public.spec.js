@@ -11,6 +11,20 @@ test.describe("public pages", () => {
     expect(api.calls("GET", "/settings/common")[0].headers["accept-language"]).toBe("de");
   });
 
+  test("shows the homepage hint from the settings", async ({ page, api }) => {
+    api.setCommonSettings({ homepageHintTitle: "Winterpause", homepageHint: "Ab März springen wir wieder." });
+    await page.goto("/de/home");
+    const hint = page.locator(".v-alert").filter({ hasText: "Winterpause" });
+    await expect(hint).toContainText("Ab März springen wir wieder.");
+  });
+
+  test("no homepage hint when the settings have none", async ({ page, api }) => {
+    await page.goto("/de/home");
+    await expect(page.getByText(t("tandem.book"))).toBeVisible();
+    // (Vuetify field message areas also have role=alert, so look for v-alert)
+    await expect(page.locator(".v-alert")).toHaveCount(0);
+  });
+
   test("FAQ lists the entries from the settings", async ({ page, api }) => {
     await page.goto("/de/faq");
     const faq = api.state.commonSettings.faq;

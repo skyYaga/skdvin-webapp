@@ -65,7 +65,9 @@ export class BookingPage {
   }
 
   jumperForm(num) {
-    return this.customerForm.locator("div:has(> h3)").filter({ hasText: `Springer*in ${num}` });
+    return this.customerForm.locator("div:has(> h3)").filter({
+      has: this.page.locator("h3", { hasText: new RegExp(`^${this.t("jumperHeading", { num }).replace("*", "\\*")}$`) }),
+    });
   }
 
   async fillJumper(num, j = jumpers[num - 1]) {

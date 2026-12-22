@@ -24,5 +24,11 @@ First time: `npx playwright install chromium`. Debug with `npm run test:e2e:ui` 
   `vSelect`, `pickBirthDate`, `calendarDay`. The booking flow has a page object in
   `support/booking.js`.
 
+Mock payloads follow the API's OpenAPI schemas
+(https://skdvin-api-acc.herokuapp.com/docs/api-docs). The smoke suite's
+"mock data matches the real API" tests compare field names of live public responses
+with `support/data.js`, so drift shows up when the smoke suite runs. Set `E2E_API_URL`
+if the API can't be found from the app's own requests.
+
 The smoke suite never books or logs in. Authenticated flows against a real backend
 would need Auth0 test users per role.
