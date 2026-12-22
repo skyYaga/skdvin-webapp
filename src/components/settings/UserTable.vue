@@ -79,13 +79,6 @@ const loading = ref(true);
 const roles = ref([]);
 const users = ref([]);
 
-const mappedRoles = computed(() => {
-  if (typeof currentUser.value.roles !== "undefined") {
-    return currentUser.value.roles.map((r) => r.name);
-  }
-  return [];
-});
-
 const loadUsers = async (page = 1, itemsPerPage = 5) => {
   loading.value = true;
   let token = await auth.getAccessTokenSilently();

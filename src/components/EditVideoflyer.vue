@@ -5,7 +5,7 @@
         ><v-text-field
           v-model="tmpVideoflyer.firstName"
           :label="$t('firstName')"
-          :rules="nameRules"
+          :rules="nameRulesComputed"
           required
           @update:model-value="updateVideoflyer()"
         ></v-text-field></v-col
@@ -13,7 +13,7 @@
         ><v-text-field
           v-model="tmpVideoflyer.lastName"
           :label="$t('lastName')"
-          :rules="nameRules"
+          :rules="nameRulesComputed"
           required
           @update:model-value="updateVideoflyer()"
         ></v-text-field></v-col

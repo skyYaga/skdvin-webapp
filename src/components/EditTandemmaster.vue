@@ -5,7 +5,7 @@
         ><v-text-field
           v-model="tmpTandemmaster.firstName"
           :label="$t('firstName')"
-          :rules="nameRules"
+          :rules="nameRulesComputed"
           required
           @update:model-value="updateTandemmaster()"
         ></v-text-field></v-col
@@ -13,7 +13,7 @@
         ><v-text-field
           v-model="tmpTandemmaster.lastName"
           :label="$t('lastName')"
-          :rules="nameRules"
+          :rules="nameRulesComputed"
           required
           @update:model-value="updateTandemmaster()"
         ></v-text-field></v-col

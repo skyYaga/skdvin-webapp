@@ -172,7 +172,7 @@ import InfoDialog from "./InfoDialog.vue";
 import { DateTime } from "luxon";
 import { roleUtil } from "../shared/roles";
 
-const { t, d } = useI18n();
+const { t } = useI18n();
 const auth = useAuth0();
 
 const appointmentsStore = useAppointmentsStore();

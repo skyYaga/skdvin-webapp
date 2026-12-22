@@ -17,8 +17,6 @@ export default defineConfig({
       // components share the same Vue instance as the test environment.
       ...(process.env.VITEST ? {
         '@auth0/auth0-vue': path.resolve(__dirname, 'tests/unit/__mocks__/auth0-vue.js'),
-        'tiptap': path.resolve(__dirname, 'tests/unit/__mocks__/tiptap.js'),
-        'tiptap-extensions': path.resolve(__dirname, 'tests/unit/__mocks__/tiptap-extensions.js'),
       } : {}),
     },
     extensions: ['.js', '.json', '.jsx', '.mjs', '.ts', '.tsx', '.vue']

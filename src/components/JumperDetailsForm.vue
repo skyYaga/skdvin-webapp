@@ -47,7 +47,7 @@
             :max="maxDate14years"
             min="1920-01-01"
             :locale="$i18n.locale"
-            v-model:active-picker="activePicker"
+            v-model:view-mode="viewMode"
             @update:model-value="handleDateChange"
           ></v-date-picker>
         </v-menu>
@@ -133,7 +133,7 @@ const jumper = ref({
 const weightConfirmed = ref(false);
 const sizeConfirmed = ref(false);
 const menu = ref(false);
-const activePicker = ref(null);
+const viewMode = ref("month");
 const menuRef = ref(null);
 
 const nameRules = [
@@ -199,7 +199,7 @@ const getDate = computed(() => {
 const isAdmin = computed(() => roleUtil.isAdmin(auth));
 
 watch(menu, (val) => {
-  val && setTimeout(() => (activePicker.value = "YEAR"));
+  val && setTimeout(() => (viewMode.value = "year"));
 });
 
 watch(() => props.bookedJumper, (newJumper) => {

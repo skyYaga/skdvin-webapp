@@ -44,7 +44,6 @@ import TandemmasterAssignPanel from "../components/TandemmasterAssignPanel.vue";
 const auth = useAuth0();
 const tandemmasterStore = useTandemmasterStore();
 
-const menu = ref(false);
 const loading = ref(false);
 const authorized = ref(false);
 const message = ref("");

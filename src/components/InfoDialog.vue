@@ -41,8 +41,6 @@ const settingsStore = useSettingsStore();
 
 const dialog = ref(false);
 
-const commonSettings = computed(() => settingsStore.commonSettings);
-
 const pricelist = computed(() => {
   let commonSettings = settingsStore.commonSettings;
   if (typeof commonSettings?.dropzone?.priceListUrl !== "undefined") {

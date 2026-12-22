@@ -93,7 +93,6 @@ const tmpSettings = ref({
     },
   },
 });
-const commonSettings = ref({});
 
 async function loadSettings() {
   loading.value = true;

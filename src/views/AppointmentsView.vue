@@ -71,13 +71,12 @@ import { DateTime } from "luxon";
 
 const router = useRouter();
 const route = useRoute();
-const { t, d } = useI18n();
+const { t } = useI18n();
 const auth = useAuth0();
 
 const jumpdayStore = useJumpdayStore();
 const appointmentsStore = useAppointmentsStore();
 
-const menu = ref(false);
 const loading = ref(true);
 const authorized = ref(false);
 const message = ref("");
@@ -124,16 +123,6 @@ const date = computed({
   },
 });
 
-const getDate = computed(() => {
-  if (date.value === "") {
-    return "";
-  }
-  return d(
-    DateTime.fromISO(date.value).toJSDate(),
-    "dateYearMonthDayShort"
-  );
-});
-
 async function loadJumpdays(yearMonth) {
   message.value = t("jumpday.loading");
   let unauthorizedMessage = await jumpdayStore.getJumpdays(
@@ -173,10 +162,6 @@ function loadJumpday() {
       jumpday.value = JSON.parse(JSON.stringify(loadedJumpday));
     }
   }
-}
-
-function nowFormatted() {
-  return DateTime.now().toISODate();
 }
 
 function dateSelected(newDate) {

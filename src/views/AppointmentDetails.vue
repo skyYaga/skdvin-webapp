@@ -157,7 +157,6 @@ const jumpdayStore = useJumpdayStore();
 const loading = ref(true);
 const slots = ref(null);
 const localAppointment = ref({});
-const valid = ref(false);
 const showHint = ref(false);
 const hintColor = ref("");
 const hintText = ref("");

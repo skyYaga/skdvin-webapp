@@ -141,8 +141,6 @@ const getDate = (date) => {
   return DateTime.fromISO(date).toJSDate();
 };
 
-const allowedStep = (m) => m % 15 === 0;
-
 const updateAssignment = (field, value) => {
   let tmpAssignment = JSON.parse(JSON.stringify(props.assignment));
   tmpAssignment[field] = value;

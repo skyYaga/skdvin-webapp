@@ -44,7 +44,6 @@ import VideoflyerAssignPanel from "../components/VideoflyerAssignPanel.vue";
 const auth = useAuth0();
 const videoflyerStore = useVideoflyerStore();
 
-const menu = ref(false);
 const loading = ref(false);
 const authorized = ref(false);
 const message = ref("");
