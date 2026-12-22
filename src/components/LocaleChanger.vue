@@ -1,12 +1,12 @@
 <template>
   <div style="position: relative; display: inline-block;">
     <button
-      @click="toggleMenu"
       style="background: none; border: none; color: white; cursor: pointer; padding: 8px 16px; display: flex; align-items: center; gap: 4px;"
+      @click="toggleMenu"
     >
-      <span class="mdi mdi-translate"></span>
+      <span class="mdi mdi-translate" />
       {{ conditionalLang(locale) }}
-      <span class="mdi mdi-chevron-down"></span>
+      <span class="mdi mdi-chevron-down" />
     </button>
 
     <div
@@ -16,8 +16,8 @@
       <div
         v-for="(lang, i) in availableLangs"
         :key="`lang-${i}`"
-        @click="changeLocale(lang)"
         style="padding: 12px 16px; cursor: pointer; color: black;"
+        @click="changeLocale(lang)"
         @mouseover="$event.target.style.backgroundColor='#f5f5f5'"
         @mouseout="$event.target.style.backgroundColor='white'"
       >

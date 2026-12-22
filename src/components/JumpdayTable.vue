@@ -1,7 +1,15 @@
 <template>
-  <div v-if="jumpday.jumping" fluid>
+  <div
+    v-if="jumpday.jumping"
+    fluid
+  >
     <v-row>
-      <v-col v-for="slot in jumpday.slots" :key="slot.time" :lg="4" :md="6">
+      <v-col
+        v-for="slot in jumpday.slots"
+        :key="slot.time"
+        :lg="4"
+        :md="6"
+      >
         <v-card>
           <v-card-title>{{ slot.time }}</v-card-title>
 
@@ -9,10 +17,29 @@
             <template #default>
               <thead>
                 <tr>
-                  <th scope="col" class="text-left"></th>
-                  <th scope="col" class="text-left" style="width: 110px">{{ $t("slot.slots") }}</th>
-                  <th scope="col" class="text-left">{{ $t("booked") }}</th>
-                  <th scope="col" class="text-left">{{ $t("free") }}</th>
+                  <th
+                    scope="col"
+                    class="text-left"
+                  />
+                  <th
+                    scope="col"
+                    class="text-left"
+                    style="width: 110px"
+                  >
+                    {{ $t("slot.slots") }}
+                  </th>
+                  <th
+                    scope="col"
+                    class="text-left"
+                  >
+                    {{ $t("booked") }}
+                  </th>
+                  <th
+                    scope="col"
+                    class="text-left"
+                  >
+                    {{ $t("free") }}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -23,7 +50,7 @@
                       v-model="slot.tandemTotal"
                       :items="calculateItems(slot.tandemBooked)"
                       :rules="[lessVideoThanTandemRule(slot)]"
-                    ></v-select>
+                    />
                   </td>
                   <td>{{ slot.tandemBooked }}</td>
                   <td>{{ slot.tandemAvailable }}</td>
@@ -38,7 +65,7 @@
                         lessVideoThanTandemRule(slot),
                         lessPicAndVidThanPicOrVidRule(slot),
                       ]"
-                    ></v-select>
+                    />
                   </td>
                   <td>{{ slot.picOrVidBooked }}</td>
                   <td>{{ slot.picOrVidAvailable }}</td>
@@ -53,7 +80,7 @@
                         lessVideoThanTandemRule(slot),
                         lessPicAndVidThanPicOrVidRule(slot),
                       ]"
-                    ></v-select>
+                    />
                   </td>
                   <td>{{ slot.picAndVidBooked }}</td>
                   <td>{{ slot.picAndVidAvailable }}</td>
@@ -65,7 +92,7 @@
                       v-model="slot.handcamTotal"
                       :items="calculateItemsZero(slot.handcamBooked)"
                       :rules="[lessVideoThanTandemRule(slot)]"
-                    ></v-select>
+                    />
                   </td>
                   <td>{{ slot.handcamBooked }}</td>
                   <td>{{ slot.handcamAvailable }}</td>
@@ -73,18 +100,17 @@
               </tbody>
             </template>
           </v-table>
-          <v-card-actions
-            ><v-spacer></v-spacer
-            ><v-icon
+          <v-card-actions>
+            <v-spacer /><v-icon
               v-if="
                 typeof slot.tandemBooked !== 'undefined' &&
-                slot.tandemBooked === 0
+                  slot.tandemBooked === 0
               "
               @click="deleteSlot(slot)"
             >
               mdi-trash-can
-            </v-icon></v-card-actions
-          >
+            </v-icon>
+          </v-card-actions>
         </v-card>
       </v-col>
     </v-row>

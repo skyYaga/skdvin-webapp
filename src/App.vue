@@ -3,8 +3,11 @@
     <NavBar />
     <v-main>
       <router-view />
-      <v-footer padless
-        ><v-row justify="center" no-gutters>
+      <v-footer padless>
+        <v-row
+          justify="center"
+          no-gutters
+        >
           <v-btn
             v-for="link in links"
             :key="link.name"
@@ -17,7 +20,10 @@
           >
             {{ $t(link.name) }}
           </v-btn>
-          <v-col class="py-2 text-center" cols="12">
+          <v-col
+            class="py-2 text-center"
+            cols="12"
+          >
             &copy; {{ new Date().getFullYear() }} —
             <strong>skdv.in / mydropzone.de</strong>
           </v-col>
@@ -25,7 +31,10 @@
       </v-footer>
     </v-main>
     <v-overlay v-model="overlay">
-      <v-progress-circular indeterminate size="64"></v-progress-circular>
+      <v-progress-circular
+        indeterminate
+        size="64"
+      />
     </v-overlay>
   </v-app>
 </template>

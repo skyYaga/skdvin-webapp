@@ -3,7 +3,7 @@
     <div v-if="loading">
       <v-row>
         <v-alert type="info">
-          <v-progress-circular indeterminate></v-progress-circular>
+          <v-progress-circular indeterminate />
           {{ message }}
         </v-alert>
       </v-row>
@@ -11,7 +11,12 @@
     <div v-if="!loading && authorized">
       <h1>{{ $t("jumpday.jumpdays") }}</h1>
       <v-row>
-        <v-col :cols="12" :lg="4" :md="4" :sm="12">
+        <v-col
+          :cols="12"
+          :lg="4"
+          :md="4"
+          :sm="12"
+        >
           <CalendarPicker
             d-flex
             flex-wrap
@@ -19,7 +24,12 @@
             @handle-month-change="loadJumpdays"
           />
         </v-col>
-        <v-col :cols="12" :lg="8" :md="8" :sm="12">
+        <v-col
+          :cols="12"
+          :lg="8"
+          :md="8"
+          :sm="12"
+        >
           <EditJumpdayPanel
             :jumpday="jumpday"
             @handle-jumpday-changed="loadJumpday"
@@ -27,13 +37,23 @@
           />
         </v-col>
       </v-row>
-      <v-row v-if="jumpday.jumping"
-        ><v-col :cols="12" :md="6" :lg="6"
-          ><AvailableTandemmasterPanel
-            :tandemmasters="jumpday.tandemmaster" /></v-col
-        ><v-col :cols="12" :md="6" :lg="6"
-          ><AvailableVideoflyerPanel :videoflyers="jumpday.videoflyer" /></v-col
-      ></v-row>
+      <v-row v-if="jumpday.jumping">
+        <v-col
+          :cols="12"
+          :md="6"
+          :lg="6"
+        >
+          <AvailableTandemmasterPanel
+            :tandemmasters="jumpday.tandemmaster"
+          />
+        </v-col><v-col
+          :cols="12"
+          :md="6"
+          :lg="6"
+        >
+          <AvailableVideoflyerPanel :videoflyers="jumpday.videoflyer" />
+        </v-col>
+      </v-row>
       <v-row>
         <v-col :cols="12">
           <v-form>
@@ -47,7 +67,9 @@
     </div>
     <div v-if="!loading && !authorized">
       <v-row>
-        <v-alert type="error">{{ message }}</v-alert>
+        <v-alert type="error">
+          {{ message }}
+        </v-alert>
       </v-row>
     </div>
   </v-container>

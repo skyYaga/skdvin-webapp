@@ -3,17 +3,22 @@
     <div v-if="loading">
       <v-row>
         <v-alert type="info">
-          <v-progress-circular indeterminate></v-progress-circular>
+          <v-progress-circular indeterminate />
           {{ message }}
         </v-alert>
       </v-row>
     </div>
     <div v-if="!loading && authorized">
-      <v-row
-        ><h1>{{ $t("appointment.appointments") }}</h1></v-row
-      >
-      <v-row
-        ><v-col :cols="12" :lg="4" :md="4" :sm="12">
+      <v-row>
+        <h1>{{ $t("appointment.appointments") }}</h1>
+      </v-row>
+      <v-row>
+        <v-col
+          :cols="12"
+          :lg="4"
+          :md="4"
+          :sm="12"
+        >
           <CalendarPicker
             d-flex
             flex-wrap
@@ -22,34 +27,60 @@
             @handle-month-change="loadJumpdays"
           />
         </v-col>
-        <v-col v-if="jumpday.jumping" :cols="12" :lg="8" :md="8" :sm="12">
+        <v-col
+          v-if="jumpday.jumping"
+          :cols="12"
+          :lg="8"
+          :md="8"
+          :sm="12"
+        >
           <JumpdayAppointmentStatsPanel :jumpday="jumpday" />
         </v-col>
       </v-row>
-      <v-row v-if="jumpday.jumping"
-        ><v-col :cols="12" :md="6" :lg="6"
-          ><AvailableTandemmasterPanel
-            :tandemmasters="jumpday.tandemmaster" /></v-col
-        ><v-col :cols="12" :md="6" :lg="6"
-          ><AvailableVideoflyerPanel :videoflyers="jumpday.videoflyer" /></v-col
-      ></v-row>
-      <v-row v-for="time in getBookedTimes" :key="time" class="pt-4">
-        <v-col cols="12"
-          ><div class="text-h5 mb-2"> {{ time }} </div>
-          <v-divider></v-divider
-        ></v-col>
+      <v-row v-if="jumpday.jumping">
+        <v-col
+          :cols="12"
+          :md="6"
+          :lg="6"
+        >
+          <AvailableTandemmasterPanel
+            :tandemmasters="jumpday.tandemmaster"
+          />
+        </v-col><v-col
+          :cols="12"
+          :md="6"
+          :lg="6"
+        >
+          <AvailableVideoflyerPanel :videoflyers="jumpday.videoflyer" />
+        </v-col>
+      </v-row>
+      <v-row
+        v-for="time in getBookedTimes"
+        :key="time"
+        class="pt-4"
+      >
+        <v-col cols="12">
+          <div class="text-h5 mb-2">
+            {{ time }}
+          </div>
+          <v-divider />
+        </v-col>
         <v-col
           v-for="appointment in getAppointmentsByTime(time)"
           :key="appointment.appointmentId"
           :lg="3"
           :md="4"
           :sm="6"
-          ><AppointmentOverview :appointment="appointment" /></v-col
-      ></v-row>
+        >
+          <AppointmentOverview :appointment="appointment" />
+        </v-col>
+      </v-row>
     </div>
     <div v-if="!loading && !authorized">
       <v-row>
-        <v-alert type="error">{{ message }}</v-alert>
+        <v-alert type="error">
+          {{ message }}
+        </v-alert>
       </v-row>
     </div>
   </v-container>

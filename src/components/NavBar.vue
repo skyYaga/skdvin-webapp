@@ -2,11 +2,19 @@
   <div>
     <v-navigation-drawer v-model="drawer">
       <v-list density="compact">
-        <v-list-item link :to="'/' + locale + '/home'" prepend-icon="mdi-home">
-            <v-list-item-title>{{ $t("home") }}</v-list-item-title>
+        <v-list-item
+          link
+          :to="'/' + locale + '/home'"
+          prepend-icon="mdi-home"
+        >
+          <v-list-item-title>{{ $t("home") }}</v-list-item-title>
         </v-list-item>
-        <v-list-item link :to="'/' + locale + '/faq'" prepend-icon="mdi-frequently-asked-questions">
-            <v-list-item-title>{{ $t("faq.faq") }}</v-list-item-title>
+        <v-list-item
+          link
+          :to="'/' + locale + '/faq'"
+          prepend-icon="mdi-frequently-asked-questions"
+        >
+          <v-list-item-title>{{ $t("faq.faq") }}</v-list-item-title>
         </v-list-item>
         <v-list-item
           v-if="!auth.isLoading.value && auth.isAuthenticated.value && isAdminOrModerator"
@@ -14,7 +22,7 @@
           :to="'/' + locale + '/jumpdays'"
           prepend-icon="mdi-calendar-month"
         >
-            <v-list-item-title>{{ $t("jumpday.jumpdays") }}</v-list-item-title>
+          <v-list-item-title>{{ $t("jumpday.jumpdays") }}</v-list-item-title>
         </v-list-item>
         <v-list-item
           v-if="!auth.isLoading.value && auth.isAuthenticated.value && isAdminOrModerator"
@@ -22,9 +30,11 @@
           :to="'/' + locale + '/appointments'"
           prepend-icon="mdi-calendar-today"
         >
-            <v-list-item-title>{{
+          <v-list-item-title>
+            {{
               $t("appointment.appointments")
-            }}</v-list-item-title>
+            }}
+          </v-list-item-title>
         </v-list-item>
         <v-list-item
           v-if="!auth.isLoading.value && auth.isAuthenticated.value && isAdminOrModerator"
@@ -32,9 +42,11 @@
           :to="'/' + locale + '/legacy-vouchers'"
           prepend-icon="mdi-file-certificate"
         >
-            <v-list-item-title>{{
+          <v-list-item-title>
+            {{
               $t("voucher.legacy-vouchers")
-            }}</v-list-item-title>
+            }}
+          </v-list-item-title>
         </v-list-item>
         <v-list-item
           v-if="!auth.isLoading.value && auth.isAuthenticated.value && isAdminOrModerator"
@@ -42,9 +54,11 @@
           :to="'/' + locale + '/tandemmaster'"
           prepend-icon="mdi-account-supervisor"
         >
-            <v-list-item-title>{{
+          <v-list-item-title>
+            {{
               $t("tandemmaster.tandemmaster")
-            }}</v-list-item-title>
+            }}
+          </v-list-item-title>
         </v-list-item>
         <v-list-item
           v-if="!auth.isLoading.value && auth.isAuthenticated.value && isAdminOrModerator"
@@ -52,9 +66,11 @@
           :to="'/' + locale + '/videoflyer'"
           prepend-icon="mdi-camera"
         >
-            <v-list-item-title>{{
+          <v-list-item-title>
+            {{
               $t("videoflyer.videoflyer")
-            }}</v-list-item-title>
+            }}
+          </v-list-item-title>
         </v-list-item>
         <v-list-item
           v-if="!auth.isLoading.value && auth.isAuthenticated.value && isAdminOrModerator"
@@ -62,23 +78,34 @@
           :to="'/' + locale + '/research'"
           prepend-icon="mdi-magnify"
         >
-            <v-list-item-title>{{ $t("research.research") }}</v-list-item-title>
+          <v-list-item-title>{{ $t("research.research") }}</v-list-item-title>
         </v-list-item>
         <v-list-group
           v-if="!auth.isLoading.value && auth.isAuthenticated.value && isAdmin"
         >
-          <template v-slot:activator="{ props }">
-            <v-list-item v-bind="props" prepend-icon="mdi-cog-outline">
-              <v-list-item-title>{{
-                $t("settings.settings")
-              }}</v-list-item-title>
+          <template #activator="{ props }">
+            <v-list-item
+              v-bind="props"
+              prepend-icon="mdi-cog-outline"
+            >
+              <v-list-item-title>
+                {{
+                  $t("settings.settings")
+                }}
+              </v-list-item-title>
             </v-list-item>
           </template>
-          <v-list-item link :to="'/' + locale + '/settings/general'">
-              <v-list-item-title>{{ $t("general") }}</v-list-item-title>
+          <v-list-item
+            link
+            :to="'/' + locale + '/settings/general'"
+          >
+            <v-list-item-title>{{ $t("general") }}</v-list-item-title>
           </v-list-item>
-          <v-list-item link :to="'/' + locale + '/settings/users'">
-              <v-list-item-title>{{ $t("users") }}</v-list-item-title>
+          <v-list-item
+            link
+            :to="'/' + locale + '/settings/users'"
+          >
+            <v-list-item-title>{{ $t("users") }}</v-list-item-title>
           </v-list-item>
         </v-list-group>
         <v-list-item
@@ -87,7 +114,7 @@
           :to="'/' + locale + '/profile'"
           prepend-icon="mdi-account"
         >
-            <v-list-item-title>{{ $t("profile") }}</v-list-item-title>
+          <v-list-item-title>{{ $t("profile") }}</v-list-item-title>
         </v-list-item>
         <v-list-item
           v-if="!auth.isLoading.value && !auth.isAuthenticated.value"
@@ -95,7 +122,7 @@
           prepend-icon="mdi-login"
           @click="login"
         >
-            <v-list-item-title>{{ $t("login") }}</v-list-item-title>
+          <v-list-item-title>{{ $t("login") }}</v-list-item-title>
         </v-list-item>
         <v-list-item
           v-if="!auth.isLoading.value && auth.isAuthenticated.value"
@@ -103,14 +130,14 @@
           prepend-icon="mdi-logout"
           @click="logout"
         >
-            <v-list-item-title>{{ $t("logout") }}</v-list-item-title>
+          <v-list-item-title>{{ $t("logout") }}</v-list-item-title>
         </v-list-item>
       </v-list>
     </v-navigation-drawer>
     <v-app-bar color="red">
       <v-app-bar-nav-icon @click.stop="drawer = !drawer" />
       <v-app-bar-title>{{ dropzoneName }}</v-app-bar-title>
-      <v-spacer></v-spacer>
+      <v-spacer />
       <LocaleChanger />
     </v-app-bar>
   </div>

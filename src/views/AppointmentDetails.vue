@@ -2,34 +2,39 @@
   <v-container fluid>
     <div v-if="loading">
       <v-row>
-        <v-progress-circular indeterminate></v-progress-circular>
+        <v-progress-circular indeterminate />
       </v-row>
     </div>
     <div v-if="!loading">
-      <v-row
-        ><h1>{{ $t("appointment.details") }}</h1></v-row
-      >
       <v-row>
-        <v-col cols="12" :lg="6" :sm="12"
-          ><v-card
-            ><CustomerDataForm
+        <h1>{{ $t("appointment.details") }}</h1>
+      </v-row>
+      <v-row>
+        <v-col
+          cols="12"
+          :lg="6"
+          :sm="12"
+        >
+          <v-card>
+            <CustomerDataForm
               ref="customerDataForm"
               class="pa-5"
               :button-visible="false"
               :appointment="localAppointment"
               @remove-jumper="removeJumperFromAppointment"
               @update-appointment-note="updateAppointmentNote"
-            /> </v-card></v-col
-        ><v-col :lg="6"
-          ><AvailableSlotsPanel
+            />
+          </v-card>
+        </v-col><v-col :lg="6">
+          <AvailableSlotsPanel
             v-if="availableSlots.length > 0 && !slotSelected"
             id="availableSlotsPanel"
             class="pb-5"
             :slots="availableSlots"
             @on-slot-selected="selectSlot"
           />
-          <v-card
-            ><EditAppointmentAdminPanel
+          <v-card>
+            <EditAppointmentAdminPanel
               v-if="availableSlots.length === 0 && !slotSelected"
               ref="editAppointmentPanel"
               class="pa-5"
@@ -37,7 +42,11 @@
               :slots="slots"
               @update-appointment="localAppointment = $event"
             />
-            <div v-if="slotSelected" id="selectedSlotDiv" class="pa-5">
+            <div
+              v-if="slotSelected"
+              id="selectedSlotDiv"
+              class="pa-5"
+            >
               {{
                 $t("appointment.newselected", {
                   date: getDate(),
@@ -67,58 +76,87 @@
               :disabled="updating"
               color="primary"
               @click="updateAppointment"
-              >{{ $t("update") }}</v-btn
             >
+              {{ $t("update") }}
+            </v-btn>
             <v-btn
               v-if="availableSlots.length === 0 && !slotSelected"
               class="ml-4 mb-4"
               :loading="updating"
               :disabled="updating"
               @click="searchForSlots"
-              >{{ $t("slot.searchnew") }}</v-btn
-            ><v-btn
+            >
+              {{ $t("slot.searchnew") }}
+            </v-btn><v-btn
               v-if="availableSlots.length === 0 && !slotSelected"
               class="ml-4 mb-4"
               :loading="updating"
               :disabled="updating"
               @click.stop="showDeletionDialog = true"
-              >{{ $t("appointment.delete.message") }}</v-btn
-            ><v-btn
+            >
+              {{ $t("appointment.delete.message") }}
+            </v-btn><v-btn
               v-if="availableSlots.length > 0 && !slotSelected"
               class="ma-4"
               :loading="updating"
               :disabled="updating"
               @click="reset"
-              >{{ $t("reset") }}</v-btn
             >
+              {{ $t("reset") }}
+            </v-btn>
           </v-card>
         </v-col>
       </v-row>
       <v-row>
-        <v-btn class="ma-3" @click="backToOverview">{{
-          $t("appointment.overview.back")
-        }}</v-btn>
+        <v-btn
+          class="ma-3"
+          @click="backToOverview"
+        >
+          {{
+            $t("appointment.overview.back")
+          }}
+        </v-btn>
       </v-row>
     </div>
-    <v-snackbar v-model="showHint" :color="hintColor" :timeout="5000">
+    <v-snackbar
+      v-model="showHint"
+      :color="hintColor"
+      :timeout="5000"
+    >
       {{ hintText }}
-      <v-btn variant="text" @click="showHint = false"> OK </v-btn>
+      <v-btn
+        variant="text"
+        @click="showHint = false"
+      >
+        OK
+      </v-btn>
     </v-snackbar>
     <div class="text-center">
-      <v-dialog v-model="showDeletionDialog" width="500">
+      <v-dialog
+        v-model="showDeletionDialog"
+        width="500"
+      >
         <v-card>
           <v-card-title class="text-h5">
             {{ $t("appointment.delete.question") }}
           </v-card-title>
 
-          <v-divider></v-divider>
+          <v-divider />
 
           <v-card-actions>
-            <v-spacer></v-spacer>
-            <v-btn color="primary" variant="text" @click="deleteAppointment">
+            <v-spacer />
+            <v-btn
+              color="primary"
+              variant="text"
+              @click="deleteAppointment"
+            >
               {{ $t("delete") }}
             </v-btn>
-            <v-btn color="primary" variant="text" @click="showDeletionDialog = false">
+            <v-btn
+              color="primary"
+              variant="text"
+              @click="showDeletionDialog = false"
+            >
               {{ $t("cancel") }}
             </v-btn>
           </v-card-actions>

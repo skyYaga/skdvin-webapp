@@ -1,90 +1,112 @@
 <template>
   <div>
-    <v-form ref="form" v-model="valid">
+    <v-form
+      ref="form"
+      v-model="valid"
+    >
       <v-container>
-        <v-row
-          ><v-col
-            ><v-text-field
+        <v-row>
+          <v-col>
+            <v-text-field
               v-model="customer.firstName"
               :label="$t('firstName')"
               :rules="nameRules"
               required
-            ></v-text-field></v-col
-          ><v-col
-            ><v-text-field
+            />
+          </v-col><v-col>
+            <v-text-field
               v-model="customer.lastName"
               :label="$t('lastName')"
               :rules="nameRules"
               required
-            ></v-text-field></v-col
-        ></v-row>
-        <v-row
-          ><v-col
-            ><v-text-field
+            />
+          </v-col>
+        </v-row>
+        <v-row>
+          <v-col>
+            <v-text-field
               v-model="customer.tel"
               type="tel"
               :label="$t('tel')"
               :rules="telRules"
               required
-            ></v-text-field></v-col
-        ></v-row>
-        <v-row
-          ><v-col
-            ><v-text-field
+            />
+          </v-col>
+        </v-row>
+        <v-row>
+          <v-col>
+            <v-text-field
               v-model="customer.email"
               type="email"
               :label="$t('email.email')"
               :rules="emailRules"
               required
-            ></v-text-field></v-col
-        ></v-row>
-        <v-row
-          ><v-col :lg="2" :sm="3"
-            ><v-text-field
+            />
+          </v-col>
+        </v-row>
+        <v-row>
+          <v-col
+            :lg="2"
+            :sm="3"
+          >
+            <v-text-field
               v-model="customer.zip"
               :label="$t('zip')"
               :rules="zipRules"
               required
-            ></v-text-field></v-col
-          ><v-col
-            ><v-text-field
+            />
+          </v-col><v-col>
+            <v-text-field
               v-model="customer.city"
               :label="$t('city')"
               :rules="nameRules"
               required
-            ></v-text-field></v-col
-        ></v-row>
-        <v-row v-if="isAdminOrModerator"
-          ><v-col
-            ><v-checkbox
+            />
+          </v-col>
+        </v-row>
+        <v-row v-if="isAdminOrModerator">
+          <v-col>
+            <v-checkbox
               v-model="adminBooking"
               :label="$t('booking.admin')"
-            ></v-checkbox></v-col
-        ></v-row>
-        <v-row v-if="!adminBooking"
-          ><v-col>
+            />
+          </v-col>
+        </v-row>
+        <v-row v-if="!adminBooking">
+          <v-col>
             <JumperDetailsForm
               v-for="i in tandemSize"
               ref="jumperDetails"
               :key="i"
               :jumper-num="i"
               :booked-jumper="getJumperIfAvailable(i)"
-              @on-remove-jumper="removeJumper" /></v-col
-        ></v-row>
+              @on-remove-jumper="removeJumper"
+            />
+          </v-col>
+        </v-row>
         <v-textarea
           v-if="isAdminOrModerator"
           :model-value="appointment.note"
           :label="$t('notes')"
           variant="outlined"
           @update:model-value="updateAppointmentNote"
-        ></v-textarea>
-        <v-row v-if="buttonVisible"
-          ><v-btn class="mr-4" @click="back">{{ $t("back") }}</v-btn
-          ><v-spacer></v-spacer
-          ><v-btn class="mr-4" color="primary" @click="validate">{{
-            $t("continue")
-          }}</v-btn></v-row
-        >
+        />
+        <v-row v-if="buttonVisible">
+          <v-btn
+            class="mr-4"
+            @click="back"
+          >
+            {{ $t("back") }}
+          </v-btn><v-spacer /><v-btn
+            class="mr-4"
+            color="primary"
+            @click="validate"
+          >
+            {{
+              $t("continue")
+            }}
+          </v-btn>
+        </v-row>
       </v-container>
     </v-form>
   </div>

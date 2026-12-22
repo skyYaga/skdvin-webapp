@@ -11,8 +11,11 @@
     }"
   >
     <v-alert :type="alertType">
-      <v-progress-circular v-if="!loaded" indeterminate></v-progress-circular>
-      {{ message }}<br />
+      <v-progress-circular
+        v-if="!loaded"
+        indeterminate
+      />
+      {{ message }}<br>
       {{ error }}
     </v-alert>
   </v-container>

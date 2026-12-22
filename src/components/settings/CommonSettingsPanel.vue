@@ -1,9 +1,8 @@
 <template>
   <v-container fluid>
     <v-form>
-      <v-card
-        ><v-card-title>{{ $t("settings.common") }}</v-card-title
-        ><v-card-text>
+      <v-card>
+        <v-card-title>{{ $t("settings.common") }}</v-card-title><v-card-text>
           <v-row>
             <v-col cols="12">
               <v-select
@@ -11,16 +10,18 @@
                 :label="$t('selfassignment.mode')"
                 :items="selfassignmentItems"
                 @update:model-value="updateCommonSettings()"
-              ></v-select
-            ></v-col>
+              />
+            </v-col>
             <v-col cols="12">
               <v-checkbox
                 v-model="tmpCommonSettings.picAndVidEnabled"
                 :label="$t('picAndVid.enabled')"
                 @update:model-value="updateCommonSettings()"
-              ></v-checkbox
-            ></v-col> </v-row></v-card-text
-      ></v-card>
+              />
+            </v-col>
+          </v-row>
+        </v-card-text>
+      </v-card>
     </v-form>
   </v-container>
 </template>

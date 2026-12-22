@@ -3,32 +3,38 @@
     <div v-if="loading">
       <v-row>
         <v-alert type="info">
-          <v-progress-circular indeterminate></v-progress-circular>
+          <v-progress-circular indeterminate />
           {{ message }}
         </v-alert>
       </v-row>
     </div>
     <div v-if="!loading && authorized">
-      <v-row
-        ><h1>{{ $t("tandemmaster.tandemmaster") }}</h1></v-row
-      >
-      <v-row
-        ><v-col
-          ><TandemmasterList
+      <v-row>
+        <h1>{{ $t("tandemmaster.tandemmaster") }}</h1>
+      </v-row>
+      <v-row>
+        <v-col>
+          <TandemmasterList
             :loading="loading"
             :tandemmaster="getTandemmasters"
-            @handle-assign-click="tandemmasterSelected" /></v-col
-      ></v-row>
-      <v-row
-        ><v-col
-          ><TandemmasterAssignPanel
+            @handle-assign-click="tandemmasterSelected"
+          />
+        </v-col>
+      </v-row>
+      <v-row>
+        <v-col>
+          <TandemmasterAssignPanel
             v-if="showAssignmentPanel"
-            :tandemmaster="selectedTandemmaster" /></v-col
-      ></v-row>
+            :tandemmaster="selectedTandemmaster"
+          />
+        </v-col>
+      </v-row>
     </div>
     <div v-if="!loading && !authorized">
       <v-row>
-        <v-alert type="error">{{ message }}</v-alert>
+        <v-alert type="error">
+          {{ message }}
+        </v-alert>
       </v-row>
     </div>
   </v-container>

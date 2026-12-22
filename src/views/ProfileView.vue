@@ -12,47 +12,48 @@
         </v-alert>
       </v-col>
     </v-row>
-    <v-row v-if="!loading && !tmError && isTandemmaster"
-      ><v-col
-        ><TandemmasterAssignPanel
+    <v-row v-if="!loading && !tmError && isTandemmaster">
+      <v-col>
+        <TandemmasterAssignPanel
           :tandemmaster="tandemmaster"
           :self-assign="true"
           :self-assignment-mode="settingsStore.commonSettings.selfAssignmentMode"
-        ></TandemmasterAssignPanel></v-col
-    ></v-row>
-    <v-row v-if="!loading && vfError"
-      ><v-col>
+        />
+      </v-col>
+    </v-row>
+    <v-row v-if="!loading && vfError">
+      <v-col>
         <v-alert type="warning">
           {{ $t("videoflyer.loadMeError") }}
         </v-alert>
       </v-col>
     </v-row>
-    <v-row v-if="!loading && !vfError && isVideoflyer"
-      ><v-col
-        ><VideoflyerAssignPanel
+    <v-row v-if="!loading && !vfError && isVideoflyer">
+      <v-col>
+        <VideoflyerAssignPanel
           :videoflyer="videoflyer"
           :self-assign="true"
           :self-assignment-mode="settingsStore.commonSettings.selfAssignmentMode"
-        ></VideoflyerAssignPanel></v-col
-    ></v-row>
+        />
+      </v-col>
+    </v-row>
 
-    <v-row
-      ><v-col
-        ><v-card
-          ><v-card-title>{{ $t("roles") }}</v-card-title
-          ><v-card-text
-            ><ul>
+    <v-row>
+      <v-col>
+        <v-card>
+          <v-card-title>{{ $t("roles") }}</v-card-title><v-card-text>
+            <ul>
               <li
                 v-for="role in auth.user.value?.['https://skdv.in/roles']"
                 :key="role"
               >
                 {{ role }}
               </li>
-            </ul></v-card-text
-          ></v-card
-        ></v-col
-      ></v-row
-    >
+            </ul>
+          </v-card-text>
+        </v-card>
+      </v-col>
+    </v-row>
   </v-container>
 </template>
 

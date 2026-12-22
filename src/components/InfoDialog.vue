@@ -1,27 +1,40 @@
 <template>
-  <v-dialog v-model="dialog" width="300"
-    ><template #activator="{ props }"
-      ><v-icon v-bind="props">mdi-information</v-icon></template
-    ><v-card>
+  <v-dialog
+    v-model="dialog"
+    width="300"
+  >
+    <template #activator="{ props: activatorProps }">
+      <v-icon v-bind="activatorProps">
+        mdi-information
+      </v-icon>
+    </template><v-card>
       <v-card-title>{{ heading }}</v-card-title>
       <v-card-text>
         <!-- eslint-disable-next-line vue/no-v-html -->
-        <div v-html="sanitizedText"></div>
+        <div v-html="sanitizedText" />
         <p class="pt-5">
           {{ $t("pricelist.infos") }}
-          <a :href="pricelist" target="_blank" rel="noopener noreferrer">{{
+          <a
+            :href="pricelist"
+            target="_blank"
+            rel="noopener noreferrer"
+          >{{
             $t("pricelist.pricelist")
           }}</a>
         </p>
       </v-card-text>
-      <v-card-actions
-        ><v-spacer></v-spacer>
-        <v-btn color="primary" variant="text" @click="dialog = false">
+      <v-card-actions>
+        <v-spacer />
+        <v-btn
+          color="primary"
+          variant="text"
+          @click="dialog = false"
+        >
           {{ $t("ok") }}
-        </v-btn></v-card-actions
-      ></v-card
-    ></v-dialog
-  >
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
 </template>
 
 <script setup>

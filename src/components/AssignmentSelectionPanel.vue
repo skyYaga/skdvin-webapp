@@ -8,8 +8,8 @@
           :disabled="!isEditable"
           :label="$d(getDate(day), 'dateYearMonthDayWeekdayLong')"
           @update:model-value="updateAssignment('assigned', $event)"
-        ></v-checkbox
-      ></v-row>
+        />
+      </v-row>
       <v-row>
         <v-checkbox
           v-if="assignment.assigned"
@@ -19,10 +19,13 @@
           class="pl-5 mt-n4"
           :label="$t('allDay')"
           @update:model-value="updateAssignment('allday', $event)"
-        ></v-checkbox
-      ></v-row>
+        />
+      </v-row>
       <v-row v-if="assignment.assigned && !assignment.allday">
-        <v-col :lg="6" :sm="12">
+        <v-col
+          :lg="6"
+          :sm="12"
+        >
           <v-text-field
             :model-value="assignment.from"
             class="pl-2 mt-n7"
@@ -33,9 +36,12 @@
             :disabled="!isEditable"
             :rules="rules"
             @update:model-value="updateAssignment('from', $event)"
-          ></v-text-field>
+          />
         </v-col>
-        <v-col :lg="6" :sm="12">
+        <v-col
+          :lg="6"
+          :sm="12"
+        >
           <v-text-field
             :model-value="assignment.to"
             class="pl-2 mt-n7"
@@ -46,7 +52,7 @@
             :disabled="!isEditable"
             :rules="rules"
             @update:model-value="updateAssignment('to', $event)"
-          ></v-text-field>
+          />
         </v-col>
       </v-row>
       <v-row>
@@ -62,7 +68,7 @@
             variant="outlined"
             auto-grow
             @update:model-value="updateAssignment('note', $event)"
-          ></v-textarea>
+          />
         </v-col>
       </v-row>
     </v-form>

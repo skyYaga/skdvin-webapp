@@ -17,7 +17,7 @@
       <div v-if="!noEmail">
         <h3>{{ $t("almostdone") }}</h3>
         <!-- eslint-disable-next-line vue/no-v-html -->
-        <p v-html="$t('appointment.confirmation.message')"></p>
+        <p v-html="$t('appointment.confirmation.message')" />
       </div>
       <div v-if="noEmail">
         <h3>{{ $t("appointment.booking.success") }}</h3>
@@ -29,7 +29,7 @@
     >
       <h3>{{ $t("error.occurred") }}</h3>
       <!-- eslint-disable-next-line vue/no-v-html -->
-      <p v-html="$t('appointment.booking.error')"></p>
+      <p v-html="$t('appointment.booking.error')" />
     </v-alert>
   </v-container>
 </template>

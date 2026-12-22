@@ -1,8 +1,15 @@
 <template>
   <v-card>
-    <v-snackbar v-model="showHint" :color="hintColor" :timeout="5000">
+    <v-snackbar
+      v-model="showHint"
+      :color="hintColor"
+      :timeout="5000"
+    >
       {{ hintText }}
-      <v-btn variant="text" @click="showHint = false">
+      <v-btn
+        variant="text"
+        @click="showHint = false"
+      >
         {{ $t("ok") }}
       </v-btn>
     </v-snackbar>
@@ -13,30 +20,57 @@
       :loading="loading"
     >
       <template #[`item.favorite`]="{ item }">
-        <v-icon v-if="item.favorite" color="primary"> mdi-star </v-icon>
+        <v-icon
+          v-if="item.favorite"
+          color="primary"
+        >
+          mdi-star
+        </v-icon>
       </template>
       <template #[`item.handcam`]="{ item }">
-        <v-checkbox v-model="item.handcam" disabled hide-details></v-checkbox>
+        <v-checkbox
+          v-model="item.handcam"
+          disabled
+          hide-details
+        />
       </template>
       <template #top>
-        <v-toolbar flat color="white">
-          <v-toolbar-title>{{
-            $t("tandemmaster.tandemmaster")
-          }}</v-toolbar-title>
-          <v-divider class="mx-4" inset vertical></v-divider>
+        <v-toolbar
+          flat
+          color="white"
+        >
+          <v-toolbar-title>
+            {{
+              $t("tandemmaster.tandemmaster")
+            }}
+          </v-toolbar-title>
+          <v-divider
+            class="mx-4"
+            inset
+            vertical
+          />
           <v-text-field
             v-model="search"
             append-icon="mdi-magnify"
             :label="$t('search')"
             single-line
             hide-details
-          ></v-text-field>
-          <v-spacer></v-spacer>
-          <v-dialog v-model="dialog" max-width="500px">
-            <template #activator="{ props }">
-              <v-btn color="primary" class="mb-2" v-bind="props">{{
-                $t("tandemmaster.add")
-              }}</v-btn>
+          />
+          <v-spacer />
+          <v-dialog
+            v-model="dialog"
+            max-width="500px"
+          >
+            <template #activator="{ props: activatorProps }">
+              <v-btn
+                color="primary"
+                class="mb-2"
+                v-bind="activatorProps"
+              >
+                {{
+                  $t("tandemmaster.add")
+                }}
+              </v-btn>
             </template>
             <v-card>
               <v-card-title>
@@ -44,7 +78,10 @@
               </v-card-title>
 
               <v-card-text>
-                <v-form ref="form" v-model="valid">
+                <v-form
+                  ref="form"
+                  v-model="valid"
+                >
                   <EditTandemmaster
                     :tandemmaster="editedItem"
                     @update-tandemmaster="editedItem = $event"
@@ -53,31 +90,54 @@
               </v-card-text>
 
               <v-card-actions>
-                <v-spacer></v-spacer>
-                <v-btn color="blue-darken-1" variant="text" @click="close">{{
-                  $t("cancel")
-                }}</v-btn>
-                <v-btn color="blue-darken-1" variant="text" @click="save">{{
-                  $t("save")
-                }}</v-btn>
+                <v-spacer />
+                <v-btn
+                  color="blue-darken-1"
+                  variant="text"
+                  @click="close"
+                >
+                  {{
+                    $t("cancel")
+                  }}
+                </v-btn>
+                <v-btn
+                  color="blue-darken-1"
+                  variant="text"
+                  @click="save"
+                >
+                  {{
+                    $t("save")
+                  }}
+                </v-btn>
               </v-card-actions>
             </v-card>
           </v-dialog>
         </v-toolbar>
       </template>
       <template #[`item.actions`]="{ item }">
-        <v-icon size="small" class="mr-2" @click="editTandemmaster(item)">
+        <v-icon
+          size="small"
+          class="mr-2"
+          @click="editTandemmaster(item)"
+        >
           mdi-pencil
         </v-icon>
-        <v-icon size="small" class="mr-2" @click="deleteItem(item)">
+        <v-icon
+          size="small"
+          class="mr-2"
+          @click="deleteItem(item)"
+        >
           mdi-delete
         </v-icon>
-        <v-icon size="small" @click="assignTandemmaster(item)">
+        <v-icon
+          size="small"
+          @click="assignTandemmaster(item)"
+        >
           mdi-calendar-month
         </v-icon>
-      </template></v-data-table
-    ></v-card
-  >
+      </template>
+    </v-data-table>
+  </v-card>
 </template>
 
 <script setup>

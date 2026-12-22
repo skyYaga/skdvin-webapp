@@ -1,40 +1,53 @@
 <template>
   <v-container fluid>
-    <v-snackbar v-model="showHint" :color="hintColor" :timeout="5000">
+    <v-snackbar
+      v-model="showHint"
+      :color="hintColor"
+      :timeout="5000"
+    >
       {{ hintText }}
-      <v-btn variant="text" @click="showHint = false">
+      <v-btn
+        variant="text"
+        @click="showHint = false"
+      >
         {{ $t("ok") }}
-      </v-btn> </v-snackbar
-    ><v-row
-      ><v-col
-        ><h1>{{ $t("settings.settings") }}</h1></v-col
-      ></v-row
-    ><v-row
-      ><v-col
-        ><AdminSettingsPanel
+      </v-btn>
+    </v-snackbar><v-row>
+      <v-col>
+        <h1>{{ $t("settings.settings") }}</h1>
+      </v-col>
+    </v-row><v-row>
+      <v-col>
+        <AdminSettingsPanel
           :admin-settings="tmpSettings.adminSettings"
-          @update-admin-settings="updateAdminSettings" /></v-col></v-row
-    ><v-row
-      ><v-col
-        ><CommonSettingsPanel
+          @update-admin-settings="updateAdminSettings"
+        />
+      </v-col>
+    </v-row><v-row>
+      <v-col>
+        <CommonSettingsPanel
           :common-settings="tmpSettings.commonSettings"
-          @update-common-settings="updateCommonSettings" /></v-col></v-row
-    ><v-row
-      ><v-col
-        ><LanguageSettingsPanel
+          @update-common-settings="updateCommonSettings"
+        />
+      </v-col>
+    </v-row><v-row>
+      <v-col>
+        <LanguageSettingsPanel
           :language-settings="tmpSettings.languageSettings"
-          @update-language-settings="updateLanguageSettings" /></v-col></v-row
-    ><v-row
-      ><v-spacer></v-spacer
-      ><v-btn
+          @update-language-settings="updateLanguageSettings"
+        />
+      </v-col>
+    </v-row><v-row>
+      <v-spacer /><v-btn
         color="primary"
         :loading="loading"
         :disabled="loading"
         @click="saveSettings"
-        >{{ $t("save") }}</v-btn
-      ></v-row
-    ></v-container
-  >
+      >
+        {{ $t("save") }}
+      </v-btn>
+    </v-row>
+  </v-container>
 </template>
 
 <script setup>

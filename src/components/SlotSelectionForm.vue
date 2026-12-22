@@ -12,7 +12,7 @@
       type="number"
       required
       @update:model-value="updateAppointment('tandem', $event)"
-    ></v-select>
+    />
     <v-select
       :model-value="appointment.picOrVid"
       :items="itemsZero"
@@ -21,7 +21,7 @@
       type="number"
       required
       @update:model-value="updateAppointment('picOrVid', $event)"
-    ></v-select>
+    />
     <v-select
       :model-value="appointment.picAndVid"
       :items="itemsZero"
@@ -29,7 +29,7 @@
       :label="$t('picAndVid.picAndVid')"
       required
       @update:model-value="updateAppointment('picAndVid', $event)"
-    ></v-select>
+    />
     <v-select
       :model-value="appointment.handcam"
       :items="itemsZero"
@@ -37,7 +37,7 @@
       :label="$t('handcam.handcam')"
       required
       @update:model-value="updateAppointment('handcam', $event)"
-    ></v-select>
+    />
   </v-form>
 </template>
 

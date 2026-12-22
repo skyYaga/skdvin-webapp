@@ -1,17 +1,17 @@
 <template>
-  <v-container
-    ><v-row
-      ><v-col
-        ><h1>{{ $t("settings.settings") }}</h1></v-col
-      ></v-row
-    ><v-row
-      ><v-col
-        ><v-card
-          ><v-card-text>{{ settings }}</v-card-text></v-card
-        ></v-col
-      ></v-row
-    ></v-container
-  >
+  <v-container>
+    <v-row>
+      <v-col>
+        <h1>{{ $t("settings.settings") }}</h1>
+      </v-col>
+    </v-row><v-row>
+      <v-col>
+        <v-card>
+          <v-card-text>{{ settings }}</v-card-text>
+        </v-card>
+      </v-col>
+    </v-row>
+  </v-container>
 </template>
 
 <script setup>

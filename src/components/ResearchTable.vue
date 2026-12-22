@@ -7,26 +7,39 @@
   >
     <template #expanded-item="{ headers, item }">
       <td :colspan="headers.length">
-        <v-table class="my-5"
-          ><thead>
+        <v-table class="my-5">
+          <thead>
             <tr>
-              <th scope="col">{{ $t("time") }}</th>
-              <th scope="col">{{ $t("tandem.available") }}</th>
-              <th scope="col">{{ $t("picOrVid.available") }}</th>
-              <th scope="col">{{ $t("picAndVid.available") }}</th>
-              <th scope="col">{{ $t("handcam.available") }}</th>
+              <th scope="col">
+                {{ $t("time") }}
+              </th>
+              <th scope="col">
+                {{ $t("tandem.available") }}
+              </th>
+              <th scope="col">
+                {{ $t("picOrVid.available") }}
+              </th>
+              <th scope="col">
+                {{ $t("picAndVid.available") }}
+              </th>
+              <th scope="col">
+                {{ $t("handcam.available") }}
+              </th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="slot in item.slots" :key="slot.time">
+            <tr
+              v-for="slot in item.slots"
+              :key="slot.time"
+            >
               <td>{{ slot.time }}</td>
               <td>{{ slot.tandemAvailable }}</td>
               <td>{{ slot.picOrVidAvailable }}</td>
               <td>{{ slot.picAndVidAvailable }}</td>
               <td>{{ slot.handcamAvailable }}</td>
             </tr>
-          </tbody></v-table
-        >
+          </tbody>
+        </v-table>
       </td>
     </template>
   </v-data-table>

@@ -1,22 +1,34 @@
 <template>
   <div>
-    <v-alert v-if="slots.length === 0" type="info">{{
-      $t("slot.noFreeFound")
-    }}</v-alert>
+    <v-alert
+      v-if="slots.length === 0"
+      type="info"
+    >
+      {{
+        $t("slot.noFreeFound")
+      }}
+    </v-alert>
     <v-expansion-panels>
-      <v-expansion-panel v-for="month in getMonthsForSlots" :key="month">
-        <v-expansion-panel-title>{{
-          $d(getDate(month), "dateYearMonthLong")
-        }}</v-expansion-panel-title>
+      <v-expansion-panel
+        v-for="month in getMonthsForSlots"
+        :key="month"
+      >
+        <v-expansion-panel-title>
+          {{
+            $d(getDate(month), "dateYearMonthLong")
+          }}
+        </v-expansion-panel-title>
         <v-expansion-panel-text>
           <v-expansion-panels>
             <v-expansion-panel
               v-for="slot in slotsInMonth(month)"
               :key="slot.date"
             >
-              <v-expansion-panel-title>{{
-                $d(getDate(slot.date), "dateYearMonthDayWeekdayLong")
-              }}</v-expansion-panel-title>
+              <v-expansion-panel-title>
+                {{
+                  $d(getDate(slot.date), "dateYearMonthDayWeekdayLong")
+                }}
+              </v-expansion-panel-title>
               <v-expansion-panel-text>
                 <v-list>
                   <v-list-item
@@ -25,7 +37,7 @@
                     :link="true"
                     @click="selectSlot(slot.date, time)"
                   >
-                      <v-list-item-title>{{ time }}</v-list-item-title>
+                    <v-list-item-title>{{ time }}</v-list-item-title>
                   </v-list-item>
                 </v-list>
               </v-expansion-panel-text>

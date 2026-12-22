@@ -10,7 +10,7 @@
     :first-day-of-week="1"
     @update:month="onMonthUpdate"
     @update:year="onYearUpdate"
-  ></v-date-picker>
+  />
 </template>
 
 <script setup>

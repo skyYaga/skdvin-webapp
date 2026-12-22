@@ -4,27 +4,33 @@
       <v-row>
         <AppointmentDetailsPanel
           :appointment="appointment"
-        ></AppointmentDetailsPanel
-      ></v-row>
-      <v-divider class="my-10"></v-divider>
-      <v-form ref="form" v-model="valid">
-        <v-row v-if="!isAdminOrModerator" class="mb-3"
-          ><h2>{{ $t("jumpregulations.heading") }}</h2></v-row
+        />
+      </v-row>
+      <v-divider class="my-10" />
+      <v-form
+        ref="form"
+        v-model="valid"
+      >
+        <v-row
+          v-if="!isAdminOrModerator"
+          class="mb-3"
         >
+          <h2>{{ $t("jumpregulations.heading") }}</h2>
+        </v-row>
         <v-row v-if="!isAdminOrModerator">
           <!-- eslint-disable-next-line vue/no-v-html -->
-          <ul v-html="$t('jumpregulations.text')"></ul>
+          <ul v-html="$t('jumpregulations.text')" />
         </v-row>
         <v-row v-if="!isAdminOrModerator">
           <v-checkbox
             :rules="[(v) => !!v || $t('rules.acceptRegulations')]"
             :label="$t('jumpregulations.accept')"
-          ></v-checkbox>
+          />
         </v-row>
         <v-row v-if="!isAdminOrModerator">
-          <v-checkbox :rules="[(v) => !!v || $t('rules.privacyPolicy')]"
-            ><template #label
-              ><div>
+          <v-checkbox :rules="[(v) => !!v || $t('rules.privacyPolicy')]">
+            <template #label>
+              <div>
                 <i18n-t
                   keypath="privacyPolicy.accept"
                   tag="label"
@@ -35,30 +41,30 @@
                     target="_blank"
                     rel="noopener noreferrer"
                     @click.stop
-                    >{{ $t("privacyPolicy.privacyPolicy") }}</a
-                  >
+                  >{{ $t("privacyPolicy.privacyPolicy") }}</a>
                 </i18n-t>
-              </div></template
-            ></v-checkbox
-          >
+              </div>
+            </template>
+          </v-checkbox>
         </v-row>
-        <v-row
-          ><v-btn
+        <v-row>
+          <v-btn
             class="mr-4 mt-3"
             :loading="loading"
             :disabled="loading"
             @click="back"
-            >{{ $t("back") }}</v-btn
-          ><v-spacer></v-spacer
-          ><v-btn
+          >
+            {{ $t("back") }}
+          </v-btn><v-spacer /><v-btn
             class="mr-4 mt-3"
             color="primary"
             :loading="loading"
             :disabled="loading"
             @click="saveAppointment"
-            >{{ $t("book") }}</v-btn
-          ></v-row
-        >
+          >
+            {{ $t("book") }}
+          </v-btn>
+        </v-row>
       </v-form>
     </v-container>
   </div>

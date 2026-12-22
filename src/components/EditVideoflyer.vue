@@ -1,56 +1,59 @@
 <template>
   <v-container>
-    <v-row
-      ><v-col :lg="6"
-        ><v-text-field
+    <v-row>
+      <v-col :lg="6">
+        <v-text-field
           v-model="tmpVideoflyer.firstName"
           :label="$t('firstName')"
           :rules="nameRulesComputed"
           required
           @update:model-value="updateVideoflyer()"
-        ></v-text-field></v-col
-      ><v-col :lg="6"
-        ><v-text-field
+        />
+      </v-col><v-col :lg="6">
+        <v-text-field
           v-model="tmpVideoflyer.lastName"
           :label="$t('lastName')"
           :rules="nameRulesComputed"
           required
           @update:model-value="updateVideoflyer()"
-        ></v-text-field></v-col
-    ></v-row>
-    <v-row
-      ><v-col :lg="6"
-        ><v-text-field
+        />
+      </v-col>
+    </v-row>
+    <v-row>
+      <v-col :lg="6">
+        <v-text-field
           v-model="tmpVideoflyer.tel"
           type="tel"
           :label="$t('tel')"
           :rules="telRules"
           @update:model-value="updateVideoflyer()"
-        ></v-text-field></v-col
-      ><v-col :lg="6"
-        ><v-text-field
+        />
+      </v-col><v-col :lg="6">
+        <v-text-field
           v-model="tmpVideoflyer.email"
           type="email"
           :label="$t('email.email')"
           :rules="emailRules"
           @update:model-value="updateVideoflyer()"
-        ></v-text-field></v-col
-    ></v-row>
-    <v-row
-      ><v-col :lg="6"
-        ><v-checkbox
+        />
+      </v-col>
+    </v-row>
+    <v-row>
+      <v-col :lg="6">
+        <v-checkbox
           v-model="tmpVideoflyer.picAndVid"
           :label="$t('picAndVid.picAndVid')"
           @update:model-value="updateVideoflyer()"
-        ></v-checkbox
-      ></v-col>
-      <v-col :lg="6"
-        ><v-checkbox
+        />
+      </v-col>
+      <v-col :lg="6">
+        <v-checkbox
           v-model="tmpVideoflyer.favorite"
           :label="$t('favorite')"
           @update:model-value="updateVideoflyer()"
-        ></v-checkbox></v-col
-    ></v-row>
+        />
+      </v-col>
+    </v-row>
   </v-container>
 </template>
 

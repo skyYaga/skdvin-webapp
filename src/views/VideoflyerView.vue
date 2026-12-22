@@ -3,32 +3,38 @@
     <div v-if="loading">
       <v-row>
         <v-alert type="info">
-          <v-progress-circular indeterminate></v-progress-circular>
+          <v-progress-circular indeterminate />
           {{ message }}
         </v-alert>
       </v-row>
     </div>
     <div v-if="!loading && authorized">
-      <v-row
-        ><h1>{{ $t("videoflyer.videoflyer") }}</h1></v-row
-      >
-      <v-row
-        ><v-col
-          ><VideoflyerList
+      <v-row>
+        <h1>{{ $t("videoflyer.videoflyer") }}</h1>
+      </v-row>
+      <v-row>
+        <v-col>
+          <VideoflyerList
             :loading="loading"
             :videoflyer="getVideoflyers"
-            @handle-assign-click="videoflyerSelected" /></v-col
-      ></v-row>
-      <v-row
-        ><v-col
-          ><VideoflyerAssignPanel
+            @handle-assign-click="videoflyerSelected"
+          />
+        </v-col>
+      </v-row>
+      <v-row>
+        <v-col>
+          <VideoflyerAssignPanel
             v-if="showAssignmentPanel"
-            :videoflyer="selectedVideoflyer" /></v-col
-      ></v-row>
+            :videoflyer="selectedVideoflyer"
+          />
+        </v-col>
+      </v-row>
     </div>
     <div v-if="!loading && !authorized">
       <v-row>
-        <v-alert type="error">{{ message }}</v-alert>
+        <v-alert type="error">
+          {{ message }}
+        </v-alert>
       </v-row>
     </div>
   </v-container>

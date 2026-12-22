@@ -1,20 +1,35 @@
 <template>
   <div>
-    <v-card
-      ><v-card-title>{{ $t("tandemmaster.available") }}</v-card-title>
+    <v-card>
+      <v-card-title>{{ $t("tandemmaster.available") }}</v-card-title>
       <v-table>
         <thead>
           <tr>
-            <th scope="col">{{ $t("name") }}</th>
-            <th scope="col">{{ $t("handcam.handcam") }}</th>
-            <th scope="col">{{ $t("allDay") }}</th>
-            <th scope="col">{{ $t("from") }}</th>
-            <th scope="col">{{ $t("to") }}</th>
-            <th scope="col">{{ $t("note") }}</th>
+            <th scope="col">
+              {{ $t("name") }}
+            </th>
+            <th scope="col">
+              {{ $t("handcam.handcam") }}
+            </th>
+            <th scope="col">
+              {{ $t("allDay") }}
+            </th>
+            <th scope="col">
+              {{ $t("from") }}
+            </th>
+            <th scope="col">
+              {{ $t("to") }}
+            </th>
+            <th scope="col">
+              {{ $t("note") }}
+            </th>
           </tr>
         </thead>
         <tbody>
-          <tr v-for="tandemmaster in tandemmasters" :key="tandemmaster.id">
+          <tr
+            v-for="tandemmaster in tandemmasters"
+            :key="tandemmaster.id"
+          >
             <td>
               {{ tandemmaster.flyer.firstName }}
               {{ tandemmaster.flyer.lastName }}
@@ -25,7 +40,7 @@
                 disabled
                 hide-details
                 density="compact"
-              ></v-checkbox>
+              />
             </td>
             <td>
               <v-checkbox
@@ -33,14 +48,20 @@
                 disabled
                 hide-details
                 density="compact"
-              ></v-checkbox>
+              />
             </td>
             <td>{{ tandemmaster.from }}</td>
             <td>{{ tandemmaster.to }}</td>
             <td>
-              <v-tooltip v-if="tandemmaster.note" location="bottom">
+              <v-tooltip
+                v-if="tandemmaster.note"
+                location="bottom"
+              >
                 <template #activator="{ props }">
-                  <v-icon color="primary" v-bind="props">
+                  <v-icon
+                    color="primary"
+                    v-bind="props"
+                  >
                     mdi-note
                   </v-icon>
                 </template>
@@ -48,9 +69,9 @@
               </v-tooltip>
             </td>
           </tr>
-        </tbody></v-table
-      ></v-card
-    >
+        </tbody>
+      </v-table>
+    </v-card>
   </div>
 </template>
 

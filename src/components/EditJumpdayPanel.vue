@@ -1,14 +1,24 @@
 <template>
   <v-card>
     <v-container>
-      <v-snackbar v-model="showHint" :color="hintColor" :timeout="5000">
+      <v-snackbar
+        v-model="showHint"
+        :color="hintColor"
+        :timeout="5000"
+      >
         {{ hintText }}
-        <v-btn variant="text" @click="showHint = false">
+        <v-btn
+          variant="text"
+          @click="showHint = false"
+        >
           {{ $t("ok") }}
         </v-btn>
       </v-snackbar>
       <v-card-text>
-        <v-form ref="form" v-model="valid">
+        <v-form
+          ref="form"
+          v-model="valid"
+        >
           <v-row>
             <v-switch
               :label="$t('operating')"
@@ -16,7 +26,7 @@
               :disabled="hasBookedAppointments"
               color="primary"
               @update:model-value="toggleJumping"
-            ></v-switch>
+            />
           </v-row>
           <div>
             <v-row v-if="!jumpday.slots && jumpday.jumping">
@@ -26,14 +36,14 @@
                   v-model="settings.startHour"
                   :items="hours"
                   label="HH"
-                ></v-select>
+                />
               </v-col>
               <v-col cols="2">
                 <v-select
                   v-model="settings.startMinute"
                   :items="minutes"
                   label="MM"
-                ></v-select>
+                />
               </v-col>
               {{ $t("to") }}
               <v-col cols="2">
@@ -41,21 +51,21 @@
                   v-model="settings.endHour"
                   :items="hours"
                   label="HH"
-                ></v-select>
+                />
               </v-col>
               <v-col cols="2">
                 <v-select
                   v-model="settings.endMinute"
                   :items="minutes"
                   label="MM"
-                ></v-select>
+                />
               </v-col>
               <v-col cols="2">
                 <v-select
                   v-model="settings.sequence"
                   :items="sequences"
                   :label="$t('interval')"
-                ></v-select>
+                />
               </v-col>
             </v-row>
             <v-row v-if="jumpday.jumping && jumpday.slots">
@@ -68,7 +78,7 @@
                     timeExistsRule,
                   ]"
                   label="HH"
-                ></v-select>
+                />
               </v-col>
               <v-col cols="2">
                 <v-select
@@ -79,7 +89,7 @@
                     timeExistsRule,
                   ]"
                   label="MM"
-                ></v-select>
+                />
               </v-col>
             </v-row>
             <v-row v-if="jumpday.jumping">
@@ -89,7 +99,7 @@
                   :items="counts"
                   :label="$t('tandem.tandems')"
                   :rules="[lessVideoThanTandemRule]"
-                ></v-select>
+                />
               </v-col>
               <v-col cols="3">
                 <v-select
@@ -100,7 +110,7 @@
                     lessVideoThanTandemRule,
                     lessPicAndVidThanPicOrVidRule,
                   ]"
-                ></v-select>
+                />
               </v-col>
               <v-col cols="3">
                 <v-select
@@ -111,7 +121,7 @@
                     lessVideoThanTandemRule,
                     lessPicAndVidThanPicOrVidRule,
                   ]"
-                ></v-select>
+                />
               </v-col>
               <v-col cols="3">
                 <v-select
@@ -119,7 +129,7 @@
                   :items="countsZero"
                   :label="$t('handcam.handcam')"
                   :rules="[lessVideoThanTandemRule]"
-                ></v-select>
+                />
               </v-col>
             </v-row>
             <v-row>
@@ -129,8 +139,9 @@
                 :loading="updating"
                 :disabled="updating"
                 @click="saveJumpday"
-                >{{ $t("save") }}</v-btn
               >
+                {{ $t("save") }}
+              </v-btn>
               <v-btn
                 v-if="jumpday.jumping && jumpday.slots"
                 class="ma-1"
@@ -138,23 +149,26 @@
                 :loading="updating"
                 :disabled="updating"
                 @click="updateJumpday"
-                >{{ $t("update") }}</v-btn
-              ><v-btn
+              >
+                {{ $t("update") }}
+              </v-btn><v-btn
                 v-if="jumpday.jumping && jumpday.slots"
                 class="ma-1"
                 :loading="updating"
                 :disabled="updating"
                 @click="addSlot"
-                >{{ $t("slot.add") }}</v-btn
-              ><v-btn
+              >
+                {{ $t("slot.add") }}
+              </v-btn><v-btn
                 v-if="!jumpday.jumping && jumpday.slots"
                 class="ma-1"
                 color="primary"
                 :loading="updating"
                 :disabled="updating"
                 @click="deleteJumpday"
-                >{{ $t("jumpday.delete") }}</v-btn
               >
+                {{ $t("jumpday.delete") }}
+              </v-btn>
             </v-row>
           </div>
         </v-form>

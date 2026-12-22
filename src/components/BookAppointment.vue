@@ -1,38 +1,58 @@
 <template>
   <div>
     <v-row>
-      <v-col cols="12" md="5">
+      <v-col
+        cols="12"
+        md="5"
+      >
         <v-card>
-          <v-card-title>{{
-            $t("welcome.title", { name: commonSettings.dropzone.name })
-          }}</v-card-title>
-          <v-card-text class="subtitle-1"
-            ><i18n-t keypath="welcome.message">
-              <template #mail
-                ><a :href="'mailto:' + commonSettings.dropzone.email">{{
+          <v-card-title>
+            {{
+              $t("welcome.title", { name: commonSettings.dropzone.name })
+            }}
+          </v-card-title>
+          <v-card-text class="subtitle-1">
+            <i18n-t keypath="welcome.message">
+              <template #mail>
+                <a :href="'mailto:' + commonSettings.dropzone.email">{{
                   commonSettings.dropzone.email
-                }}</a></template
-              >
-              <template #faq
-                ><router-link :to="{ name: 'faq' }">{{
-                  $t("faq.faq")
-                }}</router-link></template
-              >
-              <template #br><br /></template>
-              <template #tel>{{
-                commonSettings.dropzone.mobile
-              }}</template></i18n-t
-            ></v-card-text
-          >
+                }}</a>
+              </template>
+              <template #faq>
+                <router-link :to="{ name: 'faq' }">
+                  {{
+                    $t("faq.faq")
+                  }}
+                </router-link>
+              </template>
+              <template #br>
+                <br>
+              </template>
+              <template #tel>
+                {{
+                  commonSettings.dropzone.mobile
+                }}
+              </template>
+            </i18n-t>
+          </v-card-text>
         </v-card>
       </v-col>
     </v-row>
     <v-row>
-      <v-col :cols="12" :lg="3" :md="4" :sm="12">
+      <v-col
+        :cols="12"
+        :lg="3"
+        :md="4"
+        :sm="12"
+      >
         <v-card>
           <v-card-title>{{ $t("tandem.book") }}</v-card-title>
           <v-card-text>
-            <v-form ref="form" v-model="valid" :lazy-validation="lazy">
+            <v-form
+              ref="form"
+              v-model="valid"
+              :lazy-validation="lazy"
+            >
               <v-select
                 v-model="appointment.tandem"
                 :items="isAdmin ? itemsAdmin : items"
@@ -40,11 +60,13 @@
                 :label="$t('tandem.count')"
                 :disabled="slots !== null && appointment.selectedTime !== null"
                 required
-                ><template #append
-                  ><InfoDialog
+              >
+                <template #append>
+                  <InfoDialog
                     :heading="$t('tandem.tandem')"
                     :text="$t('tandem.info')"
-                /></template>
+                  />
+                </template>
               </v-select>
               <v-select
                 v-model="appointment.picOrVid"
@@ -53,11 +75,14 @@
                 :label="$t('picOrVid.count')"
                 :disabled="slots !== null && appointment.selectedTime !== null"
                 required
-                ><template #append
-                  ><InfoDialog
+              >
+                <template #append>
+                  <InfoDialog
                     :heading="$t('picOrVid.picOrVid')"
                     :text="$t('picOrVid.info')"
-                /></template></v-select>
+                  />
+                </template>
+              </v-select>
               <v-select
                 v-if="commonSettings.picAndVidEnabled"
                 v-model="appointment.picAndVid"
@@ -66,11 +91,14 @@
                 :label="$t('picAndVid.count')"
                 :disabled="slots !== null && appointment.selectedTime !== null"
                 required
-                ><template #append
-                  ><InfoDialog
+              >
+                <template #append>
+                  <InfoDialog
                     :heading="$t('picAndVid.picAndVid')"
                     :text="$t('picAndVid.info')"
-                /></template></v-select>
+                  />
+                </template>
+              </v-select>
               <v-select
                 v-model="appointment.handcam"
                 :items="isAdmin ? itemsAdminZero : itemsZero"
@@ -78,29 +106,34 @@
                 :label="$t('handcam.count')"
                 :disabled="slots !== null && appointment.selectedTime !== null"
                 required
-                ><template #append
-                  ><InfoDialog
+              >
+                <template #append>
+                  <InfoDialog
                     :heading="$t('handcam.handcam')"
                     :text="$t('handcam.info')"
-                /></template></v-select>
+                  />
+                </template>
+              </v-select>
               <v-btn
                 class="mr-4"
                 :loading="loading"
                 :disabled="
                   loading === true ||
-                  (slots !== null && appointment.selectedTime !== null)
+                    (slots !== null && appointment.selectedTime !== null)
                 "
                 @click="searchForSlots"
-                >{{ $t("search") }}</v-btn
               >
+                {{ $t("search") }}
+              </v-btn>
               <v-btn
                 v-if="slots !== null && appointment.selectedTime !== null"
                 class="mr-4"
                 :loading="loading"
                 :disabled="loading"
                 @click="resetForm"
-                >{{ $t("reset") }}</v-btn
               >
+                {{ $t("reset") }}
+              </v-btn>
             </v-form>
           </v-card-text>
         </v-card>
@@ -122,17 +155,20 @@
           </v-card-text>
         </v-card>
       </v-col>
-      <v-col v-if="showCustomerDataForm" id="customerDataForm">
+      <v-col
+        v-if="showCustomerDataForm"
+        id="customerDataForm"
+      >
         <v-card>
-          <v-card-title
-            >{{ $t("reservationData") }}:
+          <v-card-title>
+            {{ $t("reservationData") }}:
             {{
               $d(
                 getDate(appointment.selectedDate),
                 "dateYearMonthDayWeekdayLong"
               )
-            }}, {{ appointment.selectedTime }}</v-card-title
-          >
+            }}, {{ appointment.selectedTime }}
+          </v-card-title>
           <v-card-text>
             <CustomerDataForm
               :appointment="appointment"
@@ -144,7 +180,10 @@
           </v-card-text>
         </v-card>
       </v-col>
-      <v-col v-if="showConfirmationForm" id="confirmationForm">
+      <v-col
+        v-if="showConfirmationForm"
+        id="confirmationForm"
+      >
         <v-card>
           <v-card-title>{{ $t("dataVerification") }}</v-card-title>
           <v-card-text>

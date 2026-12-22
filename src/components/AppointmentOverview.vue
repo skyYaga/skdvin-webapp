@@ -18,8 +18,8 @@
           {{ appointment.appointmentId }} {{ appointment.customer.firstName }}
           {{ appointment.customer.lastName }}
         </button>
-      </router-link></v-card-title
-    >
+      </router-link>
+    </v-card-title>
     <v-card-text>
       <p>{{ appointment.tandem }}x {{ $t("tandem.tandem") }}</p>
       <p v-if="appointment.picOrVid > 0">
@@ -39,7 +39,7 @@
         auto-grow
         variant="solo"
         class="text-body-2 bg-amber-lighten-4"
-      ></v-textarea>
+      />
     </v-card-text>
     <v-card-actions class="mt-n5">
       <v-btn
@@ -47,22 +47,25 @@
         :loading="loading"
         :disabled="loading"
         @click="changeAppointmentState('ACTIVE')"
-        >{{ $t("active") }}</v-btn
       >
+        {{ $t("active") }}
+      </v-btn>
       <v-btn
         size="small"
         :loading="loading"
         :disabled="loading"
         @click="changeAppointmentState('DONE')"
-        >{{ $t("done") }}</v-btn
       >
+        {{ $t("done") }}
+      </v-btn>
       <v-btn
         size="small"
         :loading="loading"
         :disabled="loading"
         @click="changeAppointmentState('CONFIRMED')"
-        >{{ $t("reset") }}</v-btn
       >
+        {{ $t("reset") }}
+      </v-btn>
     </v-card-actions>
   </v-card>
 </template>

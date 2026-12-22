@@ -1,23 +1,32 @@
 <template>
   <div>
     <h3>Springer*in {{ jumperNum }}</h3>
-    <v-row
-      ><v-col cols="6" :lg="4"
-        ><v-text-field
+    <v-row>
+      <v-col
+        cols="6"
+        :lg="4"
+      >
+        <v-text-field
           v-model="jumper.firstName"
           :label="$t('firstName')"
           :rules="nameRules"
           required
-        ></v-text-field></v-col
-      ><v-col cols="6" :lg="4"
-        ><v-text-field
+        />
+      </v-col><v-col
+        cols="6"
+        :lg="4"
+      >
+        <v-text-field
           v-model="jumper.lastName"
           :label="$t('lastName')"
           :rules="nameRules"
           required
-        ></v-text-field
-      ></v-col>
-      <v-col cols="6" :lg="4">
+        />
+      </v-col>
+      <v-col
+        cols="6"
+        :lg="4"
+      >
         <v-menu
           ref="menuRef"
           v-model="menu"
@@ -25,59 +34,93 @@
           transition="scale-transition"
           min-width="290px"
         >
-          <template #activator="{ props }">
+          <template #activator="{ props: activatorProps }">
             <v-text-field
               v-model="getDate"
               :rules="dateOfBirthRules"
               :label="$t('dateOfBirth')"
               readonly
               required
-              v-bind="props"
+              v-bind="activatorProps"
             >
-              <template v-if="isAdmin" #append>
-                <v-icon color="red" @click="removeJumper"
-                  >mdi-minus-circle</v-icon
+              <template
+                v-if="isAdmin"
+                #append
+              >
+                <v-icon
+                  color="red"
+                  @click="removeJumper"
                 >
+                  mdi-minus-circle
+                </v-icon>
               </template>
             </v-text-field>
           </template>
           <v-date-picker
             ref="picker"
             v-model="jumper.dateOfBirth"
+            v-model:view-mode="viewMode"
             :max="maxDate14years"
             min="1920-01-01"
             :locale="$i18n.locale"
-            v-model:view-mode="viewMode"
             @update:model-value="handleDateChange"
-          ></v-date-picker>
+          />
         </v-menu>
       </v-col>
     </v-row>
-    <v-row class="mt-n10"
-      ><v-col v-if="!isAdmin" cols="6" :lg="4"
-        ><v-checkbox
+    <v-row class="mt-n10">
+      <v-col
+        v-if="!isAdmin"
+        cols="6"
+        :lg="4"
+      >
+        <v-checkbox
           v-model="weightConfirmed"
           :label="$t('weightMax90')"
           :rules="weightRules"
-        ></v-checkbox></v-col
-      ><v-col v-if="!isAdmin" cols="6" :lg="4"
-        ><v-checkbox
+        />
+      </v-col><v-col
+        v-if="!isAdmin"
+        cols="6"
+        :lg="4"
+      >
+        <v-checkbox
           v-model="sizeConfirmed"
           :label="$t('sizeMax190')"
           :rules="sizeRules"
-        ></v-checkbox></v-col
-      ><v-col cols="6" :lg="4"
-        ><v-checkbox v-model="jumper.voucher" :label="$t('voucher.voucher')"
-          ><template #append
-            ><InfoDialog
+        />
+      </v-col><v-col
+        cols="6"
+        :lg="4"
+      >
+        <v-checkbox
+          v-model="jumper.voucher"
+          :label="$t('voucher.voucher')"
+        >
+          <template #append>
+            <InfoDialog
               :heading="$t('voucher.voucher')"
-              :text="$t('voucher.info')" /></template></v-checkbox></v-col
-    ></v-row>
-    <v-row
-      ><v-col
-        ><v-alert v-if="!isAdmin && isMinor" text type="error" prominent>
-          <div class="title">{{ $t("minors") }}</div>
-          <i18n-t keypath="transportationHint" tag="div">
+              :text="$t('voucher.info')"
+            />
+          </template>
+        </v-checkbox>
+      </v-col>
+    </v-row>
+    <v-row>
+      <v-col>
+        <v-alert
+          v-if="!isAdmin && isMinor"
+          text
+          type="error"
+          prominent
+        >
+          <div class="title">
+            {{ $t("minors") }}
+          </div>
+          <i18n-t
+            keypath="transportationHint"
+            tag="div"
+          >
             <template #url>
               <a
                 :href="
@@ -85,13 +128,12 @@
                 "
                 target="_blank"
                 rel="noopener noreferrer"
-                >{{ $t("transportationAgreement.download") }}</a
-              >
+              >{{ $t("transportationAgreement.download") }}</a>
             </template>
           </i18n-t>
-        </v-alert></v-col
-      ></v-row
-    >
+        </v-alert>
+      </v-col>
+    </v-row>
   </div>
 </template>
 

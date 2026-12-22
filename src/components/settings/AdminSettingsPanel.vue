@@ -1,9 +1,8 @@
 <template>
   <v-container fluid>
     <v-form>
-      <v-card
-        ><v-card-title>{{ $t("settings.admin") }}</v-card-title
-        ><v-card-text>
+      <v-card>
+        <v-card-title>{{ $t("settings.admin") }}</v-card-title><v-card-text>
           <v-row>
             <v-col cols="2">
               <v-text-field
@@ -11,7 +10,7 @@
                 :label="$t('from')"
                 placeholder="HH:MM"
                 @update:model-value="updateAdminSettings()"
-              ></v-text-field>
+              />
             </v-col>
             <v-col cols="2">
               <v-text-field
@@ -19,7 +18,7 @@
                 :label="$t('to')"
                 placeholder="HH:MM"
                 @update:model-value="updateAdminSettings()"
-              ></v-text-field>
+              />
             </v-col>
             <v-col cols="2">
               <v-select
@@ -27,9 +26,9 @@
                 :items="sequences"
                 :label="$t('interval')"
                 @update:model-value="updateAdminSettings()"
-              ></v-select>
-            </v-col> </v-row
-          ><v-row>
+              />
+            </v-col>
+          </v-row><v-row>
             <v-col cols="3">
               <v-select
                 v-model="tmpAdminSettings.tandemCount"
@@ -37,7 +36,7 @@
                 :label="$t('tandem.tandems')"
                 :rules="[lessVideoThanTandemRule]"
                 @update:model-value="updateAdminSettings()"
-              ></v-select>
+              />
             </v-col>
             <v-col cols="3">
               <v-select
@@ -49,7 +48,7 @@
                   lessPicAndVidThanPicOrVidRule,
                 ]"
                 @update:model-value="updateAdminSettings()"
-              ></v-select>
+              />
             </v-col>
             <v-col cols="3">
               <v-select
@@ -61,7 +60,7 @@
                   lessPicAndVidThanPicOrVidRule,
                 ]"
                 @update:model-value="updateAdminSettings()"
-              ></v-select>
+              />
             </v-col>
             <v-col cols="3">
               <v-select
@@ -70,15 +69,18 @@
                 :label="$t('handcam.handcam')"
                 :rules="[lessVideoThanTandemRule]"
                 @update:model-value="updateAdminSettings()"
-              ></v-select>
+              />
             </v-col>
-            <v-col cols="12"
-              ><v-text-field
+            <v-col cols="12">
+              <v-text-field
                 v-model="tmpAdminSettings.bccMail"
                 :label="$t('email.bcc')"
                 @update:model-value="updateAdminSettings()"
-              ></v-text-field></v-col></v-row></v-card-text
-      ></v-card>
+              />
+            </v-col>
+          </v-row>
+        </v-card-text>
+      </v-card>
     </v-form>
   </v-container>
 </template>
