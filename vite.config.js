@@ -38,6 +38,18 @@ export default defineConfig({
   build: {
     commonjsOptions: {
       include: [/node_modules/]
+    },
+    rollupOptions: {
+      output: {
+        // Split large, rarely changing libraries into their own cacheable chunks
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return
+          if (id.includes('/vuetify/')) return 'vuetify'
+          if (id.includes('/@sentry')) return 'sentry'
+          if (/\/(@vue|vue|vue-router|vue-i18n|@intlify|pinia)\//.test(id)) return 'vue'
+          return 'vendor'
+        }
+      }
     }
   },
   optimizeDeps: {
