@@ -1,3 +1,4 @@
+import { watch } from "vue";
 import { getInstance } from "./index";
 
 export const authGuard = (to) => {
@@ -12,7 +13,7 @@ export const authGuard = (to) => {
     // The router will wait for this to resolve
     return new Promise((resolve) => {
       // Watch for loading to finish
-      const unwatch = auth.isLoading.watch((loading) => {
+      const unwatch = watch(auth.isLoading, (loading) => {
         if (!loading) {
           unwatch();
           // Once loaded, check authentication
