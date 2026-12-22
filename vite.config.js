@@ -5,7 +5,7 @@ import path from 'path'
 import { fileURLToPath, URL } from 'node:url'
 
 // https://vitejs.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [
     vue(),
     vuetify({ autoImport: false }),
@@ -17,6 +17,11 @@ export default defineConfig({
       // components share the same Vue instance as the test environment.
       ...(process.env.VITEST ? {
         '@auth0/auth0-vue': path.resolve(__dirname, 'tests/unit/__mocks__/auth0-vue.js'),
+      } : {}),
+      // Playwright builds (`vite build --mode e2e`) use a fake Auth0 whose
+      // user/roles are set by the tests. Never active in normal builds.
+      ...(mode === 'e2e' ? {
+        '@auth0/auth0-vue': path.resolve(__dirname, 'e2e/support/auth0-stub.js'),
       } : {}),
     },
     extensions: ['.js', '.json', '.jsx', '.mjs', '.ts', '.tsx', '.vue']
@@ -81,4 +86,4 @@ export default defineConfig({
       ]
     }
   }
-})
+}))
