@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
 import { mountComponent, mockAdmin, mockAuthenticatedUser } from '../helpers'
 import JumperDetailsForm from '@/components/JumperDetailsForm.vue'
@@ -59,8 +59,8 @@ describe('JumperDetailsForm.vue', () => {
   it('renders remove icon in text field append slot for admin users', async () => {
     // The v-icon lives inside:
     //   v-menu > #activator scoped slot > v-text-field > #append slot
-    // v-menu is an unregistered custom element in tests and won't render
-    // named/scoped slots on its own — stub it to render its #activator slot.
+    // Shallow-stubbed v-menu doesn't render named/scoped slots — stub it to
+    // render its #activator slot.
     // v-text-field is stubbed to only render the Vuetify 3 'append' slot
     // (not the removed 'append-outer' slot from Vuetify 2).
     const vMenuStub = { template: '<div><slot name="activator" :props="{}" /></div>' }
@@ -70,7 +70,7 @@ describe('JumperDetailsForm.vue', () => {
       auth: mockAdmin(),
       stubs: { 'v-menu': vMenuStub, 'v-text-field': vTextFieldStub },
     })
-    expect(wrapper.find('v-icon').exists()).toBe(true)
+    expect(wrapper.findComponent({ name: 'VIcon' }).exists()).toBe(true)
   })
 
   it('emits on-remove-jumper with jumper number when removeJumper is called', async () => {
@@ -80,5 +80,20 @@ describe('JumperDetailsForm.vue', () => {
     wrapper.vm.removeJumper()
     expect(wrapper.emitted('on-remove-jumper')).toBeTruthy()
     expect(wrapper.emitted('on-remove-jumper')[0][0]).toBe(3)
+  })
+
+  it('opens the date-of-birth picker on the year view', async () => {
+    vi.useFakeTimers()
+    const wrapper = await mountComponent(JumperDetailsForm, {
+      props: { jumperNum: 1, bookedJumper: {} },
+    })
+    const picker = wrapper.findComponent({ name: 'VDatePicker' })
+    expect(picker.exists()).toBe(true)
+    wrapper.vm.menu = true
+    await wrapper.vm.$nextTick()
+    vi.runAllTimers()
+    await wrapper.vm.$nextTick()
+    expect(picker.props('viewMode')).toBe('year')
+    vi.useRealTimers()
   })
 })

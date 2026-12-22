@@ -120,6 +120,7 @@ Tests are located in `tests/unit/` and mirror the `src/` structure. Vitest confi
 - Path alias: `@/` → `src/`
 - Test environment: jsdom
 - Test helpers in `tests/unit/helpers/` (mountComponent, mockAuth, mockStores, etc.)
+- `mountComponent` shallow-mounts by default with all Vuetify components registered: they render as stubs (`<v-text-field-stub>`) with their default slot. Find them with `findComponent({ name: 'VTextField' })` and assert on `.props()`; named/scoped slots (`#activator`, `#append`) need a custom stub
 - Test fixtures in `tests/unit/fixtures/`
 - Auth0 mock at `tests/unit/__mocks__/auth0-vue.js`
 

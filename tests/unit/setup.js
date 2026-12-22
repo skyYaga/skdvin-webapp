@@ -1,4 +1,5 @@
 import { vi } from 'vitest'
+import { config } from '@vue/test-utils'
 import { atob as nodeAtob } from 'buffer'
 
 // jsdom 23+ has a broken atob implementation when Vitest's populateGlobal
@@ -45,4 +46,15 @@ console.warn = (...args) => {
   const msg = args[0]
   if (typeof msg === 'string' && msg.includes('[Vuetify]')) return
   originalWarn(...args)
+}
+
+// Shallow-mounted (stubbed) Vuetify components still render their default
+// slot, so text inside <v-card>, <v-col> etc. stays assertable.
+config.global.renderStubDefaultSlot = true
+
+// VTU stubs set Vuetify props as DOM properties; props that clash with
+// read-only Element getters (e.g. `prefix`) produce harmless warnings.
+config.global.config.warnHandler = (msg, instance, trace) => {
+  if (msg.startsWith('Failed setting prop')) return
+  console.warn(`[Vue warn]: ${msg}${trace}`)
 }

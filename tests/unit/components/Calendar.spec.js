@@ -12,9 +12,7 @@ describe('CalendarPicker.vue', () => {
         }),
       },
     })
-    // Without full Vuetify component registration (Node 16 incompatibility),
-    // Vuetify components render as custom HTML elements.
-    expect(wrapper.find('v-date-picker').exists()).toBe(true)
+    expect(wrapper.findComponent({ name: 'VDatePicker' }).exists()).toBe(true)
   })
 
   it('shows jumpday events (green dots) on calendar', async () => {

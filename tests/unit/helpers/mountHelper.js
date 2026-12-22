@@ -2,6 +2,8 @@ import { mount, shallowMount } from '@vue/test-utils'
 import { createTestingPinia } from '@pinia/testing'
 import { vi } from 'vitest'
 import { createVuetify } from 'vuetify'
+import * as components from 'vuetify/components'
+import * as directives from 'vuetify/directives'
 import { createI18n } from 'vue-i18n'
 import { createRouter, createMemoryHistory } from 'vue-router'
 import { __setMockAuth } from '../__mocks__/auth0-vue.js'
@@ -53,11 +55,10 @@ export async function mountComponent(component, options = {}) {
   // Choose mount function based on shallow option
   const mountFn = shallow ? shallowMount : mount
 
-  // Minimal Vuetify instance — no global component registration.
-  // Node 16 crashes when importing all vuetify/components (V8 SharedArrayBuffer
-  // incompatibility). Vuetify renders as custom HTML elements in tests, which
-  // is fine for shallow testing; use find('v-*') to locate them in HTML.
-  const vuetify = createVuetify()
+  // Register all Vuetify components and directives so they resolve. With
+  // shallow mounting they render as stubs (e.g. <v-text-field-stub>), and
+  // findComponent({ name: 'VTextField' }).props() gives their real props.
+  const vuetify = createVuetify({ components, directives })
 
   // Create i18n instance with identity function for translations
   const i18n = createI18n({
@@ -68,6 +69,9 @@ export async function mountComponent(component, options = {}) {
       de: {},
       en: {},
     },
+    // messages are empty on purpose (keys are asserted), so don't warn
+    missingWarn: false,
+    fallbackWarn: false,
   })
 
   // Create testing Pinia instance

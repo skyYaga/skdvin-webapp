@@ -70,4 +70,20 @@ describe('EditTandemmaster.vue', () => {
     await wrapper.setProps({ tandemmaster: { ...tandemmaster, firstName: 'Updated' } })
     expect(wrapper.vm.tmpTandemmaster.firstName).toBe('Updated')
   })
+
+  it('binds name validation rules as an array to the name fields', async () => {
+    const wrapper = await mountComponent(EditTandemmaster, {
+      props: { tandemmaster: defaultTandemmaster() },
+      auth: mockAdmin(),
+    })
+    const [firstName, lastName] = wrapper.findAllComponents({ name: 'VTextField' })
+    for (const field of [firstName, lastName]) {
+      const rules = field.props('rules')
+      expect(Array.isArray(rules)).toBe(true)
+      expect(rules.length).toBeGreaterThan(0)
+      expect(rules.every((r) => typeof r === 'function')).toBe(true)
+      // empty name must fail validation
+      expect(rules.some((r) => r('') !== true)).toBe(true)
+    }
+  })
 })
