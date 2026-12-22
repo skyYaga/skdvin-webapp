@@ -23,6 +23,9 @@ if (import.meta.env.MODE === "production") {
       }),
     ],
     tracesSampleRate: 0.3,
+    tracePropagationTargets: import.meta.env.VITE_API_DOMAIN
+      ? [import.meta.env.VITE_API_DOMAIN]
+      : [],
   });
 }
 

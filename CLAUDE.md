@@ -79,7 +79,7 @@ All routes are prefixed with `/:lang` (e.g., `/de/home`, `/en/appointments`). Th
 #### State Management Pattern
 Pinia stores follow a consistent pattern:
 1. **Store actions** call service methods (in `src/shared/`) with token from auth
-2. **Services** make axios calls to backend API (via `import.meta.env.VITE_APP_API`)
+2. **Services** make axios calls to backend API (via `import.meta.env.VITE_API`)
 3. **Response handler** standardizes success/error responses
 4. **State** updated directly within store actions
 
@@ -89,7 +89,7 @@ Component → jumpdayStore.getJumpdays() → jumpdayService.getJumpdays() → ax
 ```
 
 #### API Communication
-- Base path: `import.meta.env.VITE_APP_API` (defaults to `/api`)
+- Base path: `import.meta.env.VITE_API` (defaults to `/api`)
 - Dev proxy: `/api` → `http://localhost:8081` (configured in vite.config.js)
 - Services use axios with authorization headers and locale headers where needed
 - Standardized response format handled by `response-handler.js`
@@ -102,15 +102,17 @@ Component → jumpdayStore.getJumpdays() → jumpdayService.getJumpdays() → ax
 
 ## Environment Variables
 
-Required environment variables (see `.env` and `.env.development` for examples):
-- `VITE_APP_API` - Backend API base path
-- `VITE_APP_AUTH0_DOMAIN` - Auth0 domain
-- `VITE_APP_AUTH0_CLIENT_ID` - Auth0 client ID
-- `VITE_APP_AUTH0_AUDIENCE` - Auth0 API audience
-- `VITE_APP_SENTRY_DSN` - Sentry DSN (production only)
-- `VITE_APP_I18N_LOCALE` - Default locale
-- `VITE_APP_I18N_FALLBACK_LOCALE` - Fallback locale
-- `VITE_APP_API_DOMAIN` - API domain for Sentry tracing
+Vite inlines these **at build time** (`import.meta.env.VITE_*`), so on Heroku they must be set as config vars *before* the build. Real environment variables override `.env` files. The Vue 2 app used `VUE_APP_*` names; the mapping is a plain prefix swap (`VUE_APP_X` → `VITE_X`).
+
+Environment variables (see `.env` and `.env.development` for defaults):
+- `VITE_API` - Backend API base path
+- `VITE_AUTH0_DOMAIN` - Auth0 domain
+- `VITE_AUTH0_CLIENT_ID` - Auth0 client ID
+- `VITE_AUTH0_AUDIENCE` - Auth0 API audience
+- `VITE_SENTRY_DSN` - Sentry DSN (production only)
+- `VITE_I18N_LOCALE` - Default locale
+- `VITE_I18N_FALLBACK_LOCALE` - Fallback locale
+- `VITE_API_DOMAIN` - API domain for Sentry tracing
 
 ## Testing
 
@@ -127,3 +129,5 @@ The app is configured for Heroku deployment:
 - `Procfile` specifies nginx static server
 - `config/nginx.conf.erb` contains nginx configuration
 - Production build outputs to `dist/`
+- Node version comes from `engines.node` in `package.json` (22.x)
+- `config/nginx.conf.erb` holds the Content-Security-Policy: new API/Auth0/Sentry hosts must be added to `connect-src`/`frame-src`
