@@ -10,12 +10,13 @@ This is a Vue 3 web application for managing skydiving tandem jump appointments.
 
 ### Development
 ```bash
-npm install          # Install dependencies
+nvm use              # Node 22 (see .nvmrc)
+npm ci               # Install dependencies
 npm run dev          # Start dev server with hot-reload (proxies /api to localhost:8081)
 npm run build        # Build for production
-npm run lint         # Lint and fix files
-npm test             # Run unit tests (alias for test:unit)
-npm run test:unit    # Run unit tests with Vitest
+npm run lint         # Lint (add -- --fix to auto-fix)
+npm test             # Run unit tests once (vitest run)
+npm run test:unit    # Run unit tests in watch mode
 ```
 
 ### Single Test Execution
@@ -31,10 +32,10 @@ npx vitest run path/to/test.spec.js
 - **Auth**: Auth0 Vue SDK (@auth0/auth0-vue)
 - **HTTP**: Axios for API communication
 - **i18n**: vue-i18n with locales in `src/locales/` (default: German, fallback: English)
-- **Rich Text**: Tiptap editor (aliased to mock in tests)
 - **Dates**: Luxon for date/time handling
 - **Monitoring**: Sentry for error tracking (production only)
-- **Testing**: Vitest with Vue Test Utils (threads: false to avoid V8 crash on Node 16)
+- **Testing**: Vitest with Vue Test Utils
+- **Runtime**: Node 22 (`.nvmrc`, `engines`), Vite 6, Vitest 3
 
 ### Directory Structure
 
@@ -114,10 +115,8 @@ Required environment variables (see `.env` and `.env.development` for examples):
 ## Testing
 
 Tests are located in `tests/unit/` and mirror the `src/` structure. Vitest configuration in `vite.config.js` includes:
-- `threads: false` — required to avoid V8 ArrayBuffer crash on Node 16
 - Path alias: `@/` → `src/`
 - Test environment: jsdom
-- Tiptap aliased to mock (tiptap v1 not installed)
 - Test helpers in `tests/unit/helpers/` (mountComponent, mockAuth, mockStores, etc.)
 - Test fixtures in `tests/unit/fixtures/`
 - Auth0 mock at `tests/unit/__mocks__/auth0-vue.js`

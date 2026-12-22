@@ -54,9 +54,6 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['tests/unit/setup.js'],
     include: ['tests/unit/**/*.spec.js'],
-    // Node 16 has a V8 bug with ArrayBuffer BackingStore in multi-threaded mode.
-    // Single-threaded mode avoids the crash. Upgrade to Node 18+ to remove this.
-    threads: false,
     server: {
       deps: {
         inline: ['vuetify'],
