@@ -20,19 +20,20 @@
   },
   "dependencies": {
     "@auth0/auth0-vue": "^2.5.0",
+    "@fontsource/roboto": "^6.0.0",
     "@mdi/font": "^7.4.47",
     "@sentry/vue": "^11.29.0",
     "axios": "^0.34.0",
     "dompurify": "^3.5.2",
     "luxon": "^3.4.4",
     "pinia": "^2.1.0",
-    "typeface-roboto": "^1.1.13",
     "vue": "^3.5.48",
     "vue-i18n": "^11.5.3",
     "vue-router": "^4.6.5",
     "vuetify": "^3.13.8"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@pinia/testing": "^0.1.7",
     "@playwright/test": "^1.66.1",
     "@vitejs/plugin-vue": "^5.2.4",

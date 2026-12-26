@@ -64,4 +64,19 @@ describe('AvailableSlotsPanel.vue', () => {
     expect(junSlots.length).toBe(1)
     expect(junSlots[0].date).toBe('2030-06-15')
   })
+
+  it('hides past days but keeps today', async () => {
+    const iso = (d) => d.toISOString().substring(0, 10)
+    const today = new Date()
+    const yesterday = new Date(Date.now() - 86400000)
+    const slots = [
+      { date: iso(yesterday), times: ['10:00'] },
+      { date: iso(today), times: ['12:00'] },
+      { date: futureDate, times: ['10:00'] },
+    ]
+    const wrapper = await mountComponent(AvailableSlotsPanel, { props: { slots } })
+    const months = wrapper.vm.getMonthsForSlots
+    const shown = months.flatMap((m) => wrapper.vm.slotsInMonth(m)).map((s) => s.date)
+    expect(shown).toEqual([iso(today), futureDate])
+  })
 })

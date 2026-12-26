@@ -9,6 +9,7 @@
         <v-text-field
           v-model="jumper.firstName"
           :label="$t('firstName')"
+          :autocomplete="jumperNum === 1 ? 'given-name' : 'off'"
           :rules="nameRules"
           required
         />
@@ -19,6 +20,7 @@
         <v-text-field
           v-model="jumper.lastName"
           :label="$t('lastName')"
+          :autocomplete="jumperNum === 1 ? 'family-name' : 'off'"
           :rules="nameRules"
           required
         />
@@ -47,12 +49,14 @@
                 v-if="isAdmin"
                 #append
               >
-                <v-icon
-                  color="red"
-                  @click="removeJumper"
-                >
-                  mdi-minus-circle
-                </v-icon>
+                <v-btn
+                  icon="mdi-minus-circle"
+                  variant="text"
+                  color="error"
+                  density="comfortable"
+                  :aria-label="$t('a11y.removeJumper', { num: jumperNum })"
+                  @click.stop="removeJumper"
+                />
               </template>
             </v-text-field>
           </template>
@@ -71,31 +75,37 @@
     <v-row class="mt-n10">
       <v-col
         v-if="!isAdmin"
-        cols="6"
-        :lg="4"
+        cols="12"
+        sm="6"
+        lg="4"
       >
         <v-checkbox
           v-model="weightConfirmed"
           :label="$t('weightMax90')"
           :rules="weightRules"
+          hide-details="auto"
         />
       </v-col><v-col
         v-if="!isAdmin"
-        cols="6"
-        :lg="4"
+        cols="12"
+        sm="6"
+        lg="4"
       >
         <v-checkbox
           v-model="sizeConfirmed"
           :label="$t('sizeMax190')"
           :rules="sizeRules"
+          hide-details="auto"
         />
       </v-col><v-col
-        cols="6"
-        :lg="4"
+        cols="12"
+        sm="6"
+        lg="4"
       >
         <v-checkbox
           v-model="jumper.voucher"
           :label="$t('voucher.voucher')"
+          hide-details="auto"
         >
           <template #append>
             <InfoDialog
@@ -110,11 +120,10 @@
       <v-col>
         <v-alert
           v-if="!isAdmin && isMinor"
-          text
-          type="error"
+          type="warning"
           prominent
         >
-          <div class="title">
+          <div class="text-h6">
             {{ $t("minors") }}
           </div>
           <i18n-t

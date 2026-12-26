@@ -1,4 +1,7 @@
 import { createApp } from "vue";
+import "@fontsource/roboto/400.css";
+import "@fontsource/roboto/500.css";
+import "@fontsource/roboto/700.css";
 import { createPinia } from "pinia";
 import App from "./App.vue";
 import router from "./router";

@@ -146,11 +146,11 @@ async function saveSettings() {
 async function handleHint(result) {
   if (result.success) {
     hintText.value = t("settings.save.successful");
-    hintColor.value = "green";
+    hintColor.value = "success";
     await loadCommonSettings();
   } else {
     hintText.value = t("settings.save.error");
-    hintColor.value = "red";
+    hintColor.value = "error";
   }
   showHint.value = true;
 }

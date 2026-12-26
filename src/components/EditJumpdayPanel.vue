@@ -35,14 +35,14 @@
                 <v-select
                   v-model="settings.startHour"
                   :items="hours"
-                  label="HH"
+                  :label="$t('timeUnit.hour')"
                 />
               </v-col>
               <v-col cols="2">
                 <v-select
                   v-model="settings.startMinute"
                   :items="minutes"
-                  label="MM"
+                  :label="$t('timeUnit.minute')"
                 />
               </v-col>
               {{ $t("to") }}
@@ -50,14 +50,14 @@
                 <v-select
                   v-model="settings.endHour"
                   :items="hours"
-                  label="HH"
+                  :label="$t('timeUnit.hour')"
                 />
               </v-col>
               <v-col cols="2">
                 <v-select
                   v-model="settings.endMinute"
                   :items="minutes"
-                  label="MM"
+                  :label="$t('timeUnit.minute')"
                 />
               </v-col>
               <v-col cols="2">
@@ -77,7 +77,7 @@
                     (v) => (!!v && v > 0) || $t('rules.timeHasToBeSelected'),
                     timeExistsRule,
                   ]"
-                  label="HH"
+                  :label="$t('timeUnit.hour')"
                 />
               </v-col>
               <v-col cols="2">
@@ -88,7 +88,7 @@
                     (v) => !!v || $t('rules.timeHasToBeSelected'),
                     timeExistsRule,
                   ]"
-                  label="MM"
+                  :label="$t('timeUnit.minute')"
                 />
               </v-col>
             </v-row>
@@ -351,12 +351,12 @@ function toggleJumping() {
 function handleHint(result) {
   if (result.success) {
     hintText.value = t("jumpday.update.successful");
-    hintColor.value = "green";
+    hintColor.value = "success";
   } else {
     hintText.value = t("jumpday.update.error", {
       message: result.message,
     });
-    hintColor.value = "red";
+    hintColor.value = "error";
   }
   showHint.value = true;
 }

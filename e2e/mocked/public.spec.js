@@ -43,6 +43,34 @@ test.describe("public pages", () => {
     expect(api.calls("GET", "/settings/common").at(-1).headers["accept-language"]).toBe("en");
   });
 
+  test("the language switcher works with the keyboard and updates <html lang>", async ({ page, api }) => {
+    await page.goto("/de/home");
+    await expect(page.locator("html")).toHaveAttribute("lang", "de");
+    const switcher = page.locator(".v-app-bar").getByRole("button", { name: /Deutsch/ });
+    await switcher.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("menuitem", { name: t("English") })).toBeVisible();
+    // Escape closes the menu again
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("menuitem")).toHaveCount(0);
+    await expect(switcher).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("menuitem", { name: t("English") })).toBeVisible();
+    // Tab moves focus into the menu, the arrow keys to an entry, Enter picks it
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("ArrowDown");
+    await expect(page.getByRole("menuitem", { name: t("English") })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/en\/home$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  });
+
+  test("the menu button has an accessible name", async ({ page, api }) => {
+    await page.goto("/de/home");
+    await expect(page.getByRole("button", { name: t("a11y.openMenu") })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: t("a11y.mainNav") })).toBeVisible();
+  });
+
   test("opening an English URL directly loads English settings", async ({ page, api }) => {
     await page.goto("/en/faq");
     await expect(page.getByRole("heading", { name: t("faq.faq", {}, "en") })).toBeVisible();

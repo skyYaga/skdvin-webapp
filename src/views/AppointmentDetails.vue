@@ -128,7 +128,7 @@
         variant="text"
         @click="showHint = false"
       >
-        OK
+        {{ $t("ok") }}
       </v-btn>
     </v-snackbar>
     <div class="text-center">
@@ -186,7 +186,7 @@ const props = defineProps({
 });
 
 const router = useRouter();
-const { t } = useI18n();
+const { t, d } = useI18n();
 const auth = useAuth0();
 
 const appointmentsStore = useAppointmentsStore();
@@ -271,10 +271,10 @@ async function updateAppointment() {
     updating.value = false;
     if (result.success) {
       hintText.value = t("appointment.update.successful");
-      hintColor.value = "green";
+      hintColor.value = "success";
     } else {
       hintText.value = t("appointment.update.error");
-      hintColor.value = "red";
+      hintColor.value = "error";
     }
     showHint.value = true;
     await reset();
@@ -293,7 +293,7 @@ async function deleteAppointment() {
   } else {
     updating.value = false;
     hintText.value = t("appointment.delete.error");
-    hintColor.value = "red";
+    hintColor.value = "error";
     showHint.value = true;
   }
 }
@@ -330,8 +330,9 @@ function selectSlot(date, time) {
 }
 
 function getDate() {
-  return DateTime.fromISO(localAppointment.value.date).toFormat(
-    "dd.MM.yyyy"
+  return d(
+    DateTime.fromISO(localAppointment.value.date).toJSDate(),
+    "dateYearMonthDayShort"
   );
 }
 

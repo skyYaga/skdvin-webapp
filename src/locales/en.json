@@ -1,6 +1,16 @@
 {
-  "Deutsch": "Deutsch",
-  "English": "English",
+  "a11y": {
+    "assign": "Assign jump days for {name}",
+    "changeLanguage": "Change language",
+    "delete": "Delete {name}",
+    "deleteFaq": "Delete FAQ entry {num}",
+    "deleteSlot": "Delete slot {time}",
+    "edit": "Edit {name}",
+    "mainNav": "Main navigation",
+    "moreInfo": "More information: {topic}",
+    "openMenu": "Open menu",
+    "removeJumper": "Remove jumper {num}"
+  },
   "aboutUs": "About Us",
   "accessdenied": "Oh! Access denied :-(",
   "actions": "Actions",
@@ -75,6 +85,7 @@
     "year": "numeric"
   },
   "delete": "Delete",
+  "Deutsch": "Deutsch",
   "done": "Done",
   "dropzone": {
     "dropzone": "Dropzone",
@@ -84,6 +95,7 @@
     "bcc": "Email Blind Carbon Copy (Bcc)",
     "email": "Email"
   },
+  "English": "English",
   "error": {
     "occurred": "An error has occurred"
   },
@@ -96,8 +108,8 @@
   },
   "favorite": "Favorite",
   "firstName": "First name",
-  "free": "Free",
   "firstTime": "First Time",
+  "free": "Free",
   "from": "From",
   "gdpr": {
     "health": "I acknowledge and consent that {dz} collects and stores information about my state of health in the context of a declaration or by presenting a certificate of fitness. Active participation in the tandem jump operations of the club is not possible without this consent.",
@@ -139,6 +151,7 @@
   "language": "Language",
   "lastName": "Last name",
   "lastTime": "Last Time",
+  "loading": "Loading …",
   "login": "Log in",
   "logout": "Log out",
   "minors": "Minors",
@@ -181,6 +194,12 @@
   },
   "reservationData": "Reservation data",
   "reset": "Reset",
+  "roleNames": {
+    "ROLE_ADMIN": "Administrator",
+    "ROLE_MODERATOR": "Moderator",
+    "ROLE_TANDEMMASTER": "Tandem master",
+    "ROLE_VIDEOFLYER": "Video flyer"
+  },
   "roles": "Roles",
   "rules": {
     "acceptRegulations": "You have to accept the skydive regulations",
@@ -204,9 +223,8 @@
     "telValid": "Phone number has to be valid",
     "timeHasToBeSelected": "You have to select a time",
     "weight": "Weight including clothing may not exceed 90kg",
-    "zip5digit": "Zip Code must have 5 digits",
-    "zipNeeded": "Zip code is needed",
-    "zipNumbers": "Zip code may only consist of numbers"
+    "zipValid": "Please enter a valid postal code",
+    "zipNeeded": "Zip code is needed"
   },
   "save": "Save",
   "search": "Search",
@@ -287,6 +305,10 @@
   },
   "tel": "Phone",
   "time": "Time",
+  "timeUnit": {
+    "hour": "hr",
+    "minute": "min"
+  },
   "to": "To",
   "totalSlots": "total slots for this appointment",
   "transportationAgreement": {

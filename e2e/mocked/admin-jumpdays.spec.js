@@ -55,7 +55,7 @@ test.describe("admin: jumpdays", () => {
 
     // add a 14:00 slot
     const editPanel = page.locator(".v-card").filter({ has: operating(page) }).first();
-    await selectOption(page, editPanel, "HH", "14");
+    await selectOption(page, editPanel, t("timeUnit.hour"), "14");
     await page.getByRole("button", { name: t("slot.add") }).click();
     await expect(slotCard(page, "14:00")).toBeVisible();
 

@@ -3,7 +3,7 @@
     <NavBar />
     <v-main>
       <router-view />
-      <v-footer padless>
+      <v-footer>
         <v-row
           justify="center"
           no-gutters
@@ -30,10 +30,17 @@
         </v-row>
       </v-footer>
     </v-main>
-    <v-overlay v-model="overlay">
+    <v-overlay
+      v-model="overlay"
+      class="align-center justify-center"
+      persistent
+    >
       <v-progress-circular
         indeterminate
         size="64"
+        color="primary"
+        role="status"
+        :aria-label="$t('loading')"
       />
     </v-overlay>
   </v-app>
@@ -44,6 +51,7 @@ import { ref, onMounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useLocale } from 'vuetify';
 import { useRouter } from 'vue-router';
+import * as Sentry from "@sentry/vue";
 import NavBar from "@/components/NavBar.vue";
 import { useSettingsStore } from "@/stores/settings";
 import { useAppointmentsStore } from "@/stores/appointments";
@@ -59,6 +67,8 @@ const appointmentsStore = useAppointmentsStore();
 watch(locale, (newLocale) => {
   vuetifyLocale.value = newLocale;
   appointmentsStore.setLocale(newLocale);
+  // Screen readers pick pronunciation from <html lang> (WCAG 3.1.1)
+  document.documentElement.lang = newLocale;
 }, { immediate: true });
 
 const overlay = ref(false);
@@ -79,52 +89,34 @@ const loadCommonSettings = async () => {
 
 onMounted(async () => {
   overlay.value = true;
-  // The route's /:lang guard sets the locale during the initial navigation,
-  // which finishes after mount: wait for it so /en/... loads English data.
-  await router.isReady();
-  await loadCommonSettings();
-  if (
-    typeof settingsStore.commonSettings !== "undefined" &&
-    "dropzone" in settingsStore.commonSettings
-  ) {
-    document.title = settingsStore.commonSettings.dropzone.name;
+  try {
+    // The route's /:lang guard sets the locale during the initial navigation,
+    // which finishes after mount: wait for it so /en/... loads English data.
+    await router.isReady();
+    await loadCommonSettings();
+    if (settingsStore.commonSettings?.dropzone?.name) {
+      document.title = settingsStore.commonSettings.dropzone.name;
+    }
+  } catch (error) {
+    Sentry.captureException(error);
+  } finally {
+    // Never leave the app blocked behind the overlay, even if the settings
+    // request fails: the booking form still works without them.
+    overlay.value = false;
   }
-  overlay.value = false;
 });
 </script>
 
-<style lang="sass">
-@import '../node_modules/typeface-roboto/index.css'
-</style>
-
 <style>
-/* Override default link colors to match theme */
-a {
-  color: #f44336 !important; /* Primary red color */
-  text-decoration: none;
-}
-
-a:hover {
+/* Inline links in text use the theme's primary color (5.6:1 on white).
+   Buttons and list items rendered as <a> keep their own Vuetify colors. */
+a:not(.v-btn):not(.v-list-item) {
+  color: rgb(var(--v-theme-primary));
   text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
-/* Ensure router-link active state uses primary color */
-.router-link-active {
-  color: #f44336 !important;
-}
-
-/* Keep navigation menu items black and smaller font size */
-.v-list-item-title {
-  color: rgba(0, 0, 0, 0.87) !important;
-  font-size: 0.875rem !important;
-}
-
-.v-navigation-drawer a {
-  color: rgba(0, 0, 0, 0.87) !important;
-}
-
-/* Reduce icon size in navigation drawer to match v2 */
-.v-navigation-drawer .v-list-item__prepend > .v-icon {
-  font-size: 1.5rem;
+a:not(.v-btn):not(.v-list-item):hover {
+  text-decoration-thickness: 2px;
 }
 </style>

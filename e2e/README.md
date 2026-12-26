@@ -24,6 +24,12 @@ First time: `npm run playwright:install`. Debug with `npm run test:e2e:ui` or
   `vSelect`, `pickBirthDate`, `calendarDay`. The booking flow has a page object in
   `support/booking.js`.
 
+**Accessibility**: `mocked/a11y.spec.js` runs axe-core (WCAG 2.2 A/AA) on the main
+customer and staff screens at desktop and phone width and fails on serious or critical
+violations. Violations already scheduled for a later fix are listed in its `KNOWN` map
+(per screen, optionally `screen@mobile`). Remove an entry once it's fixed: the test
+also fails when a listed violation no longer occurs.
+
 Mock payloads follow the API's OpenAPI schemas
 (https://skdvin-api-acc.herokuapp.com/docs/api-docs). The smoke suite's
 "mock data matches the real API" tests compare field names of live public responses

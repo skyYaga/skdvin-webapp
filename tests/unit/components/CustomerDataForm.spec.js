@@ -93,4 +93,33 @@ describe('CustomerDataForm.vue', () => {
     expect(wrapper.emitted('update-appointment-note')).toBeTruthy()
     expect(wrapper.emitted('update-appointment-note')[0][0]).toBe('Test note')
   })
+
+  it('gives every contact field an autocomplete hint for autofill', async () => {
+    const wrapper = await mountComponent(CustomerDataForm, {
+      props: { appointment: createMockAppointment() },
+    })
+    const byLabel = Object.fromEntries(
+      wrapper.findAllComponents({ name: 'VTextField' }).map((f) => [f.props('label'), f.attributes('autocomplete')])
+    )
+    expect(byLabel).toMatchObject({
+      firstName: 'given-name',
+      lastName: 'family-name',
+      tel: 'tel',
+      'email.email': 'email',
+      zip: 'postal-code',
+      city: 'address-level2',
+    })
+  })
+
+  it('accepts international zip codes', async () => {
+    const wrapper = await mountComponent(CustomerDataForm, {
+      props: { appointment: createMockAppointment() },
+    })
+    const zip = wrapper.findAllComponents({ name: 'VTextField' }).find((f) => f.props('label') === 'zip')
+    const check = (v) => zip.props('rules').map((r) => r(v)).find((r) => r !== true) ?? true
+    expect(check('12345')).toBe(true)
+    expect(check('1010')).toBe(true)
+    expect(check('SW1A 1AA')).toBe(true)
+    expect(check('ab')).toBe('rules.zipValid')
+  })
 })

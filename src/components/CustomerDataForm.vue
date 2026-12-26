@@ -10,6 +10,7 @@
             <v-text-field
               v-model="customer.firstName"
               :label="$t('firstName')"
+              autocomplete="given-name"
               :rules="nameRules"
               required
             />
@@ -17,6 +18,7 @@
             <v-text-field
               v-model="customer.lastName"
               :label="$t('lastName')"
+              autocomplete="family-name"
               :rules="nameRules"
               required
             />
@@ -27,6 +29,7 @@
             <v-text-field
               v-model="customer.tel"
               type="tel"
+              autocomplete="tel"
               :label="$t('tel')"
               :rules="telRules"
               required
@@ -38,6 +41,7 @@
             <v-text-field
               v-model="customer.email"
               type="email"
+              autocomplete="email"
               :label="$t('email.email')"
               :rules="emailRules"
               required
@@ -46,12 +50,14 @@
         </v-row>
         <v-row>
           <v-col
-            :lg="2"
-            :sm="3"
+            cols="5"
+            sm="4"
+            lg="3"
           >
             <v-text-field
               v-model="customer.zip"
               :label="$t('zip')"
+              autocomplete="postal-code"
               :rules="zipRules"
               required
             />
@@ -59,6 +65,7 @@
             <v-text-field
               v-model="customer.city"
               :label="$t('city')"
+              autocomplete="address-level2"
               :rules="nameRules"
               required
             />
@@ -118,6 +125,11 @@ import { useI18n } from "vue-i18n";
 import { useAuth0 } from "@auth0/auth0-vue";
 import JumperDetailsForm from "./JumperDetailsForm.vue";
 import { roleUtil } from "../shared/roles";
+import {
+  nameRules as sharedNameRules,
+  telRules as sharedTelRules,
+  zipRules as sharedZipRules,
+} from "../shared/rules";
 
 const props = defineProps({
   appointment: {
@@ -137,7 +149,8 @@ const emit = defineEmits([
   "update-appointment-note",
 ]);
 
-const { t } = useI18n();
+const i18n = useI18n();
+const { t } = i18n;
 const auth = useAuth0();
 
 const adminBooking = ref(false);
@@ -145,27 +158,14 @@ const valid = ref(false);
 const form = ref(null);
 const jumperDetails = ref([]);
 
-const nameRules = [
-  (v) => !!v || t("rules.fieldHasToBeFilled"),
-  (v) => (v && v.length <= 40) || t("rules.max40Chars"),
-];
-
-const zipRules = [
-  (v) => !!v || t("rules.zipNeeded"),
-  (v) => v.length === 5 || t("rules.zip5digit"),
-  (v) => !isNaN(v) || t("rules.zipNumbers"),
-];
-
+const nameRules = sharedNameRules(i18n);
+const zipRules = sharedZipRules(i18n);
+const telRules = sharedTelRules(i18n);
+// Deliberately lenient: customers may use addresses the strict shared regex
+// rejects (e.g. umlaut domains). The confirmation email catches typos.
 const emailRules = [
   (v) => !!v || t("rules.emailNeeded"),
   (v) => /.+@.+\..+/.test(v) || t("rules.emailValid"),
-];
-
-const telRules = [
-  (v) => !!v || t("rules.telNeeded"),
-  (v) =>
-    (v && v.length > 0 && /[0-9 +-]{6,}$/.test(v)) ||
-    t("rules.telValid"),
 ];
 
 const tandemSize = computed(() => props.appointment.tandem);

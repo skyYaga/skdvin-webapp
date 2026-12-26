@@ -173,10 +173,10 @@ const updateAssignments = async () => {
   }
   if (result.success) {
     hintText.value = t("tandemmaster.update.successful");
-    hintColor.value = "green";
+    hintColor.value = "success";
   } else {
     hintText.value = t("tandemmaster.update.error");
-    hintColor.value = "red";
+    hintColor.value = "error";
   }
   showHint.value = true;
   updating.value = false;

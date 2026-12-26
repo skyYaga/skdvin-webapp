@@ -47,7 +47,7 @@
                 v-for="role in auth.user.value?.['https://skdv.in/roles']"
                 :key="role"
               >
-                {{ role }}
+                {{ $te(`roleNames.${role}`) ? $t(`roleNames.${role}`) : role }}
               </li>
             </ul>
           </v-card-text>

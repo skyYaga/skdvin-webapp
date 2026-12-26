@@ -1,7 +1,16 @@
 <template>
   <div>
-    <v-navigation-drawer v-model="drawer">
-      <v-list density="compact">
+    <v-navigation-drawer
+      v-model="drawer"
+      tag="nav"
+      :aria-label="$t('a11y.mainNav')"
+    >
+      <!-- the entries are plain links inside the <nav> landmark, so the
+           list wrapper gets no role (Vuetify's default would be listbox) -->
+      <v-list
+        nav
+        role="none"
+      >
         <v-list-item
           link
           :to="'/' + locale + '/home'"
@@ -86,6 +95,7 @@
           <template #activator="{ props }">
             <v-list-item
               v-bind="props"
+              role="button"
               prepend-icon="mdi-cog-outline"
             >
               <v-list-item-title>
@@ -119,6 +129,7 @@
         <v-list-item
           v-if="!auth.isLoading.value && !auth.isAuthenticated.value"
           link
+          role="button"
           prepend-icon="mdi-login"
           @click="login"
         >
@@ -127,6 +138,7 @@
         <v-list-item
           v-if="!auth.isLoading.value && auth.isAuthenticated.value"
           link
+          role="button"
           prepend-icon="mdi-logout"
           @click="logout"
         >
@@ -134,8 +146,12 @@
         </v-list-item>
       </v-list>
     </v-navigation-drawer>
-    <v-app-bar color="red">
-      <v-app-bar-nav-icon @click.stop="drawer = !drawer" />
+    <v-app-bar>
+      <v-app-bar-nav-icon
+        :aria-label="$t('a11y.openMenu')"
+        :aria-expanded="String(drawer)"
+        @click.stop="drawer = !drawer"
+      />
       <v-app-bar-title>{{ dropzoneName }}</v-app-bar-title>
       <v-spacer />
       <LocaleChanger />

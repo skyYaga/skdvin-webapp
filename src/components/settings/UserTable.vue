@@ -35,7 +35,7 @@
         <v-card-actions>
           <v-spacer />
           <v-btn
-            color="blue-darken-1"
+            color="primary"
             variant="text"
             :disabled="loading"
             :loading="loading"
@@ -57,13 +57,13 @@
       @update:options="handleOptionsUpdate"
     >
       <template #[`item.actions`]="{ item }">
-        <v-icon
-          size="small"
-          class="mr-2"
+        <v-btn
+          icon="mdi-pencil"
+          variant="text"
+          density="comfortable"
+          :aria-label="$t('a11y.edit', { name: item.email })"
           @click="editUser(item)"
-        >
-          mdi-pencil
-        </v-icon>
+        />
       </template>
       <template #[`item.roles`]="{ item }">
         <span
@@ -149,10 +149,10 @@ const updateUser = async () => {
   loading.value = false;
   if (result == "") {
     hintText.value = t("user.update.successful");
-    hintColor.value = "green";
+    hintColor.value = "success";
   } else {
     hintText.value = t("user.update.error");
-    hintColor.value = "red";
+    hintColor.value = "error";
   }
   showHint.value = true;
   await loadUsers();

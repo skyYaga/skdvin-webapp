@@ -54,4 +54,25 @@ describe('NavBar.vue', () => {
     })
     expect(wrapper.html()).toContain('profile')
   })
+
+  it('labels the menu button and the navigation for screen readers', async () => {
+    const wrapper = await mountComponent(NavBar, {
+      auth: mockUnauthenticated(),
+      stores: { settings: settingsStore },
+    })
+    const navIcon = wrapper.findComponent({ name: 'VAppBarNavIcon' })
+    expect(navIcon.attributes('aria-label')).toBe('a11y.openMenu')
+    const drawer = wrapper.findComponent({ name: 'VNavigationDrawer' })
+    expect(drawer.props('tag')).toBe('nav')
+    expect(drawer.attributes('aria-label')).toBe('a11y.mainNav')
+    expect(wrapper.findComponent({ name: 'VList' }).attributes('role')).toBe('none')
+  })
+
+  it('uses the theme primary color for the app bar (no hard-coded red)', async () => {
+    const wrapper = await mountComponent(NavBar, {
+      auth: mockUnauthenticated(),
+      stores: { settings: settingsStore },
+    })
+    expect(wrapper.findComponent({ name: 'VAppBar' }).props('color')).toBeUndefined()
+  })
 })

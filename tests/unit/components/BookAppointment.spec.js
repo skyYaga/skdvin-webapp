@@ -126,10 +126,9 @@ describe('BookAppointment.vue', () => {
       auth: mockAdmin(),
       stores: { settings: createMockSettingsStore() },
     })
-    // Admin has 10 item options (1-10), regular has 5 (1-5).
-    // In shallowMount the v-select stub renders with bound :items prop.
-    // Check that the component renders (admin path doesn't crash).
-    expect(wrapper.html()).toContain('tandem.count')
+    const [tandem, picOrVid] = wrapper.findAllComponents({ name: 'VSelect' })
+    expect(tandem.props('items')).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+    expect(picOrVid.props('items')).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
   })
 
   it('shows regular tandem items for non-admin users', async () => {
@@ -138,7 +137,29 @@ describe('BookAppointment.vue', () => {
       auth: mockAuthenticatedUser(),
       stores: { settings: createMockSettingsStore() },
     })
-    expect(wrapper.html()).toContain('tandem.count')
+    // customers book at most 4 online (groups of 5+ are asked to email)
+    const [tandem, picOrVid] = wrapper.findAllComponents({ name: 'VSelect' })
+    expect(tandem.props('items')).toEqual([1, 2, 3, 4])
+    expect(picOrVid.props('items')).toEqual([0, 1, 2, 3, 4])
+  })
+
+  it('styles the search button as the primary action', async () => {
+    const BookAppointment = await getComponent()
+    const wrapper = await mountComponent(BookAppointment, {
+      stores: { settings: createMockSettingsStore() },
+    })
+    const search = wrapper.findAllComponents({ name: 'VBtn' }).find((b) => b.text() === 'search')
+    expect(search.props('color')).toBe('primary')
+  })
+
+  it('telHref strips spaces and punctuation from the dropzone phone number', async () => {
+    const BookAppointment = await getComponent()
+    const wrapper = await mountComponent(BookAppointment, {
+      stores: { settings: createMockSettingsStore() },
+    })
+    expect(wrapper.vm.telHref('0170 456 789')).toBe('0170456789')
+    expect(wrapper.vm.telHref('+49 (0)170/456-789')).toBe('+490170456789')
+    expect(wrapper.vm.telHref(undefined)).toBe('')
   })
 
   it('renders InfoDialog for each visible selection field (tandem, picOrVid, handcam)', async () => {

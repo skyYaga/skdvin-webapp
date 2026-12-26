@@ -92,7 +92,7 @@
               <v-card-actions>
                 <v-spacer />
                 <v-btn
-                  color="blue-darken-1"
+                  color="primary"
                   variant="text"
                   @click="close"
                 >
@@ -101,7 +101,7 @@
                   }}
                 </v-btn>
                 <v-btn
-                  color="blue-darken-1"
+                  color="primary"
                   variant="text"
                   @click="save"
                 >
@@ -115,26 +115,27 @@
         </v-toolbar>
       </template>
       <template #[`item.actions`]="{ item }">
-        <v-icon
-          size="small"
-          class="mr-2"
+        <v-btn
+          icon="mdi-pencil"
+          variant="text"
+          density="comfortable"
+          :aria-label="$t('a11y.edit', { name: `${item.firstName} ${item.lastName}` })"
           @click="editTandemmaster(item)"
-        >
-          mdi-pencil
-        </v-icon>
-        <v-icon
-          size="small"
-          class="mr-2"
+        />
+        <v-btn
+          icon="mdi-delete"
+          variant="text"
+          density="comfortable"
+          :aria-label="$t('a11y.delete', { name: `${item.firstName} ${item.lastName}` })"
           @click="deleteItem(item)"
-        >
-          mdi-delete
-        </v-icon>
-        <v-icon
-          size="small"
+        />
+        <v-btn
+          icon="mdi-calendar-month"
+          variant="text"
+          density="comfortable"
+          :aria-label="$t('a11y.assign', { name: `${item.firstName} ${item.lastName}` })"
           @click="assignTandemmaster(item)"
-        >
-          mdi-calendar-month
-        </v-icon>
+        />
       </template>
     </v-data-table>
   </v-card>
@@ -253,11 +254,11 @@ async function saveTandemmaster() {
     updating.value = false;
     if (result.success) {
       hintText.value = t("tandemmaster.save.successful");
-      hintColor.value = "green";
+      hintColor.value = "success";
       close();
     } else {
       hintText.value = t("tandemmaster.save.error");
-      hintColor.value = "red";
+      hintColor.value = "error";
     }
     showHint.value = true;
   }
@@ -274,11 +275,11 @@ async function updateTandemmaster() {
     updating.value = false;
     if (result.success) {
       hintText.value = t("tandemmaster.update.successful");
-      hintColor.value = "green";
+      hintColor.value = "success";
       close();
     } else {
       hintText.value = t("tandemmaster.update.error");
-      hintColor.value = "red";
+      hintColor.value = "error";
     }
     showHint.value = true;
   }
@@ -293,10 +294,10 @@ async function deleteTandemmaster(item) {
   updating.value = false;
   if (result.success) {
     hintText.value = t("tandemmaster.delete.successful");
-    hintColor.value = "green";
+    hintColor.value = "success";
   } else {
     hintText.value = t("tandemmaster.delete.error");
-    hintColor.value = "red";
+    hintColor.value = "error";
   }
   showHint.value = true;
 }

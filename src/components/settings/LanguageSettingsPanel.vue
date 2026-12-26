@@ -131,11 +131,12 @@
                           </v-col>
                         </v-row>
                         <v-row>
-                          <v-spacer /><v-icon
+                          <v-spacer /><v-btn
+                            icon="mdi-delete"
+                            variant="text"
+                            :aria-label="$t('a11y.deleteFaq', { num: faqIndex + 1 })"
                             @click="deleteFaq(languageSetting.faq, faqIndex)"
-                          >
-                            mdi-delete
-                          </v-icon>
+                          />
                         </v-row>
                       </v-expansion-panel-text>
                     </v-expansion-panel>

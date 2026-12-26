@@ -6,12 +6,15 @@
         md="5"
       >
         <v-card>
-          <v-card-title>
+          <v-card-title
+            tag="h1"
+            class="text-h5 text-wrap"
+          >
             {{
               $t("welcome.title", { name: commonSettings.dropzone.name })
             }}
           </v-card-title>
-          <v-card-text class="subtitle-1">
+          <v-card-text class="text-body-1">
             <i18n-t keypath="welcome.message">
               <template #mail>
                 <a :href="'mailto:' + commonSettings.dropzone.email">{{
@@ -29,9 +32,9 @@
                 <br>
               </template>
               <template #tel>
-                {{
+                <a :href="'tel:' + telHref(commonSettings.dropzone.mobile)">{{
                   commonSettings.dropzone.mobile
-                }}
+                }}</a>
               </template>
             </i18n-t>
           </v-card-text>
@@ -41,12 +44,17 @@
     <v-row>
       <v-col
         :cols="12"
-        :lg="3"
-        :md="4"
+        :lg="4"
+        :md="6"
         :sm="12"
       >
         <v-card>
-          <v-card-title>{{ $t("tandem.book") }}</v-card-title>
+          <v-card-title
+            tag="h2"
+            class="text-wrap"
+          >
+            {{ $t("tandem.book") }}
+          </v-card-title>
           <v-card-text>
             <v-form
               ref="form"
@@ -116,6 +124,7 @@
               </v-select>
               <v-btn
                 class="mr-4"
+                color="primary"
                 :loading="loading"
                 :disabled="
                   loading === true ||
@@ -146,7 +155,12 @@
         :sm="12"
       >
         <v-card>
-          <v-card-title>{{ $t("slot.available") }}</v-card-title>
+          <v-card-title
+            tag="h2"
+            class="text-wrap"
+          >
+            {{ $t("slot.available") }}
+          </v-card-title>
           <v-card-text>
             <AvailableSlotsPanel
               :slots="slots"
@@ -160,7 +174,10 @@
         id="customerDataForm"
       >
         <v-card>
-          <v-card-title>
+          <v-card-title
+            tag="h2"
+            class="text-wrap"
+          >
             {{ $t("reservationData") }}:
             {{
               $d(
@@ -185,7 +202,12 @@
         id="confirmationForm"
       >
         <v-card>
-          <v-card-title>{{ $t("dataVerification") }}</v-card-title>
+          <v-card-title
+            tag="h2"
+            class="text-wrap"
+          >
+            {{ $t("dataVerification") }}
+          </v-card-title>
           <v-card-text>
             <CustomerConfirmationForm
               :appointment="appointment"
@@ -241,9 +263,11 @@ const newAppointment = () => ({
 
 const appointment = ref(newAppointment());
 
-const items = [1, 2, 3, 4, 5];
+// Customers book up to 4 online; larger groups are asked to email
+// (welcome.message). Staff can book up to 10.
+const items = [1, 2, 3, 4];
 const itemsAdmin = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-const itemsZero = [0, 1, 2, 3, 4, 5];
+const itemsZero = [0, 1, 2, 3, 4];
 const itemsAdminZero = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const lazy = ref(false);
 const slots = ref(null);
@@ -370,6 +394,11 @@ function backToCustomerData() {
 
 function updateCustomer(customer) {
   appointment.value.customer = customer;
+}
+
+// "0170 456789" -> "0170456789"; keeps a leading + for international numbers
+function telHref(number) {
+  return String(number ?? "").replace(/[^\d+]/g, "");
 }
 
 function getDate(date) {

@@ -174,10 +174,10 @@ const updateAssignments = async () => {
 
   if (result.success) {
     hintText.value = t("videoflyer.update.successful");
-    hintColor.value = "green";
+    hintColor.value = "success";
   } else {
     hintText.value = t("videoflyer.update.error");
-    hintColor.value = "red";
+    hintColor.value = "error";
   }
   showHint.value = true;
   updating.value = false;

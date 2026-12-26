@@ -1,6 +1,16 @@
 {
-  "Deutsch": "Deutsch",
-  "English": "English",
+  "a11y": {
+    "assign": "Sprungtage für {name} zuordnen",
+    "changeLanguage": "Sprache ändern",
+    "delete": "{name} löschen",
+    "deleteFaq": "FAQ-Eintrag {num} löschen",
+    "deleteSlot": "Slot {time} löschen",
+    "edit": "{name} bearbeiten",
+    "mainNav": "Hauptnavigation",
+    "moreInfo": "Mehr Informationen: {topic}",
+    "openMenu": "Menü öffnen",
+    "removeJumper": "Springer*in {num} entfernen"
+  },
   "aboutUs": "Über uns",
   "accessdenied": "Ups! Zugriff verweigert :-(",
   "actions": "Aktionen",
@@ -75,6 +85,7 @@
     "year": "numeric"
   },
   "delete": "Löschen",
+  "Deutsch": "Deutsch",
   "done": "Erledigt",
   "dropzone": {
     "dropzone": "Sprungplatz",
@@ -84,6 +95,7 @@
     "bcc": "E-Mail Blindkopie (Bcc)",
     "email": "E-Mail"
   },
+  "English": "English",
   "error": {
     "occurred": "Ein Fehler ist aufgetreten"
   },
@@ -96,8 +108,8 @@
   },
   "favorite": "Favorit",
   "firstName": "Vorname",
-  "free": "Frei",
   "firstTime": "Erste Zeit",
+  "free": "Frei",
   "from": "Von",
   "gdpr": {
     "health": "Ich nehme zur Kenntnis und willige ein, dass {dz} Informationen über meinen Gesundheitszustand im Rahmen einer Erklärung bzw. durch Vorlage eines Tauglichkeitszeugnisses erhebt und speichert. Eine aktive Teilnahme am Tandemsprungbetrieb des Vereins ist ohne diese Einwilligung nicht möglich.",
@@ -139,6 +151,7 @@
   "language": "Sprache",
   "lastName": "Nachname",
   "lastTime": "Letzte Zeit",
+  "loading": "Wird geladen …",
   "login": "Log in",
   "logout": "Log out",
   "minors": "Minderjährige",
@@ -181,6 +194,12 @@
   },
   "reservationData": "Reservierungsdaten",
   "reset": "Zurücksetzen",
+  "roleNames": {
+    "ROLE_ADMIN": "Administrator*in",
+    "ROLE_MODERATOR": "Moderator*in",
+    "ROLE_TANDEMMASTER": "Tandemmaster",
+    "ROLE_VIDEOFLYER": "Videoflyer"
+  },
   "roles": "Rollen",
   "rules": {
     "acceptRegulations": "Du musst die Sprungbestimmungen akzeptieren",
@@ -204,9 +223,8 @@
     "telValid": "Telefonnummer muss gültig sein",
     "timeHasToBeSelected": "Es muss eine Uhrzeit ausgewählt werden",
     "weight": "Gewicht inkl. Kleidung darf maximal 90kg betragen",
-    "zip5digit": "PLZ muss 5-stellig sein",
-    "zipNeeded": "PLZ wird benötigt",
-    "zipNumbers": "PLZ darf nur aus Zahlen bestehen"
+    "zipValid": "Bitte gib eine gültige Postleitzahl ein",
+    "zipNeeded": "PLZ wird benötigt"
   },
   "save": "Speichern",
   "search": "Suchen",
@@ -287,6 +305,10 @@
   },
   "tel": "Telefon",
   "time": "Uhrzeit",
+  "timeUnit": {
+    "hour": "Std.",
+    "minute": "Min."
+  },
   "to": "Bis",
   "totalSlots": "Gesamtslots für diesen Termin",
   "transportationAgreement": {

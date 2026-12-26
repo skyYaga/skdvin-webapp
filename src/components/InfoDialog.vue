@@ -4,9 +4,13 @@
     width="300"
   >
     <template #activator="{ props: activatorProps }">
-      <v-icon v-bind="activatorProps">
-        mdi-information
-      </v-icon>
+      <v-btn
+        v-bind="activatorProps"
+        icon="mdi-information"
+        variant="text"
+        density="comfortable"
+        :aria-label="$t('a11y.moreInfo', { topic: heading })"
+      />
     </template><v-card>
       <v-card-title>{{ heading }}</v-card-title>
       <v-card-text>

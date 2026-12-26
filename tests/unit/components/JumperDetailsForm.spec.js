@@ -56,7 +56,7 @@ describe('JumperDetailsForm.vue', () => {
     expect(jumper.weight).toBe(70)
   })
 
-  it('renders remove icon in text field append slot for admin users', async () => {
+  it('renders a labelled remove button in the text field append slot for admin users', async () => {
     // The v-icon lives inside:
     //   v-menu > #activator scoped slot > v-text-field > #append slot
     // Shallow-stubbed v-menu doesn't render named/scoped slots — stub it to
@@ -70,7 +70,10 @@ describe('JumperDetailsForm.vue', () => {
       auth: mockAdmin(),
       stubs: { 'v-menu': vMenuStub, 'v-text-field': vTextFieldStub },
     })
-    expect(wrapper.findComponent({ name: 'VIcon' }).exists()).toBe(true)
+    // a real, focusable button with an accessible name (not a bare v-icon)
+    const remove = wrapper.findComponent({ name: 'VBtn' })
+    expect(remove.exists()).toBe(true)
+    expect(remove.attributes('aria-label')).toBe('a11y.removeJumper')
   })
 
   it('emits on-remove-jumper with jumper number when removeJumper is called', async () => {

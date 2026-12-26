@@ -1,30 +1,34 @@
 <template>
-  <div style="position: relative; display: inline-block;">
-    <button
-      style="background: none; border: none; color: white; cursor: pointer; padding: 8px 16px; display: flex; align-items: center; gap: 4px;"
-      @click="toggleMenu"
-    >
-      <span class="mdi mdi-translate" />
-      {{ conditionalLang(locale) }}
-      <span class="mdi mdi-chevron-down" />
-    </button>
-
-    <div
-      v-if="menuOpen"
-      style="position: fixed; top: 64px; right: 16px; z-index: 10000; min-width: 150px; background: white; box-shadow: 0 2px 8px rgba(0,0,0,0.2); border-radius: 4px;"
-    >
-      <div
-        v-for="(lang, i) in availableLangs"
-        :key="`lang-${i}`"
-        style="padding: 12px 16px; cursor: pointer; color: black;"
-        @click="changeLocale(lang)"
-        @mouseover="$event.target.style.backgroundColor='#f5f5f5'"
-        @mouseout="$event.target.style.backgroundColor='white'"
+  <v-menu
+    v-model="menuOpen"
+    location="bottom end"
+  >
+    <template #activator="{ props: activatorProps }">
+      <v-btn
+        v-bind="activatorProps"
+        variant="text"
+        prepend-icon="mdi-translate"
+        append-icon="mdi-chevron-down"
+        :lang="locale"
       >
-        {{ longLang(lang) }}
-      </div>
-    </div>
-  </div>
+        {{ conditionalLang(locale) }}
+      </v-btn>
+    </template>
+    <v-list
+      role="menu"
+      :aria-label="$t('a11y.changeLanguage')"
+    >
+      <v-list-item
+        v-for="lang in availableLangs"
+        :key="`lang-${lang}`"
+        role="menuitem"
+        :lang="lang"
+        @click="changeLocale(lang)"
+      >
+        <v-list-item-title>{{ longLang(lang) }}</v-list-item-title>
+      </v-list-item>
+    </v-list>
+  </v-menu>
 </template>
 
 <script setup>
@@ -49,10 +53,6 @@ const availableLangs = computed(() => {
     (l) => l.toUpperCase() !== locale.value.toUpperCase()
   );
 });
-
-const toggleMenu = () => {
-  menuOpen.value = !menuOpen.value;
-};
 
 const changeLocale = async (lang) => {
   menuOpen.value = false;

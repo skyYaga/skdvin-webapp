@@ -233,10 +233,10 @@ async function redeemVoucher() {
 
   if (result.success) {
     hintText.value = t("voucher.redeem-successful");
-    hintColor.value = "green";
+    hintColor.value = "success";
   } else {
     hintText.value = t("voucher.redeem-error");
-    hintColor.value = "red";
+    hintColor.value = "error";
   }
   showHint.value = true;
   loading.value = false;

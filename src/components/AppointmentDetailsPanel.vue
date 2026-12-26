@@ -38,7 +38,7 @@
             {{ appointment.customer.lastName }}</span><br>
           <span>{{ appointment.customer.email }}</span><br>
           <span>{{ appointment.customer.tel }}</span><br>
-          <span>{{ appointment.customer.plz }}
+          <span>{{ appointment.customer.zip }}
             {{ appointment.customer.city }}</span>
         </v-card-text>
       </v-card>

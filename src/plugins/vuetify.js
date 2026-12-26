@@ -106,14 +106,27 @@ export default createVuetify({
     defaultTheme: "light",
     themes: {
       light: {
+        // Every color passes WCAG AA (>= 4.5:1) with white text and as text
+        // on surface/background; tests/unit/plugins/vuetify.spec.js checks it.
         colors: {
-          primary: "#f44336",
-          secondary: "#607d8b",
-          accent: "#3f51b5",
-          error: "#ff5722",
-          warning: "#ff9800",
-          info: "#03a9f4",
-          success: "#4caf50",
+          primary: "#c62828",
+          "primary-darken-1": "#b3261e",
+          secondary: "#455a64",
+          accent: "#283593",
+          error: "#b3261e",
+          warning: "#b45309",
+          info: "#01579b",
+          success: "#2e7d32",
+          background: "#f5f5f5",
+          surface: "#ffffff",
+          "on-surface": "#1f1f1f",
+          "on-background": "#1f1f1f",
+        },
+        variables: {
+          // Field labels render at high-emphasis alpha (0.87) x this opacity
+          // on the filled-field grey (#f7f7f7). Vuetify's default 0.6 gives
+          // 4.4:1 there (fails AA); 0.8 gives ~5.8:1.
+          "medium-emphasis-opacity": 0.8,
         },
       },
     },
@@ -124,6 +137,13 @@ export default createVuetify({
     },
     VCard: {
       elevation: 2,
+    },
+    VAppBar: {
+      color: "primary",
+    },
+    VAlert: {
+      variant: "tonal",
+      border: "start",
     },
     VTextField: {
       density: 'comfortable',

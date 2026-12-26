@@ -101,15 +101,16 @@
             </template>
           </v-table>
           <v-card-actions>
-            <v-spacer /><v-icon
+            <v-spacer /><v-btn
               v-if="
                 typeof slot.tandemBooked !== 'undefined' &&
                   slot.tandemBooked === 0
               "
+              icon="mdi-trash-can"
+              variant="text"
+              :aria-label="$t('a11y.deleteSlot', { time: slot.time })"
               @click="deleteSlot(slot)"
-            >
-              mdi-trash-can
-            </v-icon>
+            />
           </v-card-actions>
         </v-card>
       </v-col>

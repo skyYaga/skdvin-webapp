@@ -33,8 +33,7 @@
               <div>
                 <i18n-t
                   keypath="privacyPolicy.accept"
-                  tag="label"
-                  for="privacyPolicy.privacyPolicy"
+                  tag="span"
                 >
                   <a
                     href="https://skdv.in/datenschutzerklaerung/"

@@ -13,7 +13,7 @@ const defaultAppointment = () => ({
     lastName: 'Mustermann',
     email: 'max@example.com',
     tel: '01234567890',
-    plz: '12345',
+    zip: '12345',
     city: 'Berlin',
     jumpers: [
       { firstName: 'Jumper', lastName: 'One', dateOfBirth: '1990-01-01' },
@@ -90,5 +90,14 @@ describe('AppointmentDetailsPanel.vue', () => {
     })
     expect(wrapper.html()).toContain('Max')
     expect(wrapper.html()).toContain('Mustermann')
+  })
+
+  it('shows the customer zip code and city in the contact data', async () => {
+    const wrapper = await mountComponent(AppointmentDetailsPanel, {
+      props: { appointment: defaultAppointment() },
+      auth: mockAuthenticatedUser(),
+      stores: { settings: createMockSettingsStore() },
+    })
+    expect(wrapper.text()).toMatch(/12345\s+Berlin/)
   })
 })

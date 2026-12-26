@@ -6,7 +6,7 @@
     :readonly="readonly"
     :disabled="disabled"
     :events="jumpdayDates"
-    event-color="green"
+    event-color="success"
     :first-day-of-week="1"
     @update:month="onMonthUpdate"
     @update:year="onYearUpdate"

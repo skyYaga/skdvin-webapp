@@ -154,6 +154,43 @@ test.describe("customer booking", () => {
     await expect(page.getByRole("alert")).toContainText(t("error.occurred"));
   });
 
+  test("books with an international zip code", async ({ page, api }) => {
+    await booking.goto();
+    await booking.search();
+    await booking.pickSlot();
+    await booking.fillCustomer({ ...customer, zip: "SW1A 1AA", city: "London" });
+    await booking.fillJumper(1);
+    await booking.continue();
+    // the review step shows zip and city
+    await expect(booking.confirmationForm).toContainText("SW1A 1AA London");
+    await booking.acceptTermsAndBook();
+    await expect(page).toHaveURL(/\/de\/appointment\/confirm/);
+    expect(api.lastBody("POST", "/appointment").customer).toMatchObject({ zip: "SW1A 1AA", city: "London" });
+  });
+
+  test("rejects an invalid zip code", async ({ page, api }) => {
+    await booking.goto();
+    await booking.search();
+    await booking.pickSlot();
+    await booking.fillCustomer({ ...customer, zip: "x" });
+    await booking.fillJumper(1);
+    await booking.customerForm.getByRole("button", { name: t("continue") }).click();
+    await expect(booking.customerForm).toContainText(t("rules.zipValid"));
+    await expect(booking.confirmationForm).toHaveCount(0);
+  });
+
+  test("customers can book at most 4 tandems online", async ({ page, api }) => {
+    await booking.goto();
+    await vSelect(booking.searchForm, t("tandem.count")).locator(".v-field").click();
+    await expect(page.locator(".v-overlay--active .v-list-item")).toHaveText(["1", "2", "3", "4"]);
+  });
+
+  test("the dropzone phone number is a tappable link", async ({ page, api }) => {
+    await booking.goto();
+    const mobile = api.state.commonSettings.dropzone.mobile;
+    await expect(page.getByRole("link", { name: mobile })).toHaveAttribute("href", `tel:${mobile.replace(/[^\d+]/g, "")}`);
+  });
+
   test("books in English", async ({ page, api }) => {
     booking = new BookingPage(page, "en");
     await booking.goto();

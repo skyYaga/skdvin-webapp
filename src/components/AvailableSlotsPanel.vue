@@ -66,7 +66,7 @@ const getMonthsForSlots = computed(() => {
   let arrayOfSlots = [
     ...new Set(
       props.slots
-        .filter((slot) => !DateTime.fromISO(slot.date) < DateTime.now()) // Today or later
+        .filter(isTodayOrLater)
         .map((slot) => DateTime.fromISO(slot.date).toFormat("yyyy-MM"))
     ),
   ];
@@ -76,6 +76,11 @@ const getMonthsForSlots = computed(() => {
     return DateTime.fromISO(a).toJSDate() - DateTime.fromISO(b).toJSDate();
   });
 });
+
+// Slot dates are days (YYYY-MM-DD): keep today and later, drop past days.
+function isTodayOrLater(slot) {
+  return DateTime.fromISO(slot.date) >= DateTime.now().startOf("day");
+}
 
 function selectSlot(date, time) {
   emit("on-slot-selected", date, time);
@@ -92,7 +97,7 @@ function slotsInMonth(month) {
         DateTime.fromISO(slot.date).hasSame(
           DateTime.fromISO(month),
           "month"
-        ) && !DateTime.fromISO(slot.date) < DateTime.now()
+        ) && isTodayOrLater(slot)
     )
     .sort(function (a, b) {
       if (a === null) return 1;
