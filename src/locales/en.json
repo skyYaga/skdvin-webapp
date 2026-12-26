@@ -130,6 +130,7 @@
     }
   },
   "jumperData": "Jumper data",
+  "jumperHeading": "Jumper {num}",
   "jumpregulations": {
     "accept": "I have read and accepted the skydive regulations above.",
     "heading": "Skydive regulations",

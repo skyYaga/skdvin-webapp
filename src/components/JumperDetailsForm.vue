@@ -1,6 +1,6 @@
 <template>
   <div>
-    <h3>Springer*in {{ jumperNum }}</h3>
+    <h3>{{ $t("jumperHeading", { num: jumperNum }) }}</h3>
     <v-row>
       <v-col
         cols="6"

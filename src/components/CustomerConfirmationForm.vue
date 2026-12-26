@@ -133,6 +133,6 @@ function onAppointmentSaved(result) {
 }
 
 function back() {
-  emit("on-customer-confirmation-back", props.customer);
+  emit("on-customer-confirmation-back");
 }
 </script>

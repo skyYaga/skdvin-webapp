@@ -218,7 +218,10 @@ const appointmentsStore = useAppointmentsStore();
 const settingsStore = useSettingsStore();
 
 const valid = ref(true);
-const appointment = ref({
+
+// Always build a fresh object: a shared template would carry customer/jumper
+// data over from one booking attempt to the next after "reset".
+const newAppointment = () => ({
   selectedDate: null,
   selectedTime: null,
   tandem: 1,
@@ -236,23 +239,7 @@ const appointment = ref({
   },
 });
 
-const emptyAppointment = {
-  selectedDate: null,
-  selectedTime: null,
-  tandem: 1,
-  picOrVid: 0,
-  picAndVid: 0,
-  handcam: 0,
-  customer: {
-    firstName: "",
-    lastName: "",
-    tel: "",
-    email: "",
-    zip: "",
-    city: "",
-    jumpers: [],
-  },
-};
+const appointment = ref(newAppointment());
 
 const items = [1, 2, 3, 4, 5];
 const itemsAdmin = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
@@ -345,7 +332,7 @@ function selectSlot(date, time) {
 
 function resetForm() {
   slots.value = null;
-  appointment.value = { ...emptyAppointment };
+  appointment.value = newAppointment();
   showSlotSelection.value = false;
   showCustomerDataForm.value = false;
   showConfirmationForm.value = false;

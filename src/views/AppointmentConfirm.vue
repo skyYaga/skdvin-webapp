@@ -40,6 +40,7 @@ import { useRoute } from "vue-router";
 import backgroundImage from "@/assets/tandem-background.jpeg";
 
 const route = useRoute();
-const noEmail = computed(() => route.query.noemail);
+// Query values are strings after navigation ("true"/"false"), never booleans.
+const noEmail = computed(() => route.query.noemail === "true");
 const getMessage = computed(() => route.query.message);
 </script>

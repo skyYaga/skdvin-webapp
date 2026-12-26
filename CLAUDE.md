@@ -17,6 +17,9 @@ npm run build        # Build for production
 npm run lint         # Lint (add -- --fix to auto-fix)
 npm test             # Run unit tests once (vitest run)
 npm run test:unit    # Run unit tests in watch mode
+npm run test:e2e     # Playwright e2e tests (mocked API, fake Auth0; builds with --mode e2e)
+npm run test:e2e:ui  # Same, in Playwright's UI mode
+npm run test:e2e:smoke  # Read-only smoke tests against UAT (or E2E_BASE_URL)
 ```
 
 ### Single Test Execution
@@ -123,6 +126,9 @@ Tests are located in `tests/unit/` and mirror the `src/` structure. Vitest confi
 - `mountComponent` shallow-mounts by default with all Vuetify components registered: they render as stubs (`<v-text-field-stub>`) with their default slot. Find them with `findComponent({ name: 'VTextField' })` and assert on `.props()`; named/scoped slots (`#activator`, `#append`) need a custom stub
 - Test fixtures in `tests/unit/fixtures/`
 - Auth0 mock at `tests/unit/__mocks__/auth0-vue.js`
+
+### E2E (Playwright)
+See `e2e/README.md`. `e2e/mocked/` runs against `vite build --mode e2e` (`.env.e2e`): `vite.config.js` swaps `@auth0/auth0-vue` for `e2e/support/auth0-stub.js` in that mode only. Tests use the `api` fixture (in-browser mock of `/api/**`, records requests) and `loginAs(role)`; select elements by i18n text with `t()` from `e2e/support/ui.js`. `e2e/smoke/` is read-only against a real deployment. CI runs the mocked suite in the `e2e` job; `.github/workflows/e2e-smoke.yml` runs the smoke suite by hand.
 
 ## Deployment
 

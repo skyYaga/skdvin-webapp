@@ -1,0 +1,38 @@
+# Read-only Playwright smoke tests against a deployed app (default: UAT).
+# Started by hand from the Actions tab.
+
+name: E2E smoke
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: App URL to test
+        required: false
+        default: https://skdvin-webapp-acc.herokuapp.com
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Use Node.js from .nvmrc
+      uses: actions/setup-node@v4
+      with:
+        node-version-file: .nvmrc
+        cache: npm
+    # No dependency needs its install scripts (esbuild ships its binary as an optional package)
+    - run: npm ci --ignore-scripts
+    - run: npm run playwright:install
+    - run: npm run test:e2e:smoke
+      env:
+        E2E_BASE_URL: ${{ inputs.base_url }}
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: playwright-smoke-report
+        path: |
+          playwright-report/
+          test-results/
+        retention-days: 14

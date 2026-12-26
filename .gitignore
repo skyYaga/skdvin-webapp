@@ -22,3 +22,9 @@ yarn-error.log*
 auth_config.json
 
 jsconfig.json
+# Playwright
+/playwright-report/
+/test-results/
+/blob-report/
+/playwright/.cache/
+/dist-e2e/
