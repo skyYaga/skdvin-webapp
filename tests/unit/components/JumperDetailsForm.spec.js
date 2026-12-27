@@ -47,6 +47,32 @@ describe('JumperDetailsForm.vue', () => {
     expect(wrapper.vm.jumper.weight).toBe(70)
   })
 
+  it('a new jumper starts with empty fields, not undefined', async () => {
+    // replacing "" with undefined after mount counts as input for Vuetify
+    // and showed "required" errors before the user typed anything
+    for (const bookedJumper of [undefined, {}]) {
+      const wrapper = await mountComponent(JumperDetailsForm, {
+        props: { jumperNum: 1, bookedJumper },
+      })
+      await flushPromises()
+      const names = wrapper
+        .findAllComponents({ name: 'VTextField' })
+        .filter((f) => ['firstName', 'lastName', 'dateOfBirth'].includes(f.props('label')))
+      expect(names.map((f) => f.props('modelValue'))).toEqual(['', '', ''])
+    }
+  })
+
+  it('keeps typed values when the parent passes an empty jumper again', async () => {
+    const wrapper = await mountComponent(JumperDetailsForm, {
+      props: { jumperNum: 1 },
+    })
+    wrapper.vm.jumper.firstName = 'Max'
+    await wrapper.setProps({ bookedJumper: {} })
+    expect(wrapper.vm.jumper.firstName).toBe('Max')
+    await wrapper.setProps({ bookedJumper: { firstName: 'Jane' } })
+    expect(wrapper.vm.jumper).toMatchObject({ firstName: 'Jane', lastName: '' })
+  })
+
   it('getJumper returns current jumper data', async () => {
     const wrapper = await mountComponent(JumperDetailsForm, {
       props: { jumperNum: 1, bookedJumper: mockJumper },

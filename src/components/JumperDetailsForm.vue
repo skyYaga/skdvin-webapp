@@ -135,7 +135,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted } from "vue";
+import { ref, computed, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useAuth0 } from "@auth0/auth0-vue";
 import { DateTime } from "luxon";
@@ -162,12 +162,17 @@ const { t } = useI18n();
 const auth = useAuth0();
 const settingsStore = useSettingsStore();
 
-const jumper = ref({
+const emptyJumper = () => ({
   firstName: "",
   lastName: "",
   dateOfBirth: "",
   voucher: false,
 });
+
+// Start from the booked jumper (when going back to this step) on top of
+// empty values. Replacing the fields after mount would count as input for
+// Vuetify and show "required" errors before the user typed anything.
+const jumper = ref({ ...emptyJumper(), ...(props.bookedJumper ?? {}) });
 
 const weightConfirmed = ref(false);
 const sizeConfirmed = ref(false);
@@ -216,15 +221,14 @@ const isMinor = computed(() => {
 const isAdmin = computed(() => roleUtil.isAdmin(auth));
 
 
-watch(() => props.bookedJumper, (newJumper) => {
-  jumper.value = newJumper;
-});
-
-onMounted(() => {
-  if (props.bookedJumper != null) {
-    jumper.value = props.bookedJumper;
+watch(
+  () => props.bookedJumper,
+  (newJumper) => {
+    if (newJumper && Object.keys(newJumper).length > 0) {
+      jumper.value = { ...emptyJumper(), ...newJumper };
+    }
   }
-});
+);
 
 
 function getJumper() {

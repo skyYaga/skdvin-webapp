@@ -264,6 +264,18 @@ test.describe("booking stepper", () => {
     await notShifted();
   });
 
+  test("the details form shows no errors before the user interacts", async ({ page, api }) => {
+    await booking.goto();
+    await booking.choose({ tandem: 2 });
+    await booking.search();
+    await booking.pickSlot();
+    await expect(booking.jumperForm(2)).toBeVisible();
+    await expect(booking.customerForm.locator(".v-input--error")).toHaveCount(0);
+    // errors do show once the user tries to continue
+    await booking.customerForm.getByRole("button", { name: t("continue") }).click();
+    await expect(booking.jumperForm(1).locator(".v-input--error").first()).toBeVisible();
+  });
+
   test("marks the chosen time and keeps it when going back", async ({ page, api }) => {
     await booking.goto();
     await booking.search();
