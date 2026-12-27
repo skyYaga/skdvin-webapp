@@ -36,10 +36,9 @@
         >
           {{ $d(getDate(slot.date), "dateYearMonthDayWeekdayLong") }}
         </h4>
-        <div
-          role="group"
+        <fieldset
           :aria-labelledby="`slot-day-${slot.date}`"
-          class="d-flex flex-wrap ga-2"
+          class="slot-times d-flex flex-wrap ga-2"
         >
           <v-btn
             v-for="time in slot.times"
@@ -54,7 +53,7 @@
           >
             {{ time }}
           </v-btn>
-        </div>
+        </fieldset>
       </div>
     </section>
   </div>
@@ -118,3 +117,13 @@ function getDate(date) {
 
 defineExpose({ getMonthsForSlots, slotsInMonth });
 </script>
+
+<style scoped>
+/* fieldset groups the times of a day; no visual frame */
+.slot-times {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+</style>

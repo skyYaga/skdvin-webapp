@@ -46,6 +46,8 @@ for (const viewport of [
     test.use({ viewport: viewport.size });
 
     test("customer booking flow", async ({ page, api }) => {
+      // axe on six screens: can pass 30 s when the whole suite runs in parallel
+      test.slow();
       const booking = new BookingPage(page);
       await booking.goto();
       await expectAccessible(page, "booking-home", viewport.name);

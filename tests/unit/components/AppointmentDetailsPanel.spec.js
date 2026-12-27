@@ -122,12 +122,10 @@ describe('AppointmentDetailsPanel.vue', () => {
   })
 
   it('edit buttons name their section and emit the step to go back to', async () => {
-    const appendStub = { template: '<div><slot /><slot name="append" /></div>' }
     const wrapper = await mountComponent(AppointmentDetailsPanel, {
       props: { appointment: defaultAppointment(), editable: true },
       auth: mockAuthenticatedUser(),
       stores: { settings: createMockSettingsStore() },
-      stubs: { 'v-list-item': appendStub },
     })
     const buttons = wrapper.findAllComponents({ name: 'VBtn' })
     expect(buttons.map((b) => b.attributes('aria-label'))).toEqual([

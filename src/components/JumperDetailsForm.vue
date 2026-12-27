@@ -172,7 +172,7 @@ const emptyJumper = () => ({
 // Start from the booked jumper (when going back to this step) on top of
 // empty values. Replacing the fields after mount would count as input for
 // Vuetify and show "required" errors before the user typed anything.
-const jumper = ref({ ...emptyJumper(), ...(props.bookedJumper ?? {}) });
+const jumper = ref({ ...emptyJumper(), ...props.bookedJumper });
 
 const weightConfirmed = ref(false);
 const sizeConfirmed = ref(false);

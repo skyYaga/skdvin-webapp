@@ -3,24 +3,26 @@
     variant="outlined"
     class="booking-summary"
   >
-    <v-list
-      lines="two"
-      role="none"
-    >
-      <v-list-item
+    <dl>
+      <div
         v-if="appointment.selectedDate"
-        role="none"
-        prepend-icon="mdi-calendar-clock"
+        class="summary-row"
       >
-        <v-list-item-title class="text-medium-emphasis">
+        <dt>
+          <v-icon
+            icon="mdi-calendar-clock"
+            size="small"
+            class="summary-icon"
+            aria-hidden="true"
+          />
           {{ $t("appointment.appointment") }}
-        </v-list-item-title>
-        <div class="text-body-1">
+        </dt>
+        <dd>
           {{ $d(getDate(appointment.selectedDate), "dateYearMonthDayWeekdayLong") }}, {{ appointment.selectedTime }}
-        </div>
-        <template
+        </dd>
+        <dd
           v-if="editable"
-          #append
+          class="summary-edit"
         >
           <v-btn
             variant="text"
@@ -30,31 +32,32 @@
           >
             {{ $t("booking.edit") }}
           </v-btn>
-        </template>
-      </v-list-item>
+        </dd>
+      </div>
 
-      <v-list-item
-        role="none"
-        prepend-icon="mdi-parachute"
-      >
-        <v-list-item-title class="text-medium-emphasis">
+      <div class="summary-row">
+        <dt>
+          <v-icon
+            icon="mdi-parachute"
+            size="small"
+            class="summary-icon"
+            aria-hidden="true"
+          />
           {{ $t("booking.services") }}
-        </v-list-item-title>
-        <div class="text-body-1">
-          <div>{{ appointment.tandem }}× {{ $t("tandem.tandem") }}</div>
-          <div v-if="appointment.picOrVid > 0">
-            {{ appointment.picOrVid }}× {{ $t("picOrVid.picOrVid") }}
-          </div>
-          <div v-if="commonSettings?.picAndVidEnabled && appointment.picAndVid > 0">
-            {{ appointment.picAndVid }}× {{ $t("picAndVid.picAndVid") }}
-          </div>
-          <div v-if="appointment.handcam > 0">
-            {{ appointment.handcam }}× {{ $t("handcam.handcam") }}
-          </div>
-        </div>
-        <template
+        </dt>
+        <dd>{{ appointment.tandem }}× {{ $t("tandem.tandem") }}</dd>
+        <dd v-if="appointment.picOrVid > 0">
+          {{ appointment.picOrVid }}× {{ $t("picOrVid.picOrVid") }}
+        </dd>
+        <dd v-if="commonSettings?.picAndVidEnabled && appointment.picAndVid > 0">
+          {{ appointment.picAndVid }}× {{ $t("picAndVid.picAndVid") }}
+        </dd>
+        <dd v-if="appointment.handcam > 0">
+          {{ appointment.handcam }}× {{ $t("handcam.handcam") }}
+        </dd>
+        <dd
           v-if="editable"
-          #append
+          class="summary-edit"
         >
           <v-btn
             variant="text"
@@ -64,25 +67,26 @@
           >
             {{ $t("booking.edit") }}
           </v-btn>
-        </template>
-      </v-list-item>
+        </dd>
+      </div>
 
-      <v-list-item
-        role="none"
-        prepend-icon="mdi-account"
-      >
-        <v-list-item-title class="text-medium-emphasis">
+      <div class="summary-row">
+        <dt>
+          <v-icon
+            icon="mdi-account"
+            size="small"
+            class="summary-icon"
+            aria-hidden="true"
+          />
           {{ $t("contactData") }}
-        </v-list-item-title>
-        <div class="text-body-1">
-          <div>{{ appointment.customer.firstName }} {{ appointment.customer.lastName }}</div>
-          <div>{{ appointment.customer.email }}</div>
-          <div>{{ appointment.customer.tel }}</div>
-          <div>{{ appointment.customer.zip }} {{ appointment.customer.city }}</div>
-        </div>
-        <template
+        </dt>
+        <dd>{{ appointment.customer.firstName }} {{ appointment.customer.lastName }}</dd>
+        <dd>{{ appointment.customer.email }}</dd>
+        <dd>{{ appointment.customer.tel }}</dd>
+        <dd>{{ appointment.customer.zip }} {{ appointment.customer.city }}</dd>
+        <dd
           v-if="editable"
-          #append
+          class="summary-edit"
         >
           <v-btn
             variant="text"
@@ -92,30 +96,33 @@
           >
             {{ $t("booking.edit") }}
           </v-btn>
-        </template>
-      </v-list-item>
+        </dd>
+      </div>
 
-      <v-list-item
+      <div
         v-if="!isAdminOrModerator"
-        role="none"
-        prepend-icon="mdi-account-multiple"
+        class="summary-row"
       >
-        <v-list-item-title class="text-medium-emphasis">
+        <dt>
+          <v-icon
+            icon="mdi-account-multiple"
+            size="small"
+            class="summary-icon"
+            aria-hidden="true"
+          />
           {{ $t("jumperData") }}
-        </v-list-item-title>
-        <ul class="text-body-1 jumper-list">
-          <li
-            v-for="(jumper, i) in appointment.customer.jumpers"
-            :key="i"
-          >
-            {{ jumper.firstName }} {{ jumper.lastName }}<template v-if="getDate(jumper.dateOfBirth)">
-              ({{ $d(getDate(jumper.dateOfBirth), "dateYearMonthDayShort") }})
-            </template>
-          </li>
-        </ul>
-        <template
+        </dt>
+        <dd
+          v-for="(jumper, i) in appointment.customer.jumpers"
+          :key="i"
+        >
+          {{ jumper.firstName }} {{ jumper.lastName }}<template v-if="getDate(jumper.dateOfBirth)">
+            ({{ $d(getDate(jumper.dateOfBirth), "dateYearMonthDayShort") }})
+          </template>
+        </dd>
+        <dd
           v-if="editable"
-          #append
+          class="summary-edit"
         >
           <v-btn
             variant="text"
@@ -125,22 +132,25 @@
           >
             {{ $t("booking.edit") }}
           </v-btn>
-        </template>
-      </v-list-item>
+        </dd>
+      </div>
 
-      <v-list-item
+      <div
         v-if="isAdminOrModerator"
-        role="none"
-        prepend-icon="mdi-note-text-outline"
+        class="summary-row"
       >
-        <v-list-item-title class="text-medium-emphasis">
+        <dt>
+          <v-icon
+            icon="mdi-note-text-outline"
+            size="small"
+            class="summary-icon"
+            aria-hidden="true"
+          />
           {{ $t("notes") }}
-        </v-list-item-title>
-        <div class="text-body-1">
-          {{ appointment.note }}
-        </div>
-      </v-list-item>
-    </v-list>
+        </dt>
+        <dd>{{ appointment.note }}</dd>
+      </div>
+    </dl>
   </v-card>
 </template>
 
@@ -179,20 +189,38 @@ function getDate(date) {
 </script>
 
 <style scoped>
-.jumper-list {
-  list-style: none;
-  padding: 0;
+/* label and values on the left, the edit button centred on the right */
+.summary-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 16px;
+  padding: 10px 16px;
+  overflow-wrap: anywhere;
 }
 
-/* values wrap instead of being cut off like list subtitles */
-.booking-summary :deep(.v-list-item__content) {
-  white-space: normal;
-  overflow-wrap: anywhere;
+.summary-row dt {
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+
+.summary-row dd {
+  grid-column: 1;
+  margin: 0;
+}
+
+.summary-row dd.summary-edit {
+  grid-column: 2;
+  grid-row: 1 / span 10;
+  align-self: center;
+}
+
+.summary-icon {
+  margin-right: 8px;
+  vertical-align: text-bottom;
 }
 
 /* phones: the icons are decorative, give the values the room */
 @media (max-width: 599px) {
-  .booking-summary :deep(.v-list-item__prepend) {
+  .summary-icon {
     display: none;
   }
 }

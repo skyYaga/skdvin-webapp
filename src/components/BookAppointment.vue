@@ -259,7 +259,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, nextTick } from "vue";
+import { ref, computed, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useDisplay } from "vuetify";
 import { useAuth0 } from "@auth0/auth0-vue";
@@ -373,12 +373,11 @@ function canJumpTo(n) {
 
 // Move focus to the new step's heading: screen readers announce it and
 // keyboard users continue from there.
-async function goTo(n) {
+function goTo(n) {
   step.value = n;
   furthest.value = Math.max(furthest.value, n);
   if (n === STEP.details) visited.value.details = true;
-  await nextTick();
-  // the window transition renders the new item a tick later
+  // a macrotask: runs after Vue has rendered the new step
   setTimeout(() => focusHeading(headings[n]?.value), 0);
 }
 

@@ -52,7 +52,7 @@ const dropzone = computed(() => ({
   name: "",
   email: "",
   mobile: "",
-  ...(settingsStore.commonSettings?.dropzone ?? {}),
+  ...settingsStore.commonSettings?.dropzone,
 }));
 
 // "0170 456789" -> "0170456789"; keeps a leading + for international numbers

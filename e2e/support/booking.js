@@ -6,6 +6,8 @@
 import { expect } from "@playwright/test";
 import { field, selectOption, t as translate } from "./ui.js";
 
+const escapeRegExp = (text) => text.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
+
 export const customer = {
   firstName: "Max",
   lastName: "Mustermann",
@@ -59,7 +61,9 @@ export class BookingPage {
    * a check icon instead of the number, on phones only "1. Title" as label.
    */
   async goToStep(key) {
-    await this.stepper.locator(".v-stepper-header").getByRole("button", { name: new RegExp(`^(\\d\\.?\\s*)?${this.t(`booking.steps.${key}`).replace("&", "\\&")}$`) }).click();
+    const title = escapeRegExp(this.t("booking.steps." + key));
+    const name = new RegExp(String.raw`^(\d\.?\s*)?` + title + "$");
+    await this.stepper.locator(".v-stepper-header").getByRole("button", { name }).click();
   }
 
   customerField(label) {

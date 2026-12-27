@@ -246,8 +246,8 @@ test.describe("booking stepper", () => {
     // focusing the heading during the slide transition used to scroll the
     // overflow-hidden v-window horizontally, cutting off the left edge
     const notShifted = async () => {
-      await expect.poll(() => page.locator(".booking-stepper .v-window").evaluate((el) => el.scrollLeft)).toBe(0);
-      await expect.poll(() => page.locator(".booking-stepper .v-window__container").evaluate((el) => el.scrollLeft)).toBe(0);
+      await expect(page.locator(".booking-stepper .v-window")).toHaveJSProperty("scrollLeft", 0);
+      await expect(page.locator(".booking-stepper .v-window__container")).toHaveJSProperty("scrollLeft", 0);
     };
     await booking.goto();
     await booking.search();
@@ -262,6 +262,7 @@ test.describe("booking stepper", () => {
     await notShifted();
     await booking.goToStep("selection");
     await notShifted();
+    await expect(booking.searchForm.getByRole("heading", { level: 2 })).toBeInViewport();
   });
 
   test("the details form shows no errors before the user interacts", async ({ page, api }) => {
