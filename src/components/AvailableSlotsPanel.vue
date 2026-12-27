@@ -1,51 +1,62 @@
 <template>
-  <div>
+  <div class="available-slots">
     <v-alert
-      v-if="slots.length === 0"
+      v-if="visibleSlots.length === 0"
       type="info"
     >
-      {{
-        $t("slot.noFreeFound")
-      }}
+      {{ $t("slot.noFreeFound") }}
     </v-alert>
-    <v-expansion-panels>
-      <v-expansion-panel
-        v-for="month in getMonthsForSlots"
-        :key="month"
+    <!-- announced by screen readers when the search result arrives -->
+    <p
+      v-else
+      class="text-body-2 text-medium-emphasis mb-2"
+      aria-live="polite"
+    >
+      {{ $t("booking.slotsFound", { count: slotCount }, slotCount) }}
+    </p>
+    <section
+      v-for="month in getMonthsForSlots"
+      :key="month"
+      class="mb-2"
+    >
+      <h3
+        v-if="getMonthsForSlots.length > 1"
+        class="text-overline text-medium-emphasis mt-2"
       >
-        <v-expansion-panel-title>
-          {{
-            $d(getDate(month), "dateYearMonthLong")
-          }}
-        </v-expansion-panel-title>
-        <v-expansion-panel-text>
-          <v-expansion-panels>
-            <v-expansion-panel
-              v-for="slot in slotsInMonth(month)"
-              :key="slot.date"
-            >
-              <v-expansion-panel-title>
-                {{
-                  $d(getDate(slot.date), "dateYearMonthDayWeekdayLong")
-                }}
-              </v-expansion-panel-title>
-              <v-expansion-panel-text>
-                <v-list>
-                  <v-list-item
-                    v-for="time in slot.times"
-                    :key="time"
-                    :link="true"
-                    @click="selectSlot(slot.date, time)"
-                  >
-                    <v-list-item-title>{{ time }}</v-list-item-title>
-                  </v-list-item>
-                </v-list>
-              </v-expansion-panel-text>
-            </v-expansion-panel>
-          </v-expansion-panels>
-        </v-expansion-panel-text>
-      </v-expansion-panel>
-    </v-expansion-panels>
+        {{ $d(getDate(month), "dateYearMonthLong") }}
+      </h3>
+      <div
+        v-for="slot in slotsInMonth(month)"
+        :key="slot.date"
+        class="slot-day py-2"
+      >
+        <h4
+          :id="`slot-day-${slot.date}`"
+          class="text-subtitle-1 font-weight-medium mb-1"
+        >
+          {{ $d(getDate(slot.date), "dateYearMonthDayWeekdayLong") }}
+        </h4>
+        <div
+          role="group"
+          :aria-labelledby="`slot-day-${slot.date}`"
+          class="d-flex flex-wrap ga-2"
+        >
+          <v-btn
+            v-for="time in slot.times"
+            :key="time"
+            :variant="isSelected(slot.date, time) ? 'flat' : 'outlined'"
+            :color="isSelected(slot.date, time) ? 'primary' : undefined"
+            :aria-pressed="isSelected(slot.date, time) ? 'true' : 'false'"
+            size="large"
+            min-width="88"
+            rounded="lg"
+            @click="selectSlot(slot.date, time)"
+          >
+            {{ time }}
+          </v-btn>
+        </div>
+      </div>
+    </section>
   </div>
 </template>
 
@@ -58,28 +69,43 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
+  // currently chosen slot, highlighted in the list
+  selectedDate: { type: String, default: null },
+  selectedTime: { type: String, default: null },
 });
 
 const emit = defineEmits(["on-slot-selected"]);
 
-const getMonthsForSlots = computed(() => {
-  let arrayOfSlots = [
-    ...new Set(
-      props.slots
-        .filter(isTodayOrLater)
-        .map((slot) => DateTime.fromISO(slot.date).toFormat("yyyy-MM"))
-    ),
-  ];
-  return arrayOfSlots.sort(function (a, b) {
-    if (a === null) return 1;
-    if (b === null) return -1;
-    return DateTime.fromISO(a).toJSDate() - DateTime.fromISO(b).toJSDate();
-  });
-});
-
 // Slot dates are days (YYYY-MM-DD): keep today and later, drop past days.
 function isTodayOrLater(slot) {
   return DateTime.fromISO(slot.date) >= DateTime.now().startOf("day");
+}
+
+const visibleSlots = computed(() =>
+  props.slots
+    .filter(isTodayOrLater)
+    .slice()
+    .sort((a, b) => DateTime.fromISO(a.date) - DateTime.fromISO(b.date))
+);
+
+const slotCount = computed(() =>
+  visibleSlots.value.reduce((n, slot) => n + (slot.times?.length ?? 0), 0)
+);
+
+const getMonthsForSlots = computed(() => [
+  ...new Set(
+    visibleSlots.value.map((slot) => DateTime.fromISO(slot.date).toFormat("yyyy-MM"))
+  ),
+]);
+
+function slotsInMonth(month) {
+  return visibleSlots.value.filter((slot) =>
+    DateTime.fromISO(slot.date).hasSame(DateTime.fromISO(month), "month")
+  );
+}
+
+function isSelected(date, time) {
+  return props.selectedDate === date && props.selectedTime === time;
 }
 
 function selectSlot(date, time) {
@@ -90,22 +116,5 @@ function getDate(date) {
   return DateTime.fromISO(date).toJSDate();
 }
 
-function slotsInMonth(month) {
-  return props.slots
-    .filter(
-      (slot) =>
-        DateTime.fromISO(slot.date).hasSame(
-          DateTime.fromISO(month),
-          "month"
-        ) && isTodayOrLater(slot)
-    )
-    .sort(function (a, b) {
-      if (a === null) return 1;
-      if (b === null) return -1;
-      return (
-        DateTime.fromISO(a.date).toJSDate() -
-        DateTime.fromISO(b.date).toJSDate()
-      );
-    });
-}
+defineExpose({ getMonthsForSlots, slotsInMonth });
 </script>

@@ -1,6 +1,8 @@
 <template>
-  <div>
-    <h3>{{ $t("jumperHeading", { num: jumperNum }) }}</h3>
+  <div class="jumper-details mb-6">
+    <h3 class="text-subtitle-1 font-weight-bold mb-2">
+      {{ $t("jumperHeading", { num: jumperNum }) }}
+    </h3>
     <v-row>
       <v-col
         cols="6"
@@ -26,53 +28,39 @@
         />
       </v-col>
       <v-col
-        cols="6"
-        :lg="4"
+        cols="12"
+        sm="6"
+        lg="4"
       >
-        <v-menu
-          ref="menuRef"
-          v-model="menu"
-          :close-on-content-click="false"
-          transition="scale-transition"
-          min-width="290px"
+        <!-- native date input: wheel/calendar on phones, typeable on desktop;
+             the value is always an ISO date (YYYY-MM-DD) -->
+        <v-text-field
+          v-model="jumper.dateOfBirth"
+          type="date"
+          :rules="dateOfBirthRules"
+          :label="$t('dateOfBirth')"
+          :min="minDate"
+          :max="maxDate14years"
+          :autocomplete="jumperNum === 1 ? 'bday' : 'off'"
+          required
         >
-          <template #activator="{ props: activatorProps }">
-            <v-text-field
-              v-model="getDate"
-              :rules="dateOfBirthRules"
-              :label="$t('dateOfBirth')"
-              readonly
-              required
-              v-bind="activatorProps"
-            >
-              <template
-                v-if="isAdmin"
-                #append
-              >
-                <v-btn
-                  icon="mdi-minus-circle"
-                  variant="text"
-                  color="error"
-                  density="comfortable"
-                  :aria-label="$t('a11y.removeJumper', { num: jumperNum })"
-                  @click.stop="removeJumper"
-                />
-              </template>
-            </v-text-field>
+          <template
+            v-if="isAdmin"
+            #append
+          >
+            <v-btn
+              icon="mdi-minus-circle"
+              variant="text"
+              color="error"
+              density="comfortable"
+              :aria-label="$t('a11y.removeJumper', { num: jumperNum })"
+              @click.stop="removeJumper"
+            />
           </template>
-          <v-date-picker
-            ref="picker"
-            v-model="jumper.dateOfBirth"
-            v-model:view-mode="viewMode"
-            :max="maxDate14years"
-            min="1920-01-01"
-            :locale="$i18n.locale"
-            @update:model-value="handleDateChange"
-          />
-        </v-menu>
+        </v-text-field>
       </v-col>
     </v-row>
-    <v-row class="mt-n10">
+    <v-row class="mt-0">
       <v-col
         v-if="!isAdmin"
         cols="12"
@@ -170,7 +158,7 @@ const props = defineProps({
 
 const emit = defineEmits(["on-remove-jumper"]);
 
-const { t, d } = useI18n();
+const { t } = useI18n();
 const auth = useAuth0();
 const settingsStore = useSettingsStore();
 
@@ -183,9 +171,6 @@ const jumper = ref({
 
 const weightConfirmed = ref(false);
 const sizeConfirmed = ref(false);
-const menu = ref(false);
-const viewMode = ref("month");
-const menuRef = ref(null);
 
 const nameRules = [
   (v) => !!v || t("rules.fieldHasToBeFilled"),
@@ -194,16 +179,22 @@ const nameRules = [
 
 const weightRules = [(v) => !!v || t("rules.weight")];
 const sizeRules = [(v) => !!v || t("rules.size")];
-const dateOfBirthRules = [(v) => !!v || t("rules.dateOfBirthNeeded")];
+const minDate = "1920-01-01";
+const dateOfBirthRules = [
+  (v) => !!v || t("rules.dateOfBirthNeeded"),
+  (v) => {
+    const dob = DateTime.fromISO(v);
+    return (dob.isValid && v >= minDate && dob <= DateTime.now()) || t("rules.dateOfBirthInvalid");
+  },
+  (v) => DateTime.fromISO(v).plus({ years: 14 }) <= DateTime.now() || t("rules.minAge14"),
+];
 
 const settings = computed(() => settingsStore);
 
 const maxDate14years = computed(() => {
   return DateTime.now()
     .minus({ years: 14 })
-    .toJSDate()
-    .toISOString()
-    .substr(0, 10);
+    .toISODate();
 });
 
 const isMinor = computed(() => {
@@ -221,37 +212,9 @@ const isMinor = computed(() => {
   return false;
 });
 
-const getDate = computed(() => {
-  if (
-    typeof jumper.value.dateOfBirth === "undefined" ||
-    jumper.value.dateOfBirth === "" ||
-    jumper.value.dateOfBirth === null
-  ) {
-    return "";
-  }
-
-  // Handle different date formats from v-date-picker
-  let jsDate;
-  if (jumper.value.dateOfBirth instanceof Date) {
-    jsDate = jumper.value.dateOfBirth;
-  } else if (typeof jumper.value.dateOfBirth === 'string') {
-    const luxonDate = DateTime.fromISO(jumper.value.dateOfBirth);
-    if (!luxonDate.isValid) {
-      return "";
-    }
-    jsDate = luxonDate.toJSDate();
-  } else {
-    return "";
-  }
-
-  return d(jsDate, "dateYearMonthDayShort");
-});
 
 const isAdmin = computed(() => roleUtil.isAdmin(auth));
 
-watch(menu, (val) => {
-  val && setTimeout(() => (viewMode.value = "year"));
-});
 
 watch(() => props.bookedJumper, (newJumper) => {
   jumper.value = newJumper;
@@ -263,19 +226,6 @@ onMounted(() => {
   }
 });
 
-function handleDateChange(date) {
-  // Normalize date to ISO string format for consistent storage
-  if (date instanceof Date) {
-    jumper.value.dateOfBirth = DateTime.fromJSDate(date).toISODate();
-  } else if (typeof date === 'string') {
-    // Already a string, ensure it's valid
-    const luxonDate = DateTime.fromISO(date);
-    if (luxonDate.isValid) {
-      jumper.value.dateOfBirth = luxonDate.toISODate();
-    }
-  }
-  menu.value = false;
-}
 
 function getJumper() {
   return jumper.value;

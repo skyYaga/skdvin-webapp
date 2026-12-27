@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { mountComponent, mockAdmin, mockAuthenticatedUser, createMockAppointmentsStore } from '../helpers'
+import { flushPromises } from '@vue/test-utils'
+import { mountComponent, mockAdmin, mockAuthenticatedUser, createMockAppointmentsStore, createMockSettingsStore } from '../helpers'
 
 const invalidFormStub = {
   template: '<form><slot /></form>',
@@ -87,5 +88,88 @@ describe('CustomerConfirmationForm.vue', () => {
       auth: mockAdmin(),
     })
     expect(wrapper.vm.isAdminOrModerator).toBe(true)
+  })
+
+  describe('booking result', () => {
+    const validFormStub = {
+      template: '<form><slot /></form>',
+      methods: {
+        validate: vi.fn().mockResolvedValue({ valid: true }),
+        reset: vi.fn(),
+        resetValidation: vi.fn(),
+      },
+    }
+    const mountValid = async () => {
+      const CustomerConfirmationForm = await getComponent()
+      const wrapper = await mountComponent(CustomerConfirmationForm, {
+        props: { appointment: createMockAppointment() },
+        auth: mockAuthenticatedUser(),
+        stubs: { 'v-form': validFormStub },
+      })
+      const push = vi.spyOn(wrapper.vm.$router, 'push').mockResolvedValue()
+      return { wrapper, push }
+    }
+
+    it('a failed booking stays on the step and shows the reason', async () => {
+      const { appointmentService } = await import('@/shared/appointment-service')
+      appointmentService.saveAppointment.mockResolvedValueOnce({ success: false, message: 'Slot no longer available' })
+      const { wrapper, push } = await mountValid()
+      await wrapper.vm.saveAppointment()
+      await flushPromises()
+      expect(push).not.toHaveBeenCalled()
+      const alert = wrapper.findAllComponents({ name: 'VAlert' }).find((a) => a.props('type') === 'error')
+      expect(alert.text()).toContain('booking.failed')
+      expect(alert.text()).toContain('Slot no longer available')
+      expect(alert.text()).toContain('booking.failedHint')
+      expect(wrapper.vm.loading).toBe(false)
+    })
+
+    it('a successful booking opens the confirmation page', async () => {
+      const { wrapper, push } = await mountValid()
+      await wrapper.vm.saveAppointment()
+      await flushPromises()
+      expect(push).toHaveBeenCalledWith({ name: 'appointment-confirm', query: { noemail: false } })
+      expect(wrapper.vm.errorMessage).toBeNull()
+    })
+
+    it('retrying clears the previous error', async () => {
+      const { appointmentService } = await import('@/shared/appointment-service')
+      appointmentService.saveAppointment.mockResolvedValueOnce({ success: false, message: 'x' })
+      const { wrapper } = await mountValid()
+      await wrapper.vm.saveAppointment()
+      await flushPromises()
+      expect(wrapper.vm.errorMessage).toBe('x')
+      await wrapper.vm.saveAppointment()
+      await flushPromises()
+      expect(wrapper.vm.errorMessage).toBeNull()
+    })
+  })
+
+  it('tells customers about the confirmation email', async () => {
+    const CustomerConfirmationForm = await getComponent()
+    const wrapper = await mountComponent(CustomerConfirmationForm, {
+      props: { appointment: createMockAppointment() },
+      auth: mockAuthenticatedUser(),
+    })
+    expect(wrapper.text()).toContain('booking.emailHint')
+    expect(wrapper.text()).toContain('jumpregulations.intro')
+  })
+
+  it('links the price list when the dropzone has one', async () => {
+    const CustomerConfirmationForm = await getComponent()
+    const wrapper = await mountComponent(CustomerConfirmationForm, {
+      props: { appointment: createMockAppointment() },
+      stores: { settings: createMockSettingsStore() },
+    })
+    expect(wrapper.find('a[href="https://example.com/prices"]').exists()).toBe(true)
+  })
+
+  it('forwards edit requests from the summary', async () => {
+    const CustomerConfirmationForm = await getComponent()
+    const wrapper = await mountComponent(CustomerConfirmationForm, {
+      props: { appointment: createMockAppointment() },
+    })
+    wrapper.findComponent({ name: 'AppointmentDetailsPanel' }).vm.$emit('edit', 'date')
+    expect(wrapper.emitted('on-edit-step')[0]).toEqual(['date'])
   })
 })

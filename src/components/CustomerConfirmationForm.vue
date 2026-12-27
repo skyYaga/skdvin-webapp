@@ -1,71 +1,108 @@
 <template>
   <div>
-    <v-container>
-      <v-row>
-        <AppointmentDetailsPanel
-          :appointment="appointment"
+    <AppointmentDetailsPanel
+      :appointment="appointment"
+      editable
+      @edit="(step) => emit('on-edit-step', step)"
+    />
+    <p
+      v-if="priceListUrl"
+      class="text-body-2 mt-3"
+    >
+      {{ $t("pricelist.infos") }}
+      <a
+        :href="priceListUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+      >{{ $t("pricelist.pricelist") }}</a>
+    </p>
+    <v-form
+      ref="form"
+      v-model="valid"
+      class="mt-6"
+    >
+      <template v-if="!isAdminOrModerator">
+        <h3 class="text-h6 mb-1">
+          {{ $t("jumpregulations.heading") }}
+        </h3>
+        <p class="text-body-2 text-medium-emphasis mb-3">
+          {{ $t("jumpregulations.intro") }}
+        </p>
+        <!-- trusted markup from our own locale files -->
+        <!-- eslint-disable vue/no-v-html -->
+        <ul
+          class="jump-regulations text-body-2"
+          v-html="$t('jumpregulations.text')"
         />
-      </v-row>
-      <v-divider class="my-10" />
-      <v-form
-        ref="form"
-        v-model="valid"
-      >
-        <v-row
-          v-if="!isAdminOrModerator"
-          class="mb-3"
+        <!-- eslint-enable vue/no-v-html -->
+        <v-checkbox
+          :rules="[(v) => !!v || $t('rules.acceptRegulations')]"
+          :label="$t('jumpregulations.accept')"
+          hide-details="auto"
+          class="mt-4"
+        />
+        <v-checkbox
+          :rules="[(v) => !!v || $t('rules.privacyPolicy')]"
+          hide-details="auto"
         >
-          <h2>{{ $t("jumpregulations.heading") }}</h2>
-        </v-row>
-        <v-row v-if="!isAdminOrModerator">
-          <!-- eslint-disable-next-line vue/no-v-html -->
-          <ul v-html="$t('jumpregulations.text')" />
-        </v-row>
-        <v-row v-if="!isAdminOrModerator">
-          <v-checkbox
-            :rules="[(v) => !!v || $t('rules.acceptRegulations')]"
-            :label="$t('jumpregulations.accept')"
-          />
-        </v-row>
-        <v-row v-if="!isAdminOrModerator">
-          <v-checkbox :rules="[(v) => !!v || $t('rules.privacyPolicy')]">
-            <template #label>
-              <div>
-                <i18n-t
-                  keypath="privacyPolicy.accept"
-                  tag="span"
-                >
-                  <a
-                    href="https://skdv.in/datenschutzerklaerung/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    @click.stop
-                  >{{ $t("privacyPolicy.privacyPolicy") }}</a>
-                </i18n-t>
-              </div>
-            </template>
-          </v-checkbox>
-        </v-row>
-        <v-row>
-          <v-btn
-            class="mr-4 mt-3"
-            :loading="loading"
-            :disabled="loading"
-            @click="back"
-          >
-            {{ $t("back") }}
-          </v-btn><v-spacer /><v-btn
-            class="mr-4 mt-3"
-            color="primary"
-            :loading="loading"
-            :disabled="loading"
-            @click="saveAppointment"
-          >
-            {{ $t("book") }}
-          </v-btn>
-        </v-row>
-      </v-form>
-    </v-container>
+          <template #label>
+            <i18n-t
+              keypath="privacyPolicy.accept"
+              tag="span"
+            >
+              <a
+                href="https://skdv.in/datenschutzerklaerung/"
+                target="_blank"
+                rel="noopener noreferrer"
+                @click.stop
+              >{{ $t("privacyPolicy.privacyPolicy") }}</a>
+            </i18n-t>
+          </template>
+        </v-checkbox>
+        <v-alert
+          type="info"
+          icon="mdi-email-outline"
+          density="compact"
+          class="mt-4"
+        >
+          {{ $t("booking.emailHint") }}
+        </v-alert>
+      </template>
+      <v-alert
+        v-if="errorMessage !== null"
+        type="error"
+        class="mt-4"
+        role="alert"
+      >
+        <div class="font-weight-bold">
+          {{ $t("booking.failed") }}
+        </div>
+        <div v-if="errorMessage">
+          {{ errorMessage }}
+        </div>
+        <div>{{ $t("booking.failedHint") }}</div>
+      </v-alert>
+      <div class="d-flex align-center ga-2 mt-6">
+        <v-btn
+          variant="text"
+          prepend-icon="mdi-chevron-left"
+          :disabled="loading"
+          @click="back"
+        >
+          {{ $t("back") }}
+        </v-btn>
+        <v-spacer />
+        <v-btn
+          color="primary"
+          size="large"
+          :loading="loading"
+          :disabled="loading"
+          @click="saveAppointment"
+        >
+          {{ $t("book") }}
+        </v-btn>
+      </div>
+    </v-form>
   </div>
 </template>
 
@@ -76,6 +113,7 @@ import { useAuth0 } from "@auth0/auth0-vue";
 import { useAppointmentsStore } from "@/stores/appointments";
 import AppointmentDetailsPanel from "./AppointmentDetailsPanel.vue";
 import { roleUtil } from "../shared/roles";
+import { useSettingsStore } from "@/stores/settings";
 
 const props = defineProps({
   appointment: {
@@ -86,7 +124,7 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(["on-customer-confirmation-back"]);
+const emit = defineEmits(["on-customer-confirmation-back", "on-edit-step"]);
 
 const router = useRouter();
 const auth = useAuth0();
@@ -94,12 +132,17 @@ const appointmentsStore = useAppointmentsStore();
 
 const valid = ref(false);
 const loading = ref(false);
+// null: no error; "" or a text: the last booking attempt failed
+const errorMessage = ref(null);
+const settingsStore = useSettingsStore();
+const priceListUrl = computed(() => settingsStore.commonSettings?.dropzone?.priceListUrl || "");
 const form = ref(null);
 
 const isAdminOrModerator = computed(() => roleUtil.isAdminOrModerator(auth));
 
 async function saveAppointment() {
   loading.value = true;
+  errorMessage.value = null;
   const { valid } = await form.value.validate();
   if (valid) {
     let result;
@@ -117,15 +160,15 @@ async function saveAppointment() {
 }
 
 function onAppointmentSaved(result) {
-  let message = "";
   if (!result.success) {
-    message = result.message;
+    // Stay on the review step with everything entered, so the customer can
+    // pick another date or retry instead of starting over.
+    errorMessage.value = typeof result.message === "string" ? result.message : "";
+    return;
   }
-
   router.push({
     name: "appointment-confirm",
     query: {
-      message: message,
       noemail: roleUtil.isAdminOrModerator(auth),
     },
   });
@@ -135,3 +178,15 @@ function back() {
   emit("on-customer-confirmation-back");
 }
 </script>
+
+<style scoped>
+/* v-html content: give the regulations (and the nested limits) their bullets back */
+.jump-regulations,
+.jump-regulations :deep(ul) {
+  padding-left: 1.5rem;
+}
+
+.jump-regulations :deep(li) {
+  margin-bottom: 4px;
+}
+</style>

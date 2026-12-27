@@ -12,10 +12,6 @@ import { BookingPage } from "../support/booking.js";
 import { adminJumpday, appointment, isoDate } from "../support/data.js";
 
 const KNOWN = {
-  // Phase 2 replaces the date-of-birth picker with a typed date input
-  // (the read-only text field is the v-menu activator and gets aria-expanded).
-  "booking-customer": ["aria-allowed-attr"],
-  "admin-appointment-details": ["aria-allowed-attr"],
   // Phase 3 (staff back office): unlabeled selects in the slot table, the
   // read-only note textarea, Vuetify's month button in the calendar.
   "admin-jumpdays": ["label", "label-content-name-mismatch"],
@@ -57,11 +53,9 @@ for (const viewport of [
       await booking.choose({ tandem: 2 });
       await booking.search();
       await expect(booking.slotsPanel).toBeVisible();
-      await booking.slotsPanel.locator(".v-expansion-panel-title").first().click();
-      await booking.slotsPanel.locator(".v-expansion-panel-text .v-expansion-panel-title").first().click();
       await expectAccessible(page, "booking-slots", viewport.name);
 
-      await booking.slotsPanel.getByRole("listitem").first().click();
+      await booking.slotsPanel.getByRole("button", { name: /^\d\d:\d\d$/ }).first().click();
       await booking.fillCustomer();
       await booking.fillJumper(1);
       await booking.fillJumper(2, { firstName: "Kid", lastName: "Young", dateOfBirth: "2010-03-03" });
@@ -77,7 +71,7 @@ for (const viewport of [
 
     test("verify and FAQ pages", async ({ page, api }) => {
       await page.goto("/de/appointment/verify?id=1&token=abc");
-      await expect(page.locator(".v-alert")).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(/./);
       await expectAccessible(page, "verify", viewport.name);
       await page.goto("/de/faq");
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

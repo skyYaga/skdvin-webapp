@@ -33,7 +33,7 @@
     },
     "confirmation": {
       "error": "Fehler beim Bestätigen des Termins.",
-      "message": "Wir haben Dir eine E-Mail mit deinen Termindaten geschickt!<br />Bitte bestätigen deinen Termin durch einen Klick auf den Link in der E-Mail!<br />Unbestätigte Termine werden automatisch nach 24 Stunden storniert.",
+      "message": "Wir haben dir eine E-Mail mit deinen Termindaten geschickt!<br />Bitte bestätige deinen Termin durch einen Klick auf den Link in der E-Mail!<br />Unbestätigte Termine werden automatisch nach 24 Stunden storniert.",
       "success": "Termin erfolgreich bestätigt."
     },
     "delete": {
@@ -59,7 +59,24 @@
   "bookable": "buchbar",
   "booked": "Gebucht",
   "booking": {
-    "admin": "Adminbuchung"
+    "admin": "Adminbuchung",
+    "edit": "Ändern",
+    "emailHint": "Nach dem Buchen bekommst du eine E-Mail mit einem Bestätigungslink. Bitte bestätige deinen Termin innerhalb von 24 Stunden, sonst wird er automatisch storniert.",
+    "failed": "Die Buchung hat leider nicht geklappt.",
+    "failedHint": "Wähle bitte einen anderen Termin oder versuche es später erneut. Deine Eingaben bleiben erhalten.",
+    "groupHint": "Für Gruppen ab 5 Personen schreib uns bitte eine E-Mail.",
+    "searchSlots": "Freie Termine suchen",
+    "selected": "Gewählt: {date}, {time} Uhr",
+    "selectionChanged": "Nach einer Änderung suchst du einfach erneut nach freien Terminen.",
+    "services": "Leistungen",
+    "slotsFound": "Ein freier Termin gefunden | {count} freie Termine gefunden",
+    "startOver": "Neu beginnen",
+    "steps": {
+      "selection": "Auswahl",
+      "date": "Termin",
+      "details": "Deine Daten",
+      "review": "Prüfen & buchen"
+    }
   },
   "cancel": "Abbrechen",
   "city": "Wohnort",
@@ -121,7 +138,8 @@
     "booked": "Handcam gebucht",
     "count": "Anzahl Handcam",
     "handcam": "Handcam",
-    "info": "Für wie viele der gebuchten Tandemsprünge möchtst Du ein Handcam Video (Inside Video)?<br />Hierbei werden die Aufnahmen vom Tandemmaster selbst über eine an der Hand befestigte Kamera durchgeführt."
+    "hint": "Dein Tandemmaster filmt mit einer Kamera an der Hand",
+    "info": "Für wie viele der gebuchten Tandemsprünge möchtest du ein Handcam Video (Inside Video)?<br />Hierbei werden die Aufnahmen vom Tandemmaster selbst über eine an der Hand befestigte Kamera durchgeführt."
   },
   "home": "Home",
   "homepageHint": {
@@ -146,7 +164,8 @@
   "jumpregulations": {
     "accept": "Die obenstehenden Sprungbestimmungen habe ich gelesen und akzeptiert.",
     "heading": "Sprungbestimmungen",
-    "text": "<li>Fallschirmspringen ist in hohem Maße vom Wetter abhängig. Deshalb liegt aus Sicherheitsgründen die letzte <strong>Entscheidung</strong>, ob gesprungen wird oder nicht, <strong>beim Tandempiloten</strong>. </li><li>Nimm dir für deinen Sprung <strong>mindestens 2 – 3 Stunden Zeit</strong>, da die Sprungreihenfolge und der Sprungbetrieb von vielen Faktoren abhängt (Wetter, …). In Ausnahmefällen kann es auch länger dauern.<br />Der ausgemachte Termin ist lediglich als <strong>Richtwert</strong> zu verstehen. Es lohnt sich auch, den ganzen Tag zu bleiben.</li><li>Unbedingt zu beachten sind <strong>Mindest- und Höchstmaße</strong> für Passagiere. Bei Nichteinhaltung besteht kein Anspruch auf den Sprung.<ul><li>Mindestgröße: 140 cm</li><li>Maximalgröße: 190 cm</li><li>Maximalgewicht (mit Kleidung!): 90 kg</li><li>Mindestalter: 14 Jahre (bei Minderjährigen wird die Unterschrift <strong>beider Erziehungsberechtigten</strong> benötigt. Der Beförderungsvertrag kann dazu auch im Vorfeld ausgefüllt werden.)</li></ul></li><li>Es sollten <strong>keine schweren Knochenverletzungen</strong> innerhalb der letzten 12 Monate vorliegen.</li><li>Am Sprungtag ist jeglicher Einfluss von <strong>Drogen oder Alkohol tabu</strong>.</li><li>Es darf <strong>keine Schwangerschaft vorliegen</strong>.</li><li>Bitte bringe <strong>bequeme Kleidung und Turnschuhe</strong> (ohne Haken und Ösen) mit.</li><li>Das Aufnehmen des Sprungs mit Deiner eigenen <strong>Ausrüstung</strong> (GoPro, Smartphone, etc.) ist aus Sicherheitsgründen nicht möglich. Wenn Du Video/Fotos möchtest, buche bitte diese Option mit.</li>"
+    "intro": "Bitte lies die Sprungbestimmungen sorgfältig – sie dienen deiner Sicherheit.",
+    "text": "<li>Fallschirmspringen ist in hohem Maße vom Wetter abhängig. Deshalb liegt aus Sicherheitsgründen die letzte <strong>Entscheidung</strong>, ob gesprungen wird oder nicht, <strong>beim Tandempiloten</strong>. </li><li>Nimm dir für deinen Sprung <strong>mindestens 2 – 3 Stunden Zeit</strong>, da die Sprungreihenfolge und der Sprungbetrieb von vielen Faktoren abhängt (Wetter, …). In Ausnahmefällen kann es auch länger dauern.<br />Der ausgemachte Termin ist lediglich als <strong>Richtwert</strong> zu verstehen. Es lohnt sich auch, den ganzen Tag zu bleiben.</li><li>Unbedingt zu beachten sind <strong>Mindest- und Höchstmaße</strong> für Passagiere. Bei Nichteinhaltung besteht kein Anspruch auf den Sprung.<ul><li>Mindestgröße: 140 cm</li><li>Maximalgröße: 190 cm</li><li>Maximalgewicht (mit Kleidung!): 90 kg</li><li>Mindestalter: 14 Jahre (bei Minderjährigen wird die Unterschrift <strong>beider Erziehungsberechtigten</strong> benötigt. Der Beförderungsvertrag kann dazu auch im Vorfeld ausgefüllt werden.)</li></ul></li><li>Es sollten <strong>keine schweren Knochenverletzungen</strong> innerhalb der letzten 12 Monate vorliegen.</li><li>Am Sprungtag ist jeglicher Einfluss von <strong>Drogen oder Alkohol tabu</strong>.</li><li>Es darf <strong>keine Schwangerschaft vorliegen</strong>.</li><li>Bitte bringe <strong>bequeme Kleidung und Turnschuhe</strong> (ohne Haken und Ösen) mit.</li><li>Das Aufnehmen des Sprungs mit deiner eigenen <strong>Ausrüstung</strong> (GoPro, Smartphone, etc.) ist aus Sicherheitsgründen nicht möglich. Wenn du Video/Fotos möchtest, buche bitte diese Option mit.</li>"
   },
   "language": "Sprache",
   "lastName": "Nachname",
@@ -168,14 +187,16 @@
     "booked": "Foto u. Video gebucht",
     "count": "Anzahl Foto und Video",
     "enabled": "Foto und Video aktiviert",
-    "info": "Für wie viele deiner gebuchten Tandemsprünge möchtest Du Fotos UND Video?<br />Hierbei springt ein zweiter Fallschirmspringer mit dem Tandem aus dem Flugzeug und macht die entsprechenden Aufnahmen.",
+    "hint": "Ein zweiter Springer macht Fotos und ein Video",
+    "info": "Für wie viele deiner gebuchten Tandemsprünge möchtest du Fotos UND Video?<br />Hierbei springt ein zweiter Fallschirmspringer mit dem Tandem aus dem Flugzeug und macht die entsprechenden Aufnahmen.",
     "picAndVid": "Foto und Video"
   },
   "picOrVid": {
     "available": "Video verfügbar",
     "booked": "Video gebucht",
     "count": "Anzahl Videos",
-    "info": "Für wie viele deiner gebuchten Tandemsprünge möchtest Du ein Video?<br />Hierbei springt ein zweiter Fallschirmspringer mit dem Tandem aus dem Flugzeug und macht die entsprechenden Aufnahmen.",
+    "hint": "Ein zweiter Springer filmt dich im freien Fall",
+    "info": "Für wie viele deiner gebuchten Tandemsprünge möchtest du ein Video?<br />Hierbei springt ein zweiter Fallschirmspringer mit dem Tandem aus dem Flugzeug und macht die entsprechenden Aufnahmen.",
     "picOrVid": "Video"
   },
   "pricelist": {
@@ -189,11 +210,24 @@
   },
   "privacyStatement": "Datenschutzerklärung",
   "profile": "Profil",
+  "requirements": {
+    "title": "Bevor du buchst",
+    "height": "Körpergröße 1,40 m bis 1,90 m",
+    "weight": "Höchstens 90 kg (mit Kleidung)",
+    "age": "Mindestalter 14 Jahre – Minderjährige brauchen die Unterschrift beider Erziehungsberechtigten",
+    "time": "Plane am Sprungtag mindestens 2–3 Stunden ein"
+  },
   "research": {
     "research": "Recherche"
   },
   "reservationData": "Reservierungsdaten",
   "reset": "Zurücksetzen",
+  "result": {
+    "toHome": "Zur Startseite",
+    "toAppointments": "Zu den Terminen",
+    "spamHint": "Keine E-Mail bekommen? Schau bitte auch in deinen Spam-Ordner.",
+    "verified": "Dein Termin ist bestätigt. Wir freuen uns auf dich!"
+  },
   "roleNames": {
     "ROLE_ADMIN": "Administrator*in",
     "ROLE_MODERATOR": "Moderator*in",
@@ -204,6 +238,7 @@
   "rules": {
     "acceptRegulations": "Du musst die Sprungbestimmungen akzeptieren",
     "atLeast1Tandem": "Es muss mindestens 1 Tandemsprung ausgewählt werden",
+    "dateOfBirthInvalid": "Bitte gib ein gültiges Geburtsdatum ein",
     "dateOfBirthNeeded": "Geburtsdatum muss angegeben werden",
     "emailNeeded": "E-Mail wird benötigt",
     "emailValid": "E-mail muss gültig sein",
@@ -212,6 +247,7 @@
     "gdpr": "Dies muss akzeptiert werden.",
     "invalidTime": "Ungültige Uhrzeit",
     "max40Chars": "Wert darf aus maximal 40 Zeichen bestehen",
+    "minAge14": "Das Mindestalter für einen Tandemsprung ist 14 Jahre",
     "morePicAndVidThanPicOrVidSlots": "Mehr Foto UND Video als Foto ODER Video Slots",
     "moreVideoThanTandemBookings": "Mehr Videobuchungen als Tandemsprünge",
     "moreVideoThanTandemSlots": "Mehr Video als Tandem Slots",
@@ -223,8 +259,8 @@
     "telValid": "Telefonnummer muss gültig sein",
     "timeHasToBeSelected": "Es muss eine Uhrzeit ausgewählt werden",
     "weight": "Gewicht inkl. Kleidung darf maximal 90kg betragen",
-    "zipValid": "Bitte gib eine gültige Postleitzahl ein",
-    "zipNeeded": "PLZ wird benötigt"
+    "zipNeeded": "PLZ wird benötigt",
+    "zipValid": "Bitte gib eine gültige Postleitzahl ein"
   },
   "save": "Speichern",
   "search": "Suchen",
@@ -272,7 +308,7 @@
     "available": "Tandem verfügbar",
     "book": "Tandemsprung buchen",
     "count": "Anzahl Tandemsprünge",
-    "info": "Bitte wähle aus, wie viele Tandemsprünge Du buchen möchtest.",
+    "info": "Bitte wähle aus, wie viele Tandemsprünge du buchen möchtest.",
     "tandem": "Tandem",
     "tandems": "Tandems"
   },
@@ -283,7 +319,7 @@
     "available": "Verfügbare Tandemmaster",
     "delete": {
       "error": "Fehler beim Löschen des Tandemmasters",
-      "question": "Möchtest Du den Tandemmaster {firstName} {lastName} wirklich löschen?",
+      "question": "Möchtest du den Tandemmaster {firstName} {lastName} wirklich löschen?",
       "successful": "Tandemmaster erfolgreich gelöscht"
     },
     "edit": "Tandemmaster bearbeiten",
@@ -332,7 +368,7 @@
     "available": "Verfügbare Videoflyer",
     "delete": {
       "error": "Fehler beim Löschen des Videoflyer",
-      "question": "Möchtest Du den Videoflyer {firstName} {lastName} wirklich löschen?",
+      "question": "Möchtest du den Videoflyer {firstName} {lastName} wirklich löschen?",
       "successful": "Videoflyer erfolgreich gelöscht"
     },
     "edit": "Videoflyer bearbeiten",
@@ -373,7 +409,7 @@
   },
   "weightMax90": "Gewicht maximal 90 kg",
   "welcome": {
-    "message": "Bitte gebe in der Suchmaske ein wie viele Tandemsprünge und (falls gewünscht) zusätzliche Videos Du buchen möchtest. {br}Für Gruppenbuchungen von 5 oder mehr Personen wende dich bitte per Mail ({mail}) an uns. {br}Bei weiteren Fragen schaue bitte in unsere {faq} oder kontaktiere uns per Mail oder mobil unter {tel}.",
+    "message": "Bitte gib in der Suchmaske ein, wie viele Tandemsprünge und (falls gewünscht) zusätzliche Videos du buchen möchtest. {br}Für Gruppen ab 5 Personen schreib uns bitte eine E-Mail ({mail}). {br}Weitere Antworten findest du in unseren {faq}. Oder ruf uns an: {tel}.",
     "title": "Willkommen beim {name}"
   },
   "zip": "PLZ"

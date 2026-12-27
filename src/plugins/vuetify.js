@@ -28,6 +28,7 @@ import { VAlert } from 'vuetify/components/VAlert';
 import { VDataTable } from 'vuetify/components/VDataTable';
 import { VExpansionPanels, VExpansionPanel, VExpansionPanelTitle, VExpansionPanelText } from 'vuetify/components/VExpansionPanel';
 import { VChip } from 'vuetify/components/VChip';
+import { VStepper, VStepperHeader, VStepperItem, VStepperWindow, VStepperWindowItem } from 'vuetify/components/VStepper';
 import { VForm } from 'vuetify/components/VForm';
 import { VDivider } from 'vuetify/components/VDivider';
 import { VToolbar, VToolbarTitle } from 'vuetify/components/VToolbar';
@@ -76,6 +77,11 @@ const components = {
   VExpansionPanelTitle,
   VExpansionPanelText,
   VChip,
+  VStepper,
+  VStepperHeader,
+  VStepperItem,
+  VStepperWindow,
+  VStepperWindowItem,
   VForm,
   VSpacer,
   VDivider,

@@ -1,6 +1,10 @@
-/** Page helpers for the public booking flow on /:lang/home (BookAppointment.vue). */
+/**
+ * Page helpers for the public booking flow on /:lang/home (BookAppointment.vue):
+ * a 4-step stepper (selection, date, details, review). Steps that were shown
+ * stay in the DOM (hidden), so check visibility rather than existence.
+ */
 import { expect } from "@playwright/test";
-import { field, pickBirthDate, selectOption, t as translate } from "./ui.js";
+import { field, selectOption, t as translate } from "./ui.js";
 
 export const customer = {
   firstName: "Max",
@@ -21,7 +25,8 @@ export class BookingPage {
     this.page = page;
     this.lang = lang;
     const t = (this.t = (key, params) => translate(key, params, lang));
-    this.searchForm = page.locator(".v-card").filter({ hasText: t("tandem.book") }).last();
+    this.stepper = page.locator(".booking-stepper");
+    this.searchForm = page.locator("#bookingSelection");
     this.slotsPanel = page.locator("#availableSlotsPanel");
     this.customerForm = page.locator("#customerDataForm");
     this.confirmationForm = page.locator("#confirmationForm");
@@ -39,16 +44,22 @@ export class BookingPage {
   }
 
   async search() {
-    await this.searchForm.getByRole("button", { name: this.t("search") }).click();
+    await this.searchForm.getByRole("button", { name: this.t("booking.searchSlots") }).click();
   }
 
-  /** Open the first month and the first day of the slot panel, then click `time`. */
+  /** Click the first `time` button in the slot list (times are grouped by day). */
   async pickSlot(time = "10:00") {
     await expect(this.slotsPanel).toBeVisible();
-    await this.slotsPanel.locator(".v-expansion-panel-title").first().click();
-    await this.slotsPanel.locator(".v-expansion-panel-text .v-expansion-panel-title").first().click();
-    await this.slotsPanel.getByRole("listitem").filter({ hasText: time }).click();
+    await this.slotsPanel.getByRole("button", { name: time, exact: true }).first().click();
     await expect(this.customerForm).toBeVisible();
+  }
+
+  /**
+   * Jump back to an earlier step via the stepper header. Completed steps show
+   * a check icon instead of the number, on phones only "1. Title" as label.
+   */
+  async goToStep(key) {
+    await this.stepper.locator(".v-stepper-header").getByRole("button", { name: new RegExp(`^(\\d\\.?\\s*)?${this.t(`booking.steps.${key}`).replace("&", "\\&")}$`) }).click();
   }
 
   customerField(label) {
@@ -65,7 +76,7 @@ export class BookingPage {
   }
 
   jumperForm(num) {
-    return this.customerForm.locator("div:has(> h3)").filter({
+    return this.customerForm.locator(".jumper-details").filter({
       has: this.page.locator("h3", { hasText: new RegExp(`^${this.t("jumperHeading", { num }).replace("*", "\\*")}$`) }),
     });
   }
@@ -74,7 +85,8 @@ export class BookingPage {
     const form = this.jumperForm(num);
     await field(form, this.t("firstName")).fill(j.firstName);
     await field(form, this.t("lastName")).fill(j.lastName);
-    await pickBirthDate(this.page, field(form, this.t("dateOfBirth")), j.dateOfBirth);
+    // native <input type="date"> takes an ISO date
+    await field(form, this.t("dateOfBirth")).fill(j.dateOfBirth);
     await form.getByLabel(this.t("weightMax90")).check();
     await form.getByLabel(this.t("sizeMax190")).check();
   }
@@ -87,7 +99,7 @@ export class BookingPage {
   async acceptTermsAndBook() {
     await this.confirmationForm.getByLabel(this.t("jumpregulations.accept")).check();
     // the privacy label is split around a link, so address it by position
-    await this.confirmationForm.locator(".v-checkbox").nth(1).locator("input").check();
+    await this.confirmationForm.getByRole("checkbox").nth(1).check();
     await this.confirmationForm.getByRole("button", { name: this.t("book"), exact: true }).click();
   }
 }

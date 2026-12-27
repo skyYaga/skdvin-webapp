@@ -3,6 +3,8 @@ import { mountComponent, mockAdmin, mockAuthenticatedUser, createMockSettingsSto
 import AppointmentDetailsPanel from '@/components/AppointmentDetailsPanel.vue'
 
 const defaultAppointment = () => ({
+  selectedDate: '2099-06-01',
+  selectedTime: '10:00',
   tandem: 2,
   picOrVid: 1,
   picAndVid: 0,
@@ -99,5 +101,42 @@ describe('AppointmentDetailsPanel.vue', () => {
       stores: { settings: createMockSettingsStore() },
     })
     expect(wrapper.text()).toMatch(/12345\s+Berlin/)
+  })
+
+  it('shows the chosen date and time', async () => {
+    const wrapper = await mountComponent(AppointmentDetailsPanel, {
+      props: { appointment: defaultAppointment() },
+      auth: mockAuthenticatedUser(),
+      stores: { settings: createMockSettingsStore() },
+    })
+    expect(wrapper.text()).toContain('10:00')
+  })
+
+  it('has no edit buttons unless editable', async () => {
+    const wrapper = await mountComponent(AppointmentDetailsPanel, {
+      props: { appointment: defaultAppointment() },
+      auth: mockAuthenticatedUser(),
+      stores: { settings: createMockSettingsStore() },
+    })
+    expect(wrapper.findAllComponents({ name: 'VBtn' })).toHaveLength(0)
+  })
+
+  it('edit buttons name their section and emit the step to go back to', async () => {
+    const appendStub = { template: '<div><slot /><slot name="append" /></div>' }
+    const wrapper = await mountComponent(AppointmentDetailsPanel, {
+      props: { appointment: defaultAppointment(), editable: true },
+      auth: mockAuthenticatedUser(),
+      stores: { settings: createMockSettingsStore() },
+      stubs: { 'v-list-item': appendStub },
+    })
+    const buttons = wrapper.findAllComponents({ name: 'VBtn' })
+    expect(buttons.map((b) => b.attributes('aria-label'))).toEqual([
+      'booking.edit: appointment.appointment',
+      'booking.edit: booking.services',
+      'booking.edit: contactData',
+      'booking.edit: jumperData',
+    ])
+    for (const b of buttons) await b.trigger('click')
+    expect(wrapper.emitted('edit').map((e) => e[0])).toEqual(['date', 'selection', 'details', 'details'])
   })
 })

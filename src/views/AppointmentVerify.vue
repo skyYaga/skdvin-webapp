@@ -1,24 +1,27 @@
 <template>
-  <v-container
-    fluid
-    :style="{
-      background:
-        'center top no-repeat fixed url(' +
-        backgroundImage +
-        ')',
-      backgroundSize: 'cover',
-      height: '100%',
-    }"
+  <ResultPage
+    :type="loaded ? alertType : 'loading'"
+    :title="message"
   >
-    <v-alert :type="alertType">
-      <v-progress-circular
-        v-if="!loaded"
-        indeterminate
-      />
-      {{ message }}<br>
+    <p v-if="loaded && alertType === 'success'">
+      {{ $t("result.verified") }}
+    </p>
+    <p v-if="error">
       {{ error }}
-    </v-alert>
-  </v-container>
+    </p>
+    <template
+      v-if="loaded"
+      #actions
+    >
+      <v-btn
+        :color="alertType === 'success' ? undefined : 'primary'"
+        :variant="alertType === 'success' ? 'text' : 'flat'"
+        :to="{ name: 'home' }"
+      >
+        {{ $t("result.toHome") }}
+      </v-btn>
+    </template>
+  </ResultPage>
 </template>
 
 <script setup>
@@ -26,13 +29,13 @@ import { ref, computed, onMounted } from "vue";
 import { useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useAppointmentsStore } from "@/stores/appointments";
-import backgroundImage from "@/assets/tandem-background.jpeg";
+import ResultPage from "@/components/ResultPage.vue";
 
 const route = useRoute();
 const { t } = useI18n();
 const appointmentsStore = useAppointmentsStore();
 
-const message = ref("");
+const message = ref(t("appointment.verify"));
 const error = ref("");
 const loaded = ref(false);
 const alertType = ref("info");

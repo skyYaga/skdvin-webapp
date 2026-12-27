@@ -1,89 +1,147 @@
 <template>
-  <v-row>
-    <v-col
-      :cols="12"
-      :lg="3"
-      :md="4"
-      :sm="6"
+  <v-card
+    variant="outlined"
+    class="booking-summary"
+  >
+    <v-list
+      lines="two"
+      role="none"
     >
-      <v-card>
-        <v-card-title>{{ $t("appointment.appointment") }}</v-card-title>
-        <v-card-text>
-          <div>
-            <span>{{ $t("tandem.tandem") }}: {{ appointment.tandem }}</span>
+      <v-list-item
+        v-if="appointment.selectedDate"
+        role="none"
+        prepend-icon="mdi-calendar-clock"
+      >
+        <v-list-item-title class="text-medium-emphasis">
+          {{ $t("appointment.appointment") }}
+        </v-list-item-title>
+        <div class="text-body-1">
+          {{ $d(getDate(appointment.selectedDate), "dateYearMonthDayWeekdayLong") }}, {{ appointment.selectedTime }}
+        </div>
+        <template
+          v-if="editable"
+          #append
+        >
+          <v-btn
+            variant="text"
+            size="small"
+            :aria-label="`${$t('booking.edit')}: ${$t('appointment.appointment')}`"
+            @click="emit('edit', 'date')"
+          >
+            {{ $t("booking.edit") }}
+          </v-btn>
+        </template>
+      </v-list-item>
+
+      <v-list-item
+        role="none"
+        prepend-icon="mdi-parachute"
+      >
+        <v-list-item-title class="text-medium-emphasis">
+          {{ $t("booking.services") }}
+        </v-list-item-title>
+        <div class="text-body-1">
+          <div>{{ appointment.tandem }}× {{ $t("tandem.tandem") }}</div>
+          <div v-if="appointment.picOrVid > 0">
+            {{ appointment.picOrVid }}× {{ $t("picOrVid.picOrVid") }}
           </div>
-          <div>
-            <span>{{ $t("picOrVid.picOrVid") }}: {{ appointment.picOrVid }}</span>
+          <div v-if="commonSettings?.picAndVidEnabled && appointment.picAndVid > 0">
+            {{ appointment.picAndVid }}× {{ $t("picAndVid.picAndVid") }}
           </div>
-          <div v-if="commonSettings.picAndVidEnabled">
-            <span>{{ $t("picAndVid.picAndVid") }}:
-              {{ appointment.picAndVid }}</span>
+          <div v-if="appointment.handcam > 0">
+            {{ appointment.handcam }}× {{ $t("handcam.handcam") }}
           </div>
-          <div>
-            <span>{{ $t("handcam.handcam") }}: {{ appointment.handcam }}</span>
-          </div>
-        </v-card-text>
-      </v-card>
-    </v-col>
-    <v-col
-      :cols="12"
-      :lg="4"
-      :md="4"
-      :sm="6"
-    >
-      <v-card>
-        <v-card-title>{{ $t("contactData") }}</v-card-title>
-        <v-card-text>
-          <span>{{ appointment.customer.firstName }}
-            {{ appointment.customer.lastName }}</span><br>
-          <span>{{ appointment.customer.email }}</span><br>
-          <span>{{ appointment.customer.tel }}</span><br>
-          <span>{{ appointment.customer.zip }}
-            {{ appointment.customer.city }}</span>
-        </v-card-text>
-      </v-card>
-    </v-col>
-    <v-col
-      v-if="!isAdminOrModerator"
-      :cols="12"
-      :lg="4"
-      :md="4"
-      :sm="6"
-    >
-      <v-card>
-        <v-card-title>{{ $t("jumperData") }}</v-card-title>
-        <v-card-text>
-          <ul
+        </div>
+        <template
+          v-if="editable"
+          #append
+        >
+          <v-btn
+            variant="text"
+            size="small"
+            :aria-label="`${$t('booking.edit')}: ${$t('booking.services')}`"
+            @click="emit('edit', 'selection')"
+          >
+            {{ $t("booking.edit") }}
+          </v-btn>
+        </template>
+      </v-list-item>
+
+      <v-list-item
+        role="none"
+        prepend-icon="mdi-account"
+      >
+        <v-list-item-title class="text-medium-emphasis">
+          {{ $t("contactData") }}
+        </v-list-item-title>
+        <div class="text-body-1">
+          <div>{{ appointment.customer.firstName }} {{ appointment.customer.lastName }}</div>
+          <div>{{ appointment.customer.email }}</div>
+          <div>{{ appointment.customer.tel }}</div>
+          <div>{{ appointment.customer.zip }} {{ appointment.customer.city }}</div>
+        </div>
+        <template
+          v-if="editable"
+          #append
+        >
+          <v-btn
+            variant="text"
+            size="small"
+            :aria-label="`${$t('booking.edit')}: ${$t('contactData')}`"
+            @click="emit('edit', 'details')"
+          >
+            {{ $t("booking.edit") }}
+          </v-btn>
+        </template>
+      </v-list-item>
+
+      <v-list-item
+        v-if="!isAdminOrModerator"
+        role="none"
+        prepend-icon="mdi-account-multiple"
+      >
+        <v-list-item-title class="text-medium-emphasis">
+          {{ $t("jumperData") }}
+        </v-list-item-title>
+        <ul class="text-body-1 jumper-list">
+          <li
             v-for="(jumper, i) in appointment.customer.jumpers"
             :key="i"
           >
-            <li>
-              <span>{{ jumper.firstName }} {{ jumper.lastName }}</span><br>
-              <span>{{
-                getDate(jumper.dateOfBirth) != null
-                  ? $d(getDate(jumper.dateOfBirth), "dateYearMonthDayShort")
-                  : ''
-              }}</span>
-            </li>
-          </ul>
-        </v-card-text>
-      </v-card>
-    </v-col>
-    <v-col
-      v-if="isAdminOrModerator"
-      :cols="12"
-      :lg="4"
-      :md="4"
-      :sm="6"
-    >
-      <v-card>
-        <v-card-title>{{ $t("notes") }}</v-card-title>
-        <v-card-text>
+            {{ jumper.firstName }} {{ jumper.lastName }}<template v-if="getDate(jumper.dateOfBirth)">
+              ({{ $d(getDate(jumper.dateOfBirth), "dateYearMonthDayShort") }})
+            </template>
+          </li>
+        </ul>
+        <template
+          v-if="editable"
+          #append
+        >
+          <v-btn
+            variant="text"
+            size="small"
+            :aria-label="`${$t('booking.edit')}: ${$t('jumperData')}`"
+            @click="emit('edit', 'details')"
+          >
+            {{ $t("booking.edit") }}
+          </v-btn>
+        </template>
+      </v-list-item>
+
+      <v-list-item
+        v-if="isAdminOrModerator"
+        role="none"
+        prepend-icon="mdi-note-text-outline"
+      >
+        <v-list-item-title class="text-medium-emphasis">
+          {{ $t("notes") }}
+        </v-list-item-title>
+        <div class="text-body-1">
           {{ appointment.note }}
-        </v-card-text>
-      </v-card>
-    </v-col>
-  </v-row>
+        </div>
+      </v-list-item>
+    </v-list>
+  </v-card>
 </template>
 
 <script setup>
@@ -98,7 +156,14 @@ defineProps({
     type: Object,
     default: () => {},
   },
+  // show "edit" buttons that jump back to the matching booking step
+  editable: {
+    type: Boolean,
+    default: false,
+  },
 });
+
+const emit = defineEmits(["edit"]);
 
 const auth = useAuth0();
 const settingsStore = useSettingsStore();
@@ -112,3 +177,23 @@ function getDate(date) {
   return dt.isValid ? dt.toJSDate() : null;
 }
 </script>
+
+<style scoped>
+.jumper-list {
+  list-style: none;
+  padding: 0;
+}
+
+/* values wrap instead of being cut off like list subtitles */
+.booking-summary :deep(.v-list-item__content) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* phones: the icons are decorative, give the values the room */
+@media (max-width: 599px) {
+  .booking-summary :deep(.v-list-item__prepend) {
+    display: none;
+  }
+}
+</style>

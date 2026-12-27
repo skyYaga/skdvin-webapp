@@ -3,13 +3,12 @@ import { mountComponent } from '../helpers'
 import HomeView from '@/views/HomeView.vue'
 
 describe('HomeView.vue', () => {
-  it('contains BookAppointment component', async () => {
+  it('shows the welcome hero above the hint and the booking', async () => {
     const wrapper = await mountComponent(HomeView)
-    expect(wrapper.findComponent({ name: 'BookAppointment' }).exists()).toBe(true)
-  })
-
-  it('displays homepage hint component', async () => {
-    const wrapper = await mountComponent(HomeView)
-    expect(wrapper.findComponent({ name: 'HomepageHint' }).exists()).toBe(true)
+    const order = ['WelcomeHero', 'HomepageHint', 'BookAppointment'].map((name) =>
+      wrapper.html().indexOf(wrapper.findComponent({ name }).html())
+    )
+    expect(order.every((i) => i >= 0)).toBe(true)
+    expect([...order].sort((a, b) => a - b)).toEqual(order)
   })
 })

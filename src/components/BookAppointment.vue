@@ -1,248 +1,305 @@
 <template>
-  <div>
-    <v-row>
-      <v-col
-        cols="12"
-        md="5"
+  <v-row justify="center">
+    <v-col
+      cols="12"
+      md="10"
+      lg="8"
+      xl="7"
+    >
+      <v-stepper
+        ref="stepperRef"
+        v-model="step"
+        :mobile="smAndDown"
+        class="booking-stepper"
       >
-        <v-card>
-          <v-card-title
-            tag="h1"
-            class="text-h5 text-wrap"
+        <v-stepper-header>
+          <template
+            v-for="(item, i) in steps"
+            :key="item.key"
           >
-            {{
-              $t("welcome.title", { name: commonSettings.dropzone.name })
-            }}
-          </v-card-title>
-          <v-card-text class="text-body-1">
-            <i18n-t keypath="welcome.message">
-              <template #mail>
-                <a :href="'mailto:' + commonSettings.dropzone.email">{{
-                  commonSettings.dropzone.email
-                }}</a>
-              </template>
-              <template #faq>
-                <router-link :to="{ name: 'faq' }">
-                  {{
-                    $t("faq.faq")
-                  }}
-                </router-link>
-              </template>
-              <template #br>
-                <br>
-              </template>
-              <template #tel>
-                <a :href="'tel:' + telHref(commonSettings.dropzone.mobile)">{{
-                  commonSettings.dropzone.mobile
-                }}</a>
-              </template>
-            </i18n-t>
-          </v-card-text>
-        </v-card>
-      </v-col>
-    </v-row>
-    <v-row>
-      <v-col
-        :cols="12"
-        :lg="4"
-        :md="6"
-        :sm="12"
-      >
-        <v-card>
-          <v-card-title
-            tag="h2"
-            class="text-wrap"
-          >
-            {{ $t("tandem.book") }}
-          </v-card-title>
-          <v-card-text>
-            <v-form
-              ref="form"
-              v-model="valid"
-              :lazy-validation="lazy"
+            <v-divider v-if="i > 0" />
+            <v-stepper-item
+              :value="i + 1"
+              :title="item.title"
+              :aria-label="smAndDown ? `${i + 1}. ${item.title}` : undefined"
+              :complete="i + 1 < furthest && i + 1 !== step"
+              :editable="canJumpTo(i + 1)"
+              :aria-current="step === i + 1 ? 'step' : undefined"
+            />
+          </template>
+        </v-stepper-header>
+
+        <v-stepper-window>
+          <!-- 1: what to book -->
+          <v-stepper-window-item :value="1">
+            <section
+              id="bookingSelection"
+              aria-labelledby="booking-step-1"
             >
-              <v-select
-                v-model="appointment.tandem"
-                :items="isAdmin ? itemsAdmin : items"
-                :rules="[(v) => !!v || $t('rules.atLeast1Tandem')]"
-                :label="$t('tandem.count')"
-                :disabled="slots !== null && appointment.selectedTime !== null"
-                required
+              <h2
+                id="booking-step-1"
+                ref="heading1"
+                tabindex="-1"
+                class="text-h6 mb-4"
               >
-                <template #append>
-                  <InfoDialog
-                    :heading="$t('tandem.tandem')"
-                    :text="$t('tandem.info')"
-                  />
-                </template>
-              </v-select>
-              <v-select
-                v-model="appointment.picOrVid"
-                :items="isAdmin ? itemsAdminZero : itemsZero"
-                :rules="rules"
-                :label="$t('picOrVid.count')"
-                :disabled="slots !== null && appointment.selectedTime !== null"
-                required
+                {{ $t("tandem.book") }}
+              </h2>
+              <v-row>
+                <v-col
+                  cols="12"
+                  md="7"
+                >
+                  <v-form
+                    ref="form"
+                    v-model="valid"
+                    @submit.prevent="searchForSlots"
+                  >
+                    <v-select
+                      v-model="appointment.tandem"
+                      :items="isAdmin ? itemsAdmin : items"
+                      :rules="[(v) => !!v || $t('rules.atLeast1Tandem')]"
+                      :label="$t('tandem.count')"
+                      :hint="isAdmin ? '' : $t('booking.groupHint')"
+                      persistent-hint
+                      class="mb-2"
+                      required
+                    >
+                      <template #append>
+                        <InfoDialog
+                          :heading="$t('tandem.tandem')"
+                          :text="$t('tandem.info')"
+                        />
+                      </template>
+                    </v-select>
+                    <v-select
+                      v-model="appointment.picOrVid"
+                      :items="isAdmin ? itemsAdminZero : itemsZero"
+                      :rules="rules"
+                      :label="$t('picOrVid.count')"
+                      :hint="$t('picOrVid.hint')"
+                      persistent-hint
+                      class="mb-2"
+                      required
+                    >
+                      <template #append>
+                        <InfoDialog
+                          :heading="$t('picOrVid.picOrVid')"
+                          :text="$t('picOrVid.info')"
+                        />
+                      </template>
+                    </v-select>
+                    <v-select
+                      v-if="commonSettings.picAndVidEnabled"
+                      v-model="appointment.picAndVid"
+                      :items="isAdmin ? itemsAdminZero : itemsZero"
+                      :rules="rules"
+                      :label="$t('picAndVid.count')"
+                      :hint="$t('picAndVid.hint')"
+                      persistent-hint
+                      class="mb-2"
+                      required
+                    >
+                      <template #append>
+                        <InfoDialog
+                          :heading="$t('picAndVid.picAndVid')"
+                          :text="$t('picAndVid.info')"
+                        />
+                      </template>
+                    </v-select>
+                    <v-select
+                      v-model="appointment.handcam"
+                      :items="isAdmin ? itemsAdminZero : itemsZero"
+                      :rules="rules"
+                      :label="$t('handcam.count')"
+                      :hint="$t('handcam.hint')"
+                      persistent-hint
+                      class="mb-2"
+                      required
+                    >
+                      <template #append>
+                        <InfoDialog
+                          :heading="$t('handcam.handcam')"
+                          :text="$t('handcam.info')"
+                        />
+                      </template>
+                    </v-select>
+                    <p
+                      v-if="slots !== null"
+                      class="text-body-2 text-medium-emphasis mt-2"
+                    >
+                      {{ $t("booking.selectionChanged") }}
+                    </p>
+                    <div class="d-flex flex-wrap align-center ga-2 mt-4">
+                      <v-btn
+                        type="submit"
+                        color="primary"
+                        size="large"
+                        :loading="loading"
+                        :disabled="loading"
+                        append-icon="mdi-magnify"
+                      >
+                        {{ $t("booking.searchSlots") }}
+                      </v-btn>
+                      <v-btn
+                        v-if="slots !== null"
+                        variant="text"
+                        :disabled="loading"
+                        @click="resetForm"
+                      >
+                        {{ $t("booking.startOver") }}
+                      </v-btn>
+                    </div>
+                  </v-form>
+                </v-col>
+                <v-col
+                  cols="12"
+                  md="5"
+                >
+                  <BookingRequirements />
+                </v-col>
+              </v-row>
+            </section>
+          </v-stepper-window-item>
+
+          <!-- 2: date and time -->
+          <v-stepper-window-item :value="2">
+            <section
+              id="availableSlotsPanel"
+              aria-labelledby="booking-step-2"
+            >
+              <h2
+                id="booking-step-2"
+                ref="heading2"
+                tabindex="-1"
+                class="text-h6 mb-2"
               >
-                <template #append>
-                  <InfoDialog
-                    :heading="$t('picOrVid.picOrVid')"
-                    :text="$t('picOrVid.info')"
-                  />
-                </template>
-              </v-select>
-              <v-select
-                v-if="commonSettings.picAndVidEnabled"
-                v-model="appointment.picAndVid"
-                :items="isAdmin ? itemsAdminZero : itemsZero"
-                :rules="rules"
-                :label="$t('picAndVid.count')"
-                :disabled="slots !== null && appointment.selectedTime !== null"
-                required
+                {{ $t("slot.available") }}
+              </h2>
+              <AvailableSlotsPanel
+                v-if="slots !== null"
+                :slots="slots"
+                :selected-date="appointment.selectedDate"
+                :selected-time="appointment.selectedTime"
+                @on-slot-selected="selectSlot"
+              />
+              <div class="d-flex mt-4">
+                <v-btn
+                  variant="text"
+                  prepend-icon="mdi-chevron-left"
+                  @click="goTo(1)"
+                >
+                  {{ $t("back") }}
+                </v-btn>
+              </div>
+            </section>
+          </v-stepper-window-item>
+
+          <!-- 3: customer and jumper details -->
+          <v-stepper-window-item :value="3">
+            <section
+              id="customerDataForm"
+              aria-labelledby="booking-step-3"
+            >
+              <h2
+                id="booking-step-3"
+                ref="heading3"
+                tabindex="-1"
+                class="text-h6"
               >
-                <template #append>
-                  <InfoDialog
-                    :heading="$t('picAndVid.picAndVid')"
-                    :text="$t('picAndVid.info')"
-                  />
-                </template>
-              </v-select>
-              <v-select
-                v-model="appointment.handcam"
-                :items="isAdmin ? itemsAdminZero : itemsZero"
-                :rules="rules"
-                :label="$t('handcam.count')"
-                :disabled="slots !== null && appointment.selectedTime !== null"
-                required
+                {{ $t("reservationData") }}
+              </h2>
+              <p
+                v-if="appointment.selectedDate"
+                class="text-body-1 text-medium-emphasis"
               >
-                <template #append>
-                  <InfoDialog
-                    :heading="$t('handcam.handcam')"
-                    :text="$t('handcam.info')"
-                  />
-                </template>
-              </v-select>
-              <v-btn
-                class="mr-4"
-                color="primary"
-                :loading="loading"
-                :disabled="
-                  loading === true ||
-                    (slots !== null && appointment.selectedTime !== null)
-                "
-                @click="searchForSlots"
+                {{
+                  $t("booking.selected", {
+                    date: $d(getDate(appointment.selectedDate), "dateYearMonthDayWeekdayLong"),
+                    time: appointment.selectedTime,
+                  })
+                }}
+              </p>
+              <CustomerDataForm
+                v-if="step >= 3 || visited.details"
+                :appointment="appointment"
+                @on-customer-data-back="backToSlotSelection"
+                @on-customer-data-continue="continueToConfirmation"
+                @remove-jumper="removeJumperFromAppointment"
+                @update-appointment-note="updateAppointmentNote"
+              />
+            </section>
+          </v-stepper-window-item>
+
+          <!-- 4: review and book -->
+          <v-stepper-window-item :value="4">
+            <section
+              id="confirmationForm"
+              aria-labelledby="booking-step-4"
+            >
+              <h2
+                id="booking-step-4"
+                ref="heading4"
+                tabindex="-1"
+                class="text-h6 mb-4"
               >
-                {{ $t("search") }}
-              </v-btn>
-              <v-btn
-                v-if="slots !== null && appointment.selectedTime !== null"
-                class="mr-4"
-                :loading="loading"
-                :disabled="loading"
-                @click="resetForm"
-              >
-                {{ $t("reset") }}
-              </v-btn>
-            </v-form>
-          </v-card-text>
-        </v-card>
-      </v-col>
-      <v-col
-        v-if="showSlotSelection"
-        id="availableSlotsPanel"
-        :cols="12"
-        :lg="6"
-        :sm="12"
-      >
-        <v-card>
-          <v-card-title
-            tag="h2"
-            class="text-wrap"
-          >
-            {{ $t("slot.available") }}
-          </v-card-title>
-          <v-card-text>
-            <AvailableSlotsPanel
-              :slots="slots"
-              @on-slot-selected="selectSlot"
-            />
-          </v-card-text>
-        </v-card>
-      </v-col>
-      <v-col
-        v-if="showCustomerDataForm"
-        id="customerDataForm"
-      >
-        <v-card>
-          <v-card-title
-            tag="h2"
-            class="text-wrap"
-          >
-            {{ $t("reservationData") }}:
-            {{
-              $d(
-                getDate(appointment.selectedDate),
-                "dateYearMonthDayWeekdayLong"
-              )
-            }}, {{ appointment.selectedTime }}
-          </v-card-title>
-          <v-card-text>
-            <CustomerDataForm
-              :appointment="appointment"
-              @on-customer-data-back="backToSlotSelection"
-              @on-customer-data-continue="continueToConfirmation"
-              @remove-jumper="removeJumperFromAppointment"
-              @update-appointment-note="updateAppointmentNote"
-            />
-          </v-card-text>
-        </v-card>
-      </v-col>
-      <v-col
-        v-if="showConfirmationForm"
-        id="confirmationForm"
-      >
-        <v-card>
-          <v-card-title
-            tag="h2"
-            class="text-wrap"
-          >
-            {{ $t("dataVerification") }}
-          </v-card-title>
-          <v-card-text>
-            <CustomerConfirmationForm
-              :appointment="appointment"
-              @on-customer-confirmation-back="backToCustomerData"
-            />
-          </v-card-text>
-        </v-card>
-      </v-col>
-    </v-row>
-  </div>
+                {{ $t("dataVerification") }}
+              </h2>
+              <CustomerConfirmationForm
+                v-if="step === 4"
+                :appointment="appointment"
+                @on-customer-confirmation-back="backToCustomerData"
+                @on-edit-step="editStep"
+              />
+            </section>
+          </v-stepper-window-item>
+        </v-stepper-window>
+      </v-stepper>
+    </v-col>
+  </v-row>
 </template>
 
 <script setup>
-import { ref, computed, watch } from "vue";
+import { ref, computed, watch, nextTick } from "vue";
 import { useI18n } from "vue-i18n";
+import { useDisplay } from "vuetify";
 import { useAuth0 } from "@auth0/auth0-vue";
 import { useAppointmentsStore } from "@/stores/appointments";
 import { useSettingsStore } from "@/stores/settings";
 import CustomerDataForm from "./CustomerDataForm.vue";
 import CustomerConfirmationForm from "./CustomerConfirmationForm.vue";
 import AvailableSlotsPanel from "./AvailableSlotsPanel.vue";
+import BookingRequirements from "./BookingRequirements.vue";
 import InfoDialog from "./InfoDialog.vue";
 import { DateTime } from "luxon";
 import { roleUtil } from "../shared/roles";
 
 const { t } = useI18n();
+const { smAndDown } = useDisplay();
 const auth = useAuth0();
 
 const appointmentsStore = useAppointmentsStore();
 const settingsStore = useSettingsStore();
 
+const STEP = { selection: 1, date: 2, details: 3, review: 4 };
+
+const steps = computed(() => [
+  { key: "selection", title: t("booking.steps.selection") },
+  { key: "date", title: t("booking.steps.date") },
+  { key: "details", title: t("booking.steps.details") },
+  { key: "review", title: t("booking.steps.review") },
+]);
+
+const step = ref(STEP.selection);
+// furthest step reached with the current search; earlier steps and the
+// details step can be reopened from the header. The review step is only
+// reached via "continue", so the details form is always validated first.
+const furthest = ref(STEP.selection);
+// the details form keeps its state once shown, even when going back
+const visited = ref({ details: false });
 const valid = ref(true);
 
 // Always build a fresh object: a shared template would carry customer/jumper
-// data over from one booking attempt to the next after "reset".
+// data over from one booking attempt to the next after "start over".
 const newAppointment = () => ({
   selectedDate: null,
   selectedTime: null,
@@ -269,36 +326,20 @@ const items = [1, 2, 3, 4];
 const itemsAdmin = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const itemsZero = [0, 1, 2, 3, 4];
 const itemsAdminZero = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-const lazy = ref(false);
 const slots = ref(null);
 const loading = ref(false);
-const showSlotSelection = ref(false);
-const showCustomerDataForm = ref(false);
-const showConfirmationForm = ref(false);
 
 const form = ref(null);
+const stepperRef = ref(null);
+const heading1 = ref(null);
+const heading2 = ref(null);
+const heading3 = ref(null);
+const heading4 = ref(null);
+const headings = { 1: heading1, 2: heading2, 3: heading3, 4: heading4 };
 
-const commonSettings = computed(() => {
-  let settings = settingsStore.commonSettings;
-  if (
-    typeof settings !== "undefined" &&
-    "dropzone" in settings &&
-    "name" in settings.dropzone
-  ) {
-    return settings;
-  }
-  return {
-    dropzone: {
-      name: "",
-      email: "",
-      mobile: "",
-    },
-  };
-});
+const commonSettings = computed(() => settingsStore.commonSettings ?? {});
 
 const rules = computed(() => {
-  const rulesList = [];
-
   const rule = (v) =>
     (!!v && v) <= appointment.value.tandem ||
     t("rules.moreVideoThanTandemBookings");
@@ -310,95 +351,94 @@ const rules = computed(() => {
       appointment.value.tandem ||
     t("rules.moreVideoThanTandemBookings");
 
-  rulesList.push(rule);
-  rulesList.push(allVidsRule);
-
-  return rulesList;
+  return [rule, allVidsRule];
 });
 
 const isAdmin = computed(() => roleUtil.isAdmin(auth));
 
-watch(appointment, () => {
-  validate();
-}, { deep: true });
+// re-validate the video counts when the tandem count changes
+watch(
+  () => [
+    appointment.value.tandem,
+    appointment.value.picOrVid,
+    appointment.value.picAndVid,
+    appointment.value.handcam,
+  ],
+  () => form.value?.validate()
+);
+
+// Move focus to the new step's heading: screen readers announce it, keyboard
+// users continue from there, and it scrolls the step into view on phones.
+function canJumpTo(n) {
+  return n !== step.value && (n < step.value || n <= Math.min(furthest.value, STEP.details));
+}
+
+async function goTo(n) {
+  step.value = n;
+  furthest.value = Math.max(furthest.value, n);
+  if (n === STEP.details) visited.value.details = true;
+  await nextTick();
+  // the window transition renders the new item a tick later
+  setTimeout(() => headings[n]?.value?.focus(), 0);
+}
 
 async function searchForSlots() {
   loading.value = true;
-  const { valid } = await form.value.validate();
-  if (valid) {
-    let query = {
+  try {
+    const { valid } = await form.value.validate();
+    if (!valid) return;
+    const query = {
       tandem: appointment.value.tandem,
       picOrVid: appointment.value.picOrVid,
       picAndVid: appointment.value.picAndVid,
       handcam: appointment.value.handcam,
     };
-    slots.value = await appointmentsStore.searchSlots(query);
-    slots.value = slots.value.sort(function (a, b) {
-      return new Date(a.date) - new Date(b.date);
-    });
-    showSlotSelection.value = true;
-    setTimeout(() => {
-      document.querySelector("#availableSlotsPanel")?.scrollIntoView({ behavior: "smooth" });
-    }, 1);
+    const found = await appointmentsStore.searchSlots(query);
+    slots.value = [...(found ?? [])].sort((a, b) => new Date(a.date) - new Date(b.date));
+    // a new search invalidates the previously chosen slot
+    appointment.value.selectedDate = null;
+    appointment.value.selectedTime = null;
+    furthest.value = STEP.date;
+    goTo(STEP.date);
+  } finally {
+    loading.value = false;
   }
-  loading.value = false;
 }
 
 function selectSlot(date, time) {
   appointment.value.selectedDate = date;
   appointment.value.selectedTime = time;
-  showSlotSelection.value = false;
-  showCustomerDataForm.value = true;
-  setTimeout(() => {
-    document.querySelector("#customerDataForm")?.scrollIntoView({ behavior: "smooth" });
-  }, 1);
+  goTo(STEP.details);
 }
 
 function resetForm() {
   slots.value = null;
   appointment.value = newAppointment();
-  showSlotSelection.value = false;
-  showCustomerDataForm.value = false;
-  showConfirmationForm.value = false;
-}
-
-function validate() {
-  form.value?.validate();
+  visited.value.details = false;
+  furthest.value = STEP.selection;
+  goTo(STEP.selection);
 }
 
 function backToSlotSelection(customer) {
   updateCustomer(customer);
-  showCustomerDataForm.value = false;
-  showSlotSelection.value = true;
-  setTimeout(() => {
-    document.querySelector("#availableSlotsPanel")?.scrollIntoView({ behavior: "smooth" });
-  }, 1);
+  goTo(STEP.date);
 }
 
 function continueToConfirmation(customer) {
   updateCustomer(customer);
-  showCustomerDataForm.value = false;
-  showConfirmationForm.value = true;
-  setTimeout(() => {
-    document.querySelector("#confirmationForm")?.scrollIntoView({ behavior: "smooth" });
-  }, 1);
+  goTo(STEP.review);
 }
 
 function backToCustomerData() {
-  showCustomerDataForm.value = true;
-  showConfirmationForm.value = false;
-  setTimeout(() => {
-    document.querySelector("#customerDataForm")?.scrollIntoView({ behavior: "smooth" });
-  }, 1);
+  goTo(STEP.details);
+}
+
+function editStep(name) {
+  goTo(STEP[name]);
 }
 
 function updateCustomer(customer) {
   appointment.value.customer = customer;
-}
-
-// "0170 456789" -> "0170456789"; keeps a leading + for international numbers
-function telHref(number) {
-  return String(number ?? "").replace(/[^\d+]/g, "");
 }
 
 function getDate(date) {
@@ -413,4 +453,17 @@ function removeJumperFromAppointment(num) {
 function updateAppointmentNote(note) {
   appointment.value.note = note;
 }
+
+defineExpose({ step, furthest, goTo, canJumpTo });
 </script>
+
+<style scoped>
+/* stepper titles wrap instead of being cut off */
+.booking-stepper :deep(.v-stepper-item__title) {
+  white-space: normal;
+}
+
+h2:focus {
+  outline: none;
+}
+</style>

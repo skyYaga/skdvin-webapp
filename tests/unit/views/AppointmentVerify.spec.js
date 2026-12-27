@@ -12,14 +12,18 @@ vi.mock('@/shared/appointment-service', () => ({
 const getComponent = () => import('@/views/AppointmentVerify.vue').then(m => m.default)
 
 describe('AppointmentVerify.vue', () => {
-  it('renders a v-alert', async () => {
+  it('shows a loading state until the link is checked', async () => {
     const AppointmentVerify = await getComponent()
     const wrapper = await mountComponent(AppointmentVerify, {
       auth: mockAuthenticatedUser(),
       stores: { appointments: createMockAppointmentsStore() },
       route: { query: { id: '123', token: 'abc' } },
     })
-    expect(wrapper.html()).toContain('v-alert')
+    const page = wrapper.findComponent({ name: 'ResultPage' })
+    expect(page.props()).toMatchObject({ type: 'loading', title: 'appointment.verify' })
+    await flushPromises()
+    expect(page.props()).toMatchObject({ type: 'success', title: 'appointment.confirmation.success' })
+    expect(wrapper.text()).toContain('result.verified')
   })
 
   it('shows success message on successful verification', async () => {

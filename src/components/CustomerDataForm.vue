@@ -4,7 +4,10 @@
       ref="form"
       v-model="valid"
     >
-      <v-container>
+      <v-container class="px-0">
+        <h3 class="text-subtitle-1 font-weight-bold mb-2">
+          {{ $t("contactData") }}
+        </h3>
         <v-row>
           <v-col>
             <v-text-field
@@ -98,22 +101,27 @@
           variant="outlined"
           @update:model-value="updateAppointmentNote"
         />
-        <v-row v-if="buttonVisible">
+        <div
+          v-if="buttonVisible"
+          class="d-flex align-center ga-2 mt-4"
+        >
           <v-btn
-            class="mr-4"
+            variant="text"
+            prepend-icon="mdi-chevron-left"
             @click="back"
           >
             {{ $t("back") }}
-          </v-btn><v-spacer /><v-btn
-            class="mr-4"
+          </v-btn>
+          <v-spacer />
+          <v-btn
             color="primary"
+            size="large"
+            append-icon="mdi-chevron-right"
             @click="validate"
           >
-            {{
-              $t("continue")
-            }}
+            {{ $t("continue") }}
           </v-btn>
-        </v-row>
+        </div>
       </v-container>
     </v-form>
   </div>
@@ -178,13 +186,20 @@ function back() {
 }
 
 async function validate() {
-  const { valid } = await form.value.validate();
+  const { valid, errors } = await form.value.validate();
   if (valid) {
     onCustomerDataFilled();
     emit("on-customer-data-continue", customer.value);
     return true;
   }
+  focusFirstError(errors);
   return false;
+}
+
+// On a long form the error may be off screen: take the user to it.
+function focusFirstError(errors) {
+  const id = errors?.[0]?.id;
+  if (id != null) document.getElementById(String(id))?.focus();
 }
 
 function onCustomerDataFilled() {

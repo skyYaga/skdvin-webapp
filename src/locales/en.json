@@ -59,7 +59,24 @@
   "bookable": "bookable",
   "booked": "Booked",
   "booking": {
-    "admin": "Admin booking"
+    "admin": "Admin booking",
+    "edit": "Edit",
+    "emailHint": "After booking you'll get an email with a confirmation link. Please confirm your appointment within 24 hours, otherwise it is cancelled automatically.",
+    "failed": "Unfortunately the booking didn't go through.",
+    "failedHint": "Please choose another date or try again later. Your details are kept.",
+    "groupHint": "For groups of 5 or more, please send us an email.",
+    "searchSlots": "Find available dates",
+    "selected": "Selected: {date}, {time}",
+    "selectionChanged": "After a change, simply search for available dates again.",
+    "services": "Services",
+    "slotsFound": "One available date found | {count} available dates found",
+    "startOver": "Start over",
+    "steps": {
+      "selection": "Selection",
+      "date": "Date",
+      "details": "Your details",
+      "review": "Review & book"
+    }
   },
   "cancel": "Cancel",
   "city": "City",
@@ -121,6 +138,7 @@
     "booked": "Handcam booked",
     "count": "Handcam count",
     "handcam": "Handcam",
+    "hint": "Your tandem master films with a camera on their hand",
     "info": "For how many of your booked tandem jumps would you like to have a handcam video (inside video)?<br />In this case, the images are taken by the tandemmaster himself via a camera attached to his hand."
   },
   "home": "Home",
@@ -146,6 +164,7 @@
   "jumpregulations": {
     "accept": "I have read and accepted the skydive regulations above.",
     "heading": "Skydive regulations",
+    "intro": "Please read the jump regulations carefully – they are there for your safety.",
     "text": "<li>skydiving is highly dependent on the weather. Therefore, for safety reasons, the final <strong>decision</strong> whether to jump or not lies with the <strong>tandem pilot</strong>.</li><li>Take at <strong>least 2 - 3 hours</strong> for your skydive, because the sequence and operation depend on many factors (weather, ...). In exceptional cases it may take longer. <br />The agreed appointment is only to be understood as a <strong>guideline</strong>. It is also worthwhile to stay the whole day.</li><li> It is essential to note <strong>minimum and maximum dimensions</strong> for passengers. In case of non-compliance there is no claim to the skydive.<ul><li>Minimum height: 140 cm</li><li>Maximum height: 190 cm</li><li>Maximum weight (with clothes!): 90 kg</li><li>Minimum age: 14 years (for minors the signature of <strong>both parents or guardians</strong> is required. The transport contract can also be filled out in advance).</li></ul></li><li>You should not show any <strong>serious bone injuries</strong> within the last 12 months.</li><li>On the day of the jump any influence of <strong>drugs or alcohol is forbidden</strong>.</li><li><strong>No pregnancy</strong> is allowed.</li><li>Please bring <strong>comfortable clothes and sneakers</strong> (without hooks and eyes) with you.</li><li>For safety reasons, it is not possible to jump with your <strong>own equipment</strong> (GoPro, Smartphone, etc.). If you want video/photos, please book this option.</li>"
   },
   "language": "Language",
@@ -168,6 +187,7 @@
     "booked": "Pic and Vid booked",
     "count": "Picture and video count",
     "enabled": "Pic and Vid enabled",
+    "hint": "A second skydiver takes photos and a video",
     "info": "For how many of your booked tandem jumps would you like to have photos AND video?<br />Here a second skydiver jumps out of the airplane together with the tandem and takes the shots.",
     "picAndVid": "Picture and video"
   },
@@ -175,6 +195,7 @@
     "available": "Video available",
     "booked": "Video booked",
     "count": "Video count",
+    "hint": "A second skydiver films you in free fall",
     "info": "For how many of your booked tandem jumps would you like to have a video?<br />Here a second skydiver jumps out of the airplane together with the tandem and takes the shots.",
     "picOrVid": "Video"
   },
@@ -189,11 +210,24 @@
   },
   "privacyStatement": "Privacy Statement",
   "profile": "Profile",
+  "requirements": {
+    "title": "Before you book",
+    "height": "Height between 1.40 m and 1.90 m",
+    "weight": "Max. 90 kg (including clothes)",
+    "age": "Minimum age 14 – minors need the signature of both parents or guardians",
+    "time": "Plan at least 2–3 hours on the day of the jump"
+  },
   "research": {
     "research": "Research"
   },
   "reservationData": "Reservation data",
   "reset": "Reset",
+  "result": {
+    "toHome": "Back to start",
+    "toAppointments": "To the appointments",
+    "spamHint": "No email? Please also check your spam folder.",
+    "verified": "Your appointment is confirmed. We look forward to seeing you!"
+  },
   "roleNames": {
     "ROLE_ADMIN": "Administrator",
     "ROLE_MODERATOR": "Moderator",
@@ -204,6 +238,7 @@
   "rules": {
     "acceptRegulations": "You have to accept the skydive regulations",
     "atLeast1Tandem": "You have to select at least 1 tandem",
+    "dateOfBirthInvalid": "Please enter a valid date of birth",
     "dateOfBirthNeeded": "You need to fill out date of birth",
     "emailNeeded": "Email is needed",
     "emailValid": "Email has to be vaild",
@@ -212,6 +247,7 @@
     "gdpr": "You have to accept this.",
     "invalidTime": "Invalid time",
     "max40Chars": "Maximum of 40 characters",
+    "minAge14": "The minimum age for a tandem jump is 14",
     "morePicAndVidThanPicOrVidSlots": "More pic AND vid than pic OR vid slots",
     "moreVideoThanTandemBookings": "More video bookings than tandem jumps",
     "moreVideoThanTandemSlots": "More video than tandem slots",
@@ -223,8 +259,8 @@
     "telValid": "Phone number has to be valid",
     "timeHasToBeSelected": "You have to select a time",
     "weight": "Weight including clothing may not exceed 90kg",
-    "zipValid": "Please enter a valid postal code",
-    "zipNeeded": "Zip code is needed"
+    "zipNeeded": "Zip code is needed",
+    "zipValid": "Please enter a valid postal code"
   },
   "save": "Save",
   "search": "Search",
