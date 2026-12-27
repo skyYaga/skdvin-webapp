@@ -367,19 +367,33 @@ watch(
   () => form.value?.validate()
 );
 
-// Move focus to the new step's heading: screen readers announce it, keyboard
-// users continue from there, and it scrolls the step into view on phones.
 function canJumpTo(n) {
   return n !== step.value && (n < step.value || n <= Math.min(furthest.value, STEP.details));
 }
 
+// Move focus to the new step's heading: screen readers announce it and
+// keyboard users continue from there.
 async function goTo(n) {
   step.value = n;
   furthest.value = Math.max(furthest.value, n);
   if (n === STEP.details) visited.value.details = true;
   await nextTick();
   // the window transition renders the new item a tick later
-  setTimeout(() => headings[n]?.value?.focus(), 0);
+  setTimeout(() => focusHeading(headings[n]?.value), 0);
+}
+
+// Plain focus() would let the browser scroll the overflow-hidden v-window
+// sideways while the step slides in, cutting off its left edge. So focus
+// without scrolling and scroll only the page, vertically, below the app bar.
+function focusHeading(el) {
+  if (!el) return;
+  el.focus({ preventScroll: true });
+  const appBar = document.querySelector(".v-app-bar")?.offsetHeight ?? 0;
+  const top = el.getBoundingClientRect().top - appBar - 16;
+  if (top < 0 || top > window.innerHeight / 2) {
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: window.scrollY + top, behavior: reduceMotion ? "auto" : "smooth" });
+  }
 }
 
 async function searchForSlots() {

@@ -242,6 +242,28 @@ test.describe("booking stepper", () => {
     await expect(booking.customerForm.getByRole("heading", { level: 2 })).toBeFocused();
   });
 
+  test("step content is never shifted sideways by the focus move", async ({ page, api }) => {
+    // focusing the heading during the slide transition used to scroll the
+    // overflow-hidden v-window horizontally, cutting off the left edge
+    const notShifted = async () => {
+      await expect.poll(() => page.locator(".booking-stepper .v-window").evaluate((el) => el.scrollLeft)).toBe(0);
+      await expect.poll(() => page.locator(".booking-stepper .v-window__container").evaluate((el) => el.scrollLeft)).toBe(0);
+    };
+    await booking.goto();
+    await booking.search();
+    await notShifted();
+    await booking.pickSlot();
+    await notShifted();
+    await booking.fillCustomer();
+    await booking.fillJumper(1);
+    await booking.continue();
+    await notShifted();
+    await booking.goToStep("details");
+    await notShifted();
+    await booking.goToStep("selection");
+    await notShifted();
+  });
+
   test("marks the chosen time and keeps it when going back", async ({ page, api }) => {
     await booking.goto();
     await booking.search();

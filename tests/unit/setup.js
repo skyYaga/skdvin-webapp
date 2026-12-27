@@ -58,3 +58,6 @@ config.global.config.warnHandler = (msg, instance, trace) => {
   if (msg.startsWith('Failed setting prop')) return
   console.warn(`[Vue warn]: ${msg}${trace}`)
 }
+
+// window.scrollTo is not implemented in jsdom (logs an error on each call)
+window.scrollTo = vi.fn()
