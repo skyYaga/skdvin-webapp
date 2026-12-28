@@ -1,0 +1,5 @@
+# Bulk reformats, skipped by `git blame`. GitHub uses this file automatically;
+# locally run once: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# style: reformat with Prettier 3 (#2043)
+59908fc6babd5909967a50ca1ee2d1f8584252f2
