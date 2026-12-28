@@ -117,6 +117,8 @@ test.describe("info dialog", () => {
     await expect(dialog).toBeHidden();
 
     await page.getByRole("button", { name: t("a11y.moreInfo", { topic }) }).click();
+    // Escape only closes once the overlay is active and focused: wait for it, or the key is lost on slow runners
+    await expect(page.getByRole("dialog").getByRole("heading", { name: topic })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toBeHidden();
   });
