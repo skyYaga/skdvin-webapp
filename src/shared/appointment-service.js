@@ -10,7 +10,7 @@ const searchSlots = async function (query) {
       params: query,
     });
     return parseList(response);
-  } catch (error) {
+  } catch {
     return [];
   }
 };

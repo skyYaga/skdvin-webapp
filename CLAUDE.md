@@ -14,7 +14,8 @@ nvm use              # Node 24 (see .nvmrc)
 npm ci               # Install dependencies
 npm run dev          # Start dev server with hot-reload (proxies /api to localhost:8081)
 npm run build        # Build for production
-npm run lint         # Lint (add -- --fix to auto-fix)
+npm run lint         # ESLint 10, flat config in eslint.config.js (add -- --fix to auto-fix)
+npm run format       # Prettier 3 (defaults, see .prettierrc.json); CI runs format:check
 npm test             # Run unit tests once (vitest run)
 npm run test:unit    # Run unit tests in watch mode
 npm run test:e2e     # Playwright e2e tests (mocked API, fake Auth0; builds with --mode e2e)

@@ -224,7 +224,6 @@ const date = computed({
             "Avoided redundant navigation to current location"
           )
         ) {
-          // eslint-disable-next-line
           console.error(err);
         }
       });

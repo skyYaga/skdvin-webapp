@@ -119,13 +119,11 @@ const router = createRouter({
 });
 
 router.onError((error) => {
-  // eslint-disable-next-line
   console.error(error);
   if (
     /ChunkLoadError:.*failed./i.test(error.message) ||
     /Loading.*chunk.*failed./i.test(error.message)
   ) {
-    // eslint-disable-next-line
     console.error("Reloading Window...");
     window.location.reload();
   }
