@@ -23,7 +23,7 @@
     "@fontsource/roboto": "^6.0.0",
     "@mdi/font": "^7.4.47",
     "@sentry/vue": "^11.29.0",
-    "axios": "^0.34.0",
+    "axios": "^1.23.0",
     "dompurify": "^3.5.2",
     "luxon": "^3.4.4",
     "pinia": "^2.1.0",
