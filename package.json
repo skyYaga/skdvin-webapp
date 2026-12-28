@@ -38,7 +38,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
-    "@pinia/testing": "^0.1.7",
+    "@pinia/testing": "^2.0.3",
     "@playwright/test": "^1.66.1",
     "@vitejs/plugin-vue": "^6.1.2",
     "@vitest/ui": "^5.1.2",
