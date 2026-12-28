@@ -29,6 +29,8 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm run build
+      # nginx.conf.erb in the nginx image: caching and security headers per location
+      - run: config/check-nginx.sh
       - run: npm test
 
   e2e:

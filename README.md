@@ -1,38 +1,27 @@
 # skdvin-webapp
 
 ![Node.js CI](https://github.com/skyYaga/skdvin-webapp/workflows/Node.js%20CI/badge.svg)
-[![Known Vulnerabilities](https://snyk.io//test/github/skyYaga/skdvin-webapp/badge.svg?targetFile=package.json)](https://snyk.io//test/github/skyYaga/skdvin-webapp?targetFile=package.json)
 
-## Project setup
+Booking app for tandem skydiving appointments: Vue 3, Vuetify 3, Pinia, Auth0, built with Vite and served by nginx on Heroku.
 
-```
-npm install
-```
-
-### Compiles and hot-reloads for development
+## Setup
 
 ```
-npm run serve
+nvm use      # Node 24, see .nvmrc
+npm ci
 ```
 
-### Compiles and minifies for production
+## Commands
 
 ```
-npm run build
+npm run dev            # dev server with hot reload, proxies /api to localhost:8081
+npm run build          # production build into dist/
+npm run lint           # ESLint
+npm run format         # Prettier (CI runs format:check)
+npm test               # unit tests (Vitest), once
+npm run test:unit      # unit tests in watch mode
+npm run test:e2e       # Playwright e2e against a mocked API, see e2e/README.md
+config/check-nginx.sh  # nginx headers check in Docker, needs a build
 ```
 
-### Run your unit tests
-
-```
-npm run test:unit
-```
-
-### Lints and fixes files
-
-```
-npm run lint
-```
-
-### Customize configuration
-
-See [Configuration Reference](https://cli.vuejs.org/config/).
+Configuration (`VITE_*` variables, set at build time) and architecture notes are in [CLAUDE.md](CLAUDE.md).

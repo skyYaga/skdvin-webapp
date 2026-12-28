@@ -139,3 +139,4 @@ The app is configured for Heroku deployment:
 - Production build outputs to `dist/`
 - Node version comes from `engines.node` in `package.json` (24.x)
 - `config/nginx.conf.erb` holds the Content-Security-Policy: new API/Auth0/Sentry hosts must be added to `connect-src`/`frame-src`
+- nginx caches `/assets/` (hashed) for a year and revalidates `index.html`; security headers live in one ERB variable because a location with its own `add_header` inherits none. `config/check-nginx.sh` (CI build job) serves `dist/` with the real config in Docker and checks the headers
