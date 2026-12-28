@@ -110,7 +110,7 @@ export class BookingPage {
     return this.customerForm.locator(".jumper-details").filter({
       has: this.page.locator("h3", {
         hasText: new RegExp(
-          `^${this.t("jumperHeading", { num }).replace("*", "\\*")}$`,
+          `^${escapeRegExp(this.t("jumperHeading", { num }))}$`,
         ),
       }),
     });
