@@ -10,7 +10,7 @@ This is a Vue 3 web application for managing skydiving tandem jump appointments.
 
 ### Development
 ```bash
-nvm use              # Node 22 (see .nvmrc)
+nvm use              # Node 24 (see .nvmrc)
 npm ci               # Install dependencies
 npm run dev          # Start dev server with hot-reload (proxies /api to localhost:8081)
 npm run build        # Build for production
@@ -38,7 +38,7 @@ npx vitest run path/to/test.spec.js
 - **Dates**: Luxon for date/time handling
 - **Monitoring**: Sentry for error tracking (production only)
 - **Testing**: Vitest with Vue Test Utils
-- **Runtime**: Node 22 (`.nvmrc`, `engines`), Vite 6, Vitest 3
+- **Runtime**: Node 24 (`.nvmrc`, `engines`), Vite 6, Vitest 3
 
 ### Directory Structure
 
@@ -136,5 +136,5 @@ The app is configured for Heroku deployment:
 - `Procfile` specifies nginx static server
 - `config/nginx.conf.erb` contains nginx configuration
 - Production build outputs to `dist/`
-- Node version comes from `engines.node` in `package.json` (22.x)
+- Node version comes from `engines.node` in `package.json` (24.x)
 - `config/nginx.conf.erb` holds the Content-Security-Policy: new API/Auth0/Sentry hosts must be added to `connect-src`/`frame-src`

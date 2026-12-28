@@ -6,14 +6,13 @@ name: Node.js CI
 on:
   push:
     branches:
-      - develop
-      - master
-      - v2
+      - main
   pull_request:
     branches:
-      - develop
-      - master
-      - v2
+      - main
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -21,9 +20,9 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: Use Node.js from .nvmrc
-      uses: actions/setup-node@v4
+      uses: actions/setup-node@v7
       with:
         node-version-file: .nvmrc
         cache: npm
@@ -37,9 +36,9 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: Use Node.js from .nvmrc
-      uses: actions/setup-node@v4
+      uses: actions/setup-node@v7
       with:
         node-version-file: .nvmrc
         cache: npm
@@ -47,7 +46,7 @@ jobs:
     - run: npm ci --ignore-scripts
     - run: npm run playwright:install
     - run: npm run test:e2e
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v7
       if: failure()
       with:
         name: playwright-report
@@ -55,3 +54,15 @@ jobs:
           playwright-report/
           test-results/
         retention-days: 14
+
+  dependency-review:
+    # Blocks PRs that add dependencies with known high/critical vulnerabilities
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+    - uses: actions/checkout@v7
+    - uses: actions/dependency-review-action@v5
+      with:
+        fail-on-severity: high
