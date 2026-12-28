@@ -35,7 +35,9 @@ const readonly = ref(false);
 const disabled = ref(false);
 // Track the currently displayed year so onMonthUpdate can form YYYY-MM even
 // when Vuetify 3 fires @update:month with just a 0-indexed number (no year).
-const displayYear = ref(props.date ? parseInt(props.date.substring(0, 4)) : new Date().getFullYear());
+const displayYear = ref(
+  props.date ? parseInt(props.date.substring(0, 4)) : new Date().getFullYear(),
+);
 
 const jumpdayDates = computed(() => jumpdayStore.jumpdays.map((j) => j.date));
 
@@ -47,11 +49,15 @@ watch(picker, (newDate, oldDate) => {
 });
 
 // Update picker when the date prop changes
-watch(() => props.date, (newDate, oldDate) => {
-  if (newDate && newDate !== oldDate && newDate !== picker.value) {
-    picker.value = newDate;
-  }
-}, { immediate: true });
+watch(
+  () => props.date,
+  (newDate, oldDate) => {
+    if (newDate && newDate !== oldDate && newDate !== picker.value) {
+      picker.value = newDate;
+    }
+  },
+  { immediate: true },
+);
 
 function onDateSelection(date) {
   // Ensure we always emit a YYYY-MM-DD string, regardless of what the picker gives us
@@ -59,7 +65,7 @@ function onDateSelection(date) {
   if (date instanceof Date) {
     // Convert Date object to YYYY-MM-DD in local timezone
     dateString = DateTime.fromJSDate(date).toISODate();
-  } else if (typeof date === 'string') {
+  } else if (typeof date === "string") {
     // If it's already a string, ensure it's in the right format
     dateString = DateTime.fromISO(date).toISODate();
   } else {
@@ -75,20 +81,24 @@ function onYearUpdate(year) {
 function onMonthUpdate(yearMonth) {
   let formattedMonth;
 
-  if (typeof yearMonth === 'number') {
+  if (typeof yearMonth === "number") {
     // Vuetify 3 fires @update:month with a 0-indexed month number (0 = January)
-    const monthStr = String(yearMonth + 1).padStart(2, '0');
+    const monthStr = String(yearMonth + 1).padStart(2, "0");
     formattedMonth = `${displayYear.value}-${monthStr}`;
-  } else if (typeof yearMonth === 'object' && yearMonth.year && yearMonth.month) {
+  } else if (
+    typeof yearMonth === "object" &&
+    yearMonth.year &&
+    yearMonth.month
+  ) {
     // Format: { year: 2024, month: 1 } where month is 1-12
-    const monthStr = String(yearMonth.month).padStart(2, '0');
+    const monthStr = String(yearMonth.month).padStart(2, "0");
     formattedMonth = `${yearMonth.year}-${monthStr}`;
-  } else if (typeof yearMonth === 'string') {
+  } else if (typeof yearMonth === "string") {
     if (/^\d{4}-\d{2}$/.test(yearMonth)) {
       formattedMonth = yearMonth;
     } else if (/^\d{4}-\d{1}$/.test(yearMonth)) {
-      const [year, month] = yearMonth.split('-');
-      formattedMonth = `${year}-${month.padStart(2, '0')}`;
+      const [year, month] = yearMonth.split("-");
+      formattedMonth = `${year}-${month.padStart(2, "0")}`;
     }
   }
 

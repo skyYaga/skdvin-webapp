@@ -5,43 +5,70 @@ import * as directives from "vuetify/directives";
 import { en, de } from "vuetify/locale";
 
 // Import components individually to avoid LoaderSlot compatibility issues
-import { VApp } from 'vuetify/components/VApp';
-import { VAppBar, VAppBarNavIcon, VAppBarTitle } from 'vuetify/components/VAppBar';
-import { VMain } from 'vuetify/components/VMain';
-import { VContainer, VRow, VCol, VSpacer } from 'vuetify/components/VGrid';
-import { VCard, VCardItem, VCardTitle, VCardText, VCardActions } from 'vuetify/components/VCard';
-import { VBtn } from 'vuetify/components/VBtn';
-import { VIcon } from 'vuetify/components/VIcon';
-import { VTextField } from 'vuetify/components/VTextField';
-import { VTextarea } from 'vuetify/components/VTextarea';
-import { VSelect } from 'vuetify/components/VSelect';
-import { VInput } from 'vuetify/components/VInput';
-import { VCheckbox } from 'vuetify/components/VCheckbox';
-import { VRadio } from 'vuetify/components/VRadio';
-import { VRadioGroup } from 'vuetify/components/VRadioGroup';
-import { VSwitch } from 'vuetify/components/VSwitch';
-import { VList, VListItem, VListItemTitle, VListGroup, VListSubheader } from 'vuetify/components/VList';
-import { VBtnToggle } from 'vuetify/components/VBtnToggle';
-import { VSkeletonLoader } from 'vuetify/components/VSkeletonLoader';
-import { VProgressLinear } from 'vuetify/components/VProgressLinear';
-import { VNavigationDrawer } from 'vuetify/components/VNavigationDrawer';
-import { VMenu } from 'vuetify/components/VMenu';
-import { VDialog } from 'vuetify/components/VDialog';
-import { VAlert } from 'vuetify/components/VAlert';
-import { VDataTable } from 'vuetify/components/VDataTable';
-import { VExpansionPanels, VExpansionPanel, VExpansionPanelTitle, VExpansionPanelText } from 'vuetify/components/VExpansionPanel';
-import { VChip } from 'vuetify/components/VChip';
-import { VStepper, VStepperHeader, VStepperItem, VStepperWindow, VStepperWindowItem } from 'vuetify/components/VStepper';
-import { VForm } from 'vuetify/components/VForm';
-import { VDivider } from 'vuetify/components/VDivider';
-import { VToolbar, VToolbarTitle } from 'vuetify/components/VToolbar';
-import { VDatePicker } from 'vuetify/components/VDatePicker';
-import { VProgressCircular } from 'vuetify/components/VProgressCircular';
-import { VOverlay } from 'vuetify/components/VOverlay';
-import { VFooter } from 'vuetify/components/VFooter';
-import { VSnackbar } from 'vuetify/components/VSnackbar';
-import { VTooltip } from 'vuetify/components/VTooltip';
-import { VTable } from 'vuetify/components/VTable';
+import { VApp } from "vuetify/components/VApp";
+import {
+  VAppBar,
+  VAppBarNavIcon,
+  VAppBarTitle,
+} from "vuetify/components/VAppBar";
+import { VMain } from "vuetify/components/VMain";
+import { VContainer, VRow, VCol, VSpacer } from "vuetify/components/VGrid";
+import {
+  VCard,
+  VCardItem,
+  VCardTitle,
+  VCardText,
+  VCardActions,
+} from "vuetify/components/VCard";
+import { VBtn } from "vuetify/components/VBtn";
+import { VIcon } from "vuetify/components/VIcon";
+import { VTextField } from "vuetify/components/VTextField";
+import { VTextarea } from "vuetify/components/VTextarea";
+import { VSelect } from "vuetify/components/VSelect";
+import { VInput } from "vuetify/components/VInput";
+import { VCheckbox } from "vuetify/components/VCheckbox";
+import { VRadio } from "vuetify/components/VRadio";
+import { VRadioGroup } from "vuetify/components/VRadioGroup";
+import { VSwitch } from "vuetify/components/VSwitch";
+import {
+  VList,
+  VListItem,
+  VListItemTitle,
+  VListGroup,
+  VListSubheader,
+} from "vuetify/components/VList";
+import { VBtnToggle } from "vuetify/components/VBtnToggle";
+import { VSkeletonLoader } from "vuetify/components/VSkeletonLoader";
+import { VProgressLinear } from "vuetify/components/VProgressLinear";
+import { VNavigationDrawer } from "vuetify/components/VNavigationDrawer";
+import { VMenu } from "vuetify/components/VMenu";
+import { VDialog } from "vuetify/components/VDialog";
+import { VAlert } from "vuetify/components/VAlert";
+import { VDataTable } from "vuetify/components/VDataTable";
+import {
+  VExpansionPanels,
+  VExpansionPanel,
+  VExpansionPanelTitle,
+  VExpansionPanelText,
+} from "vuetify/components/VExpansionPanel";
+import { VChip } from "vuetify/components/VChip";
+import {
+  VStepper,
+  VStepperHeader,
+  VStepperItem,
+  VStepperWindow,
+  VStepperWindowItem,
+} from "vuetify/components/VStepper";
+import { VForm } from "vuetify/components/VForm";
+import { VDivider } from "vuetify/components/VDivider";
+import { VToolbar, VToolbarTitle } from "vuetify/components/VToolbar";
+import { VDatePicker } from "vuetify/components/VDatePicker";
+import { VProgressCircular } from "vuetify/components/VProgressCircular";
+import { VOverlay } from "vuetify/components/VOverlay";
+import { VFooter } from "vuetify/components/VFooter";
+import { VSnackbar } from "vuetify/components/VSnackbar";
+import { VTooltip } from "vuetify/components/VTooltip";
+import { VTable } from "vuetify/components/VTable";
 
 const components = {
   VApp,
@@ -181,7 +208,7 @@ export default createVuetify({
   },
   defaults: {
     VBtn: {
-      style: [{ textTransform: 'none' }],
+      style: [{ textTransform: "none" }],
     },
     VCard: {
       elevation: 2,
@@ -194,28 +221,28 @@ export default createVuetify({
       border: "start",
     },
     VTextField: {
-      density: 'comfortable',
+      density: "comfortable",
     },
     VSelect: {
-      density: 'comfortable',
+      density: "comfortable",
     },
     VTextarea: {
-      density: 'comfortable',
+      density: "comfortable",
     },
     VCheckbox: {
-      density: 'comfortable',
+      density: "comfortable",
     },
     VSwitch: {
-      density: 'comfortable',
+      density: "comfortable",
     },
     VDataTable: {
-      density: 'comfortable',
+      density: "comfortable",
     },
     VList: {
-      density: 'compact',
+      density: "compact",
     },
     VListItem: {
-      density: 'compact',
+      density: "compact",
     },
   },
 });

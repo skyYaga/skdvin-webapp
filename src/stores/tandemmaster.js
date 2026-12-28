@@ -1,7 +1,7 @@
-import { defineStore } from 'pinia';
-import { tandemmasterService } from '../shared/tandemmaster-service';
+import { defineStore } from "pinia";
+import { tandemmasterService } from "../shared/tandemmaster-service";
 
-export const useTandemmasterStore = defineStore('tandemmaster', {
+export const useTandemmasterStore = defineStore("tandemmaster", {
   state: () => ({
     tandemmasters: [],
   }),
@@ -10,7 +10,10 @@ export const useTandemmasterStore = defineStore('tandemmaster', {
 
   actions: {
     async addTandemmaster(tandemmaster, token) {
-      const result = await tandemmasterService.addTandemmaster(tandemmaster, token);
+      const result = await tandemmasterService.addTandemmaster(
+        tandemmaster,
+        token,
+      );
       this.tandemmasters.unshift(result.payload);
       return result;
     },
@@ -22,8 +25,13 @@ export const useTandemmasterStore = defineStore('tandemmaster', {
     },
 
     async updateTandemmaster(tandemmaster, token) {
-      const result = await tandemmasterService.updateTandemmaster(tandemmaster, token);
-      const index = this.tandemmasters.findIndex((t) => t.id === result.payload.id);
+      const result = await tandemmasterService.updateTandemmaster(
+        tandemmaster,
+        token,
+      );
+      const index = this.tandemmasters.findIndex(
+        (t) => t.id === result.payload.id,
+      );
       if (index !== -1) {
         this.tandemmasters.splice(index, 1, result.payload);
       }
@@ -37,7 +45,10 @@ export const useTandemmasterStore = defineStore('tandemmaster', {
     },
 
     async getTandemmasterDetails(tandemmasterId, token) {
-      return await tandemmasterService.getTandemmasterDetails(tandemmasterId, token);
+      return await tandemmasterService.getTandemmasterDetails(
+        tandemmasterId,
+        token,
+      );
     },
 
     async getMeTandemmaster(token) {
@@ -47,14 +58,14 @@ export const useTandemmasterStore = defineStore('tandemmaster', {
     async updateTandemmasterAssigments(tandemmasterDetails, token) {
       return await tandemmasterService.updateTandemmasterAssigments(
         tandemmasterDetails,
-        token
+        token,
       );
     },
 
     async updateMeTandemmasterAssigments(tandemmasterDetails, token) {
       return await tandemmasterService.updateMeTandemmasterAssigments(
         tandemmasterDetails,
-        token
+        token,
       );
     },
   },

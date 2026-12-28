@@ -27,8 +27,8 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
+import { ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
 
 const props = defineProps({
   commonSettings: {
@@ -39,7 +39,7 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(['update-common-settings']);
+const emit = defineEmits(["update-common-settings"]);
 
 const { t } = useI18n();
 
@@ -58,6 +58,6 @@ watch(
   () => props.commonSettings,
   (val) => {
     tmpCommonSettings.value = JSON.parse(JSON.stringify(val));
-  }
+  },
 );
 </script>

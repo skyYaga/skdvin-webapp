@@ -23,7 +23,7 @@ const settings = ref({});
 
 async function loadSettings() {
   let result = await settingsStore.getSettings(
-    await auth.getAccessTokenSilently()
+    await auth.getAccessTokenSilently(),
   );
   settings.value = result.payload;
 }

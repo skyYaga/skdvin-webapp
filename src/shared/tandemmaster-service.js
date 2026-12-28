@@ -37,7 +37,7 @@ const getTandemmasterDetails = async function (tandemmasterId, token) {
         headers: {
           Authorization: `Bearer ${token}`, // send the access token through the 'Authorization' header
         },
-      }
+      },
     );
     return responseHandler.handleResponse(response, 200);
   } catch (error) {
@@ -67,7 +67,7 @@ const updateTandemmaster = async function (tandemmaster, token) {
         headers: {
           Authorization: `Bearer ${token}`, // send the access token through the 'Authorization' header
         },
-      }
+      },
     );
     return responseHandler.handleResponse(response, 200);
   } catch (error) {
@@ -90,7 +90,7 @@ const deleteTandemmaster = async function (id, token) {
 
 const updateTandemmasterAssigments = async function (
   tandemmasterDetails,
-  token
+  token,
 ) {
   try {
     const response = await axios.patch(
@@ -100,7 +100,7 @@ const updateTandemmasterAssigments = async function (
         headers: {
           Authorization: `Bearer ${token}`, // send the access token through the 'Authorization' header
         },
-      }
+      },
     );
     return responseHandler.handleResponse(response, 200);
   } catch (error) {
@@ -110,7 +110,7 @@ const updateTandemmasterAssigments = async function (
 
 const updateMeTandemmasterAssigments = async function (
   tandemmasterDetails,
-  token
+  token,
 ) {
   try {
     const response = await axios.patch(
@@ -120,7 +120,7 @@ const updateMeTandemmasterAssigments = async function (
         headers: {
           Authorization: `Bearer ${token}`, // send the access token through the 'Authorization' header
         },
-      }
+      },
     );
     return responseHandler.handleResponse(response, 200);
   } catch (error) {

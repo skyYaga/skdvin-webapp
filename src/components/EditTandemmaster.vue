@@ -8,8 +8,8 @@
           :rules="nameRulesComputed"
           required
           @update:model-value="updateTandemmaster()"
-        />
-      </v-col><v-col :lg="6">
+        /> </v-col
+      ><v-col :lg="6">
         <v-text-field
           v-model="tmpTandemmaster.lastName"
           :label="$t('lastName')"
@@ -27,8 +27,8 @@
           :label="$t('tel')"
           :rules="telRules"
           @update:model-value="updateTandemmaster()"
-        />
-      </v-col><v-col :lg="6">
+        /> </v-col
+      ><v-col :lg="6">
         <v-text-field
           v-model="tmpTandemmaster.email"
           type="email"
@@ -88,9 +88,12 @@ const telRules = telRulesOptional(i18n);
 const emailRules = emailRulesOptional(i18n);
 const tmpTandemmaster = ref(JSON.parse(JSON.stringify(props.tandemmaster)));
 
-watch(() => props.tandemmaster, (val) => {
-  tmpTandemmaster.value = JSON.parse(JSON.stringify(val));
-});
+watch(
+  () => props.tandemmaster,
+  (val) => {
+    tmpTandemmaster.value = JSON.parse(JSON.stringify(val));
+  },
+);
 
 function updateTandemmaster() {
   emit("update-tandemmaster", tmpTandemmaster.value);

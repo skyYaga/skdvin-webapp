@@ -1,7 +1,7 @@
-import { defineStore } from 'pinia';
-import { jumpdayService } from '../shared/jumpday-service';
+import { defineStore } from "pinia";
+import { jumpdayService } from "../shared/jumpday-service";
 
-export const useJumpdayStore = defineStore('jumpday', {
+export const useJumpdayStore = defineStore("jumpday", {
   state: () => ({
     jumpdays: [],
   }),
@@ -14,11 +14,11 @@ export const useJumpdayStore = defineStore('jumpday', {
   actions: {
     async getJumpdays(yearMonth, token) {
       const jumpdays = await jumpdayService.getJumpdays(yearMonth, token);
-      if (typeof jumpdays === 'number') {
+      if (typeof jumpdays === "number") {
         return jumpdays;
       }
       this.jumpdays = jumpdays;
-      return '';
+      return "";
     },
 
     async addJumpday(jumpday, token) {
@@ -32,7 +32,9 @@ export const useJumpdayStore = defineStore('jumpday', {
     async updateJumpday(jumpday, token) {
       const result = await jumpdayService.updateJumpday(jumpday, token);
       if (result.success) {
-        const index = this.jumpdays.findIndex((j) => j.date === result.payload.date);
+        const index = this.jumpdays.findIndex(
+          (j) => j.date === result.payload.date,
+        );
         if (index !== -1) {
           this.jumpdays.splice(index, 1, result.payload);
         }

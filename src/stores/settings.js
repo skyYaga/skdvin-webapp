@@ -1,13 +1,13 @@
-import { defineStore } from 'pinia';
-import { settingsService } from '../shared/settings-service';
+import { defineStore } from "pinia";
+import { settingsService } from "../shared/settings-service";
 
-export const useSettingsStore = defineStore('settings', {
+export const useSettingsStore = defineStore("settings", {
   state: () => ({
     settings: {},
     commonSettings: {
       dropzone: {
-        name: '',
-        email: '',
+        name: "",
+        email: "",
       },
     },
   }),
@@ -36,7 +36,10 @@ export const useSettingsStore = defineStore('settings', {
 
     async updateSettings(settingsToUpdate, token) {
       const settingsPayload = settingsToUpdate || this.settings;
-      const result = await settingsService.updateSettings(settingsPayload, token);
+      const result = await settingsService.updateSettings(
+        settingsPayload,
+        token,
+      );
       this.settings = result.payload;
       return result;
     },

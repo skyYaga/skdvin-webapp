@@ -8,35 +8,17 @@
       :loading="loading"
     >
       <template #[`item.favorite`]="{ item }">
-        <v-icon
-          v-if="item.favorite"
-          color="primary"
-        >
-          mdi-star
-        </v-icon>
+        <v-icon v-if="item.favorite" color="primary"> mdi-star </v-icon>
       </template>
       <template #[`item.handcam`]="{ item }">
-        <v-checkbox
-          v-model="item.handcam"
-          disabled
-          hide-details
-        />
+        <v-checkbox v-model="item.handcam" disabled hide-details />
       </template>
       <template #top>
-        <v-toolbar
-          flat
-          color="surface"
-        >
+        <v-toolbar flat color="surface">
           <v-toolbar-title>
-            {{
-              $t("tandemmaster.tandemmaster")
-            }}
+            {{ $t("tandemmaster.tandemmaster") }}
           </v-toolbar-title>
-          <v-divider
-            class="mx-4"
-            inset
-            vertical
-          />
+          <v-divider class="mx-4" inset vertical />
           <v-text-field
             v-model="search"
             append-icon="mdi-magnify"
@@ -45,19 +27,10 @@
             hide-details
           />
           <v-spacer />
-          <v-dialog
-            v-model="dialog"
-            max-width="500px"
-          >
+          <v-dialog v-model="dialog" max-width="500px">
             <template #activator="{ props: activatorProps }">
-              <v-btn
-                color="primary"
-                class="mb-2"
-                v-bind="activatorProps"
-              >
-                {{
-                  $t("tandemmaster.add")
-                }}
+              <v-btn color="primary" class="mb-2" v-bind="activatorProps">
+                {{ $t("tandemmaster.add") }}
               </v-btn>
             </template>
             <v-card>
@@ -66,10 +39,7 @@
               </v-card-title>
 
               <v-card-text>
-                <v-form
-                  ref="form"
-                  v-model="valid"
-                >
+                <v-form ref="form" v-model="valid">
                   <EditTandemmaster
                     :tandemmaster="editedItem"
                     @update-tandemmaster="editedItem = $event"
@@ -79,23 +49,11 @@
 
               <v-card-actions>
                 <v-spacer />
-                <v-btn
-                  color="primary"
-                  variant="text"
-                  @click="close"
-                >
-                  {{
-                    $t("cancel")
-                  }}
+                <v-btn color="primary" variant="text" @click="close">
+                  {{ $t("cancel") }}
                 </v-btn>
-                <v-btn
-                  color="primary"
-                  variant="text"
-                  @click="save"
-                >
-                  {{
-                    $t("save")
-                  }}
+                <v-btn color="primary" variant="text" @click="save">
+                  {{ $t("save") }}
                 </v-btn>
               </v-card-actions>
             </v-card>
@@ -107,21 +65,27 @@
           icon="mdi-pencil"
           variant="text"
           density="comfortable"
-          :aria-label="$t('a11y.edit', { name: `${item.firstName} ${item.lastName}` })"
+          :aria-label="
+            $t('a11y.edit', { name: `${item.firstName} ${item.lastName}` })
+          "
           @click="editTandemmaster(item)"
         />
         <v-btn
           icon="mdi-delete"
           variant="text"
           density="comfortable"
-          :aria-label="$t('a11y.delete', { name: `${item.firstName} ${item.lastName}` })"
+          :aria-label="
+            $t('a11y.delete', { name: `${item.firstName} ${item.lastName}` })
+          "
           @click="deleteItem(item)"
         />
         <v-btn
           icon="mdi-calendar-month"
           variant="text"
           density="comfortable"
-          :aria-label="$t('a11y.assign', { name: `${item.firstName} ${item.lastName}` })"
+          :aria-label="
+            $t('a11y.assign', { name: `${item.firstName} ${item.lastName}` })
+          "
           @click="assignTandemmaster(item)"
         />
       </template>
@@ -223,7 +187,7 @@ async function deleteItem(item) {
       t("tandemmaster.delete.question", {
         firstName: item.firstName,
         lastName: item.lastName,
-      })
+      }),
     )
   ) {
     await deleteTandemmaster(item);
@@ -236,7 +200,7 @@ async function saveTandemmaster() {
     updating.value = true;
     let result = await tandemmasterStore.addTandemmaster(
       editedItem.value,
-      await auth.getAccessTokenSilently()
+      await auth.getAccessTokenSilently(),
     );
     updating.value = false;
     if (result.success) {
@@ -254,7 +218,7 @@ async function updateTandemmaster() {
     updating.value = true;
     let result = await tandemmasterStore.updateTandemmaster(
       editedItem.value,
-      await auth.getAccessTokenSilently()
+      await auth.getAccessTokenSilently(),
     );
     updating.value = false;
     if (result.success) {
@@ -270,7 +234,7 @@ async function deleteTandemmaster(item) {
   updating.value = true;
   let result = await tandemmasterStore.deleteTandemmaster(
     item.id,
-    await auth.getAccessTokenSilently()
+    await auth.getAccessTokenSilently(),
   );
   updating.value = false;
   if (result.success) {

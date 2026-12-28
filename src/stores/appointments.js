@@ -1,9 +1,9 @@
-import { defineStore } from 'pinia';
-import { appointmentService } from '../shared/appointment-service';
-import { legacyVoucherService } from '../shared/legacy-voucher-service';
-import { userService } from '../shared/user-service';
+import { defineStore } from "pinia";
+import { appointmentService } from "../shared/appointment-service";
+import { legacyVoucherService } from "../shared/legacy-voucher-service";
+import { userService } from "../shared/user-service";
 
-export const useAppointmentsStore = defineStore('appointments', {
+export const useAppointmentsStore = defineStore("appointments", {
   state: () => ({
     appointments: [],
     appointment: null,
@@ -30,7 +30,7 @@ export const useAppointmentsStore = defineStore('appointments', {
     async addAppointment(appointment) {
       const result = await appointmentService.saveAppointment(
         appointment,
-        this.locale
+        this.locale,
       );
       return result;
     },
@@ -38,7 +38,7 @@ export const useAppointmentsStore = defineStore('appointments', {
     async addAdminAppointment(appointment, token) {
       const result = await appointmentService.saveAdminAppointment(
         appointment,
-        token
+        token,
       );
       return result;
     },
@@ -47,13 +47,16 @@ export const useAppointmentsStore = defineStore('appointments', {
       const result = await appointmentService.verifyAppointment(
         id,
         token,
-        this.locale
+        this.locale,
       );
       return result;
     },
 
     async getAppointments(date, token) {
-      const appointments = await appointmentService.getAppointments(date, token);
+      const appointments = await appointmentService.getAppointments(
+        date,
+        token,
+      );
       appointments.sort((a, b) => {
         if (a === null) return 1;
         if (b === null) return -1;
@@ -65,7 +68,7 @@ export const useAppointmentsStore = defineStore('appointments', {
     async getAppointment(appointmentId, token) {
       const appointment = await appointmentService.getAppointment(
         appointmentId,
-        token
+        token,
       );
       return appointment;
     },
@@ -74,14 +77,14 @@ export const useAppointmentsStore = defineStore('appointments', {
     // previous one if the API refuses. Returns "" or the error.
     async updateAppointmentState(appointmentId, appointmentState, token) {
       const appointment = this.appointments?.find(
-        (a) => a.appointmentId === appointmentId
+        (a) => a.appointmentId === appointmentId,
       );
       const previous = appointment?.state;
       if (appointment) appointment.state = appointmentState.state;
       const error = await appointmentService.updateAppointmentState(
         appointmentId,
         appointmentState,
-        token
+        token,
       );
       if (error && appointment) appointment.state = previous;
       return error;
@@ -91,11 +94,11 @@ export const useAppointmentsStore = defineStore('appointments', {
       const result = await appointmentService.updateAppointment(
         appointment,
         token,
-        this.locale
+        this.locale,
       );
       if (result.success) {
         const index = this.appointments.findIndex(
-          (a) => a.appointmentId === result.payload.appointmentId
+          (a) => a.appointmentId === result.payload.appointmentId,
         );
         if (index !== -1) {
           this.appointments.splice(index, 1, result.payload);
@@ -107,11 +110,11 @@ export const useAppointmentsStore = defineStore('appointments', {
     async updateAdminAppointment(appointment, token) {
       const result = await appointmentService.updateAdminAppointment(
         appointment,
-        token
+        token,
       );
       if (result.success) {
         const index = this.appointments.findIndex(
-          (a) => a.appointmentId === result.payload.appointmentId
+          (a) => a.appointmentId === result.payload.appointmentId,
         );
         if (index !== -1) {
           this.appointments.splice(index, 1, result.payload);
@@ -124,11 +127,11 @@ export const useAppointmentsStore = defineStore('appointments', {
       const result = await appointmentService.deleteAppointment(
         appointmentId,
         token,
-        this.locale
+        this.locale,
       );
       if (result.success) {
         this.appointments = this.appointments.filter(
-          (a) => a.appointmentId !== appointmentId
+          (a) => a.appointmentId !== appointmentId,
         );
       }
       return result;

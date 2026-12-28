@@ -1,10 +1,7 @@
 <template>
   <div>
     <v-card>
-      <v-card-title
-        tag="h2"
-        class="text-h6"
-      >
+      <v-card-title tag="h2" class="text-h6">
         {{ $t("videoflyer.available") }}
       </v-card-title>
       <v-table v-scroll-region="$t('videoflyer.available')">
@@ -31,10 +28,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr
-            v-for="videoflyer in videoflyers"
-            :key="videoflyer.flyer.id"
-          >
+          <tr v-for="videoflyer in videoflyers" :key="videoflyer.flyer.id">
             <td>
               {{ videoflyer.flyer.firstName }} {{ videoflyer.flyer.lastName }}
             </td>
@@ -57,17 +51,9 @@
             <td>{{ videoflyer.from }}</td>
             <td>{{ videoflyer.to }}</td>
             <td>
-              <v-tooltip
-                v-if="videoflyer.note"
-                location="bottom"
-              >
+              <v-tooltip v-if="videoflyer.note" location="bottom">
                 <template #activator="{ props }">
-                  <v-icon
-                    color="primary"
-                    v-bind="props"
-                  >
-                    mdi-note
-                  </v-icon>
+                  <v-icon color="primary" v-bind="props"> mdi-note </v-icon>
                 </template>
                 <span>{{ videoflyer.note }}</span>
               </v-tooltip>

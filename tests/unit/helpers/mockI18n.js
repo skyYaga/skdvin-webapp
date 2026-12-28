@@ -17,23 +17,23 @@ export function createMock$t(customTranslations = {}) {
   return (key, params) => {
     // Check for custom translation first
     if (customTranslations[key]) {
-      let result = customTranslations[key]
+      let result = customTranslations[key];
       if (params) {
-        Object.keys(params).forEach(param => {
-          result = result.replace(`{${param}}`, params[param])
-        })
+        Object.keys(params).forEach((param) => {
+          result = result.replace(`{${param}}`, params[param]);
+        });
       }
-      return result
+      return result;
     }
 
     // Default: return key with params interpolated
-    if (!params) return key
-    let result = key
-    Object.keys(params).forEach(param => {
-      result = result.replace(`{${param}}`, params[param])
-    })
-    return result
-  }
+    if (!params) return key;
+    let result = key;
+    Object.keys(params).forEach((param) => {
+      result = result.replace(`{${param}}`, params[param]);
+    });
+    return result;
+  };
 }
 
 /**
@@ -42,11 +42,7 @@ export function createMock$t(customTranslations = {}) {
  * @returns {Object} Mock i18n instance
  */
 export function createMockI18n(options = {}) {
-  const {
-    locale = 'de',
-    fallbackLocale = 'en',
-    translations = {},
-  } = options
+  const { locale = "de", fallbackLocale = "en", translations = {} } = options;
 
   return {
     locale: { value: locale },
@@ -55,49 +51,49 @@ export function createMockI18n(options = {}) {
     d: (date, format) => {
       // Simple date formatter for testing
       if (date instanceof Date) {
-        return date.toLocaleDateString(locale)
+        return date.toLocaleDateString(locale);
       }
-      return String(date)
+      return String(date);
     },
     n: (number, format) => {
       // Simple number formatter for testing
-      return String(number)
+      return String(number);
     },
-  }
+  };
 }
 
 /**
  * Common German translations for testing
  */
 export const commonTranslations = {
-  'appointment.details': 'Termindetails',
-  'appointment.overview.back': 'Zurück zur Übersicht',
-  'tandem.tandem': 'Tandem',
-  'tandem.tandems': 'Tandems',
-  'picOrVid.picOrVid': 'Foto oder Video',
-  'picAndVid.picAndVid': 'Foto und Video',
-  'handcam.handcam': 'Handcam',
-  'notes': 'Notizen',
-  'firstName': 'Vorname',
-  'lastName': 'Nachname',
-  'email': 'E-Mail',
-  'phone': 'Telefon',
-  'address': 'Adresse',
-  'city': 'Stadt',
-  'zip': 'PLZ',
-  'save': 'Speichern',
-  'cancel': 'Abbrechen',
-  'delete': 'Löschen',
-  'update': 'Aktualisieren',
-  'reset': 'Zurücksetzen',
-  'search': 'Suchen',
-  'active': 'Aktiv',
-  'done': 'Erledigt',
-  'ok': 'OK',
-  'yes': 'Ja',
-  'no': 'Nein',
-  'loading': 'Lädt...',
-  'error': 'Fehler',
-  'success': 'Erfolg',
-  'accessdenied': 'Zugriff verweigert',
-}
+  "appointment.details": "Termindetails",
+  "appointment.overview.back": "Zurück zur Übersicht",
+  "tandem.tandem": "Tandem",
+  "tandem.tandems": "Tandems",
+  "picOrVid.picOrVid": "Foto oder Video",
+  "picAndVid.picAndVid": "Foto und Video",
+  "handcam.handcam": "Handcam",
+  notes: "Notizen",
+  firstName: "Vorname",
+  lastName: "Nachname",
+  email: "E-Mail",
+  phone: "Telefon",
+  address: "Adresse",
+  city: "Stadt",
+  zip: "PLZ",
+  save: "Speichern",
+  cancel: "Abbrechen",
+  delete: "Löschen",
+  update: "Aktualisieren",
+  reset: "Zurücksetzen",
+  search: "Suchen",
+  active: "Aktiv",
+  done: "Erledigt",
+  ok: "OK",
+  yes: "Ja",
+  no: "Nein",
+  loading: "Lädt...",
+  error: "Fehler",
+  success: "Erfolg",
+  accessdenied: "Zugriff verweigert",
+};

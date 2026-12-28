@@ -1,24 +1,13 @@
 <template>
   <div class="available-slots">
-    <v-alert
-      v-if="visibleSlots.length === 0"
-      type="info"
-    >
+    <v-alert v-if="visibleSlots.length === 0" type="info">
       {{ $t("slot.noFreeFound") }}
     </v-alert>
     <!-- announced by screen readers when the search result arrives -->
-    <p
-      v-else
-      class="text-body-2 text-medium-emphasis mb-2"
-      aria-live="polite"
-    >
+    <p v-else class="text-body-2 text-medium-emphasis mb-2" aria-live="polite">
       {{ $t("booking.slotsFound", { count: slotCount }, slotCount) }}
     </p>
-    <section
-      v-for="month in getMonthsForSlots"
-      :key="month"
-      class="mb-2"
-    >
+    <section v-for="month in getMonthsForSlots" :key="month" class="mb-2">
       <h3
         v-if="getMonthsForSlots.length > 1"
         class="text-overline text-medium-emphasis mt-2"
@@ -84,22 +73,24 @@ const visibleSlots = computed(() =>
   props.slots
     .filter(isTodayOrLater)
     .slice()
-    .sort((a, b) => DateTime.fromISO(a.date) - DateTime.fromISO(b.date))
+    .sort((a, b) => DateTime.fromISO(a.date) - DateTime.fromISO(b.date)),
 );
 
 const slotCount = computed(() =>
-  visibleSlots.value.reduce((n, slot) => n + (slot.times?.length ?? 0), 0)
+  visibleSlots.value.reduce((n, slot) => n + (slot.times?.length ?? 0), 0),
 );
 
 const getMonthsForSlots = computed(() => [
   ...new Set(
-    visibleSlots.value.map((slot) => DateTime.fromISO(slot.date).toFormat("yyyy-MM"))
+    visibleSlots.value.map((slot) =>
+      DateTime.fromISO(slot.date).toFormat("yyyy-MM"),
+    ),
   ),
 ]);
 
 function slotsInMonth(month) {
   return visibleSlots.value.filter((slot) =>
-    DateTime.fromISO(slot.date).hasSame(DateTime.fromISO(month), "month")
+    DateTime.fromISO(slot.date).hasSame(DateTime.fromISO(month), "month"),
   );
 }
 

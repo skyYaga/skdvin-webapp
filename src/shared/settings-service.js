@@ -51,7 +51,7 @@ const updateSettings = async function (settings, token) {
         headers: {
           Authorization: `Bearer ${token}`,
         },
-      }
+      },
     );
     return responseHandler.handleResponse(response, 200);
   } catch (error) {

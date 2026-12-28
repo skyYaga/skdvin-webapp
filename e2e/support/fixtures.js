@@ -21,7 +21,10 @@ export const test = base.extend({
     await use(async (role) => {
       const user = ROLE_USERS[role];
       if (!user) throw new Error(`unknown role ${role}`);
-      await page.addInitScript((u) => window.localStorage.setItem("e2e-auth", JSON.stringify(u)), user);
+      await page.addInitScript(
+        (u) => window.localStorage.setItem("e2e-auth", JSON.stringify(u)),
+        user,
+      );
     });
   },
 });

@@ -1,7 +1,7 @@
-import { defineStore } from 'pinia';
-import { videoflyerService } from '../shared/videoflyer-service';
+import { defineStore } from "pinia";
+import { videoflyerService } from "../shared/videoflyer-service";
 
-export const useVideoflyerStore = defineStore('videoflyer', {
+export const useVideoflyerStore = defineStore("videoflyer", {
   state: () => ({
     videoflyers: [],
   }),
@@ -22,8 +22,13 @@ export const useVideoflyerStore = defineStore('videoflyer', {
     },
 
     async updateVideoflyer(videoflyer, token) {
-      const result = await videoflyerService.updateVideoflyer(videoflyer, token);
-      const index = this.videoflyers.findIndex((t) => t.id === result.payload.id);
+      const result = await videoflyerService.updateVideoflyer(
+        videoflyer,
+        token,
+      );
+      const index = this.videoflyers.findIndex(
+        (t) => t.id === result.payload.id,
+      );
       if (index !== -1) {
         this.videoflyers.splice(index, 1, result.payload);
       }
@@ -47,14 +52,14 @@ export const useVideoflyerStore = defineStore('videoflyer', {
     async updateVideoflyerAssigments(videoflyerDetails, token) {
       return await videoflyerService.updateVideoflyerAssigments(
         videoflyerDetails,
-        token
+        token,
       );
     },
 
     async updateMeVideoflyerAssigments(videoflyerDetails, token) {
       return await videoflyerService.updateMeVideoflyerAssigments(
         videoflyerDetails,
-        token
+        token,
       );
     },
   },

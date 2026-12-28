@@ -1,46 +1,53 @@
-import { defineConfig } from 'vite'
-import vue from '@vitejs/plugin-vue'
-import vuetify from 'vite-plugin-vuetify'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { defineConfig } from "vite";
+import vue from "@vitejs/plugin-vue";
+import vuetify from "vite-plugin-vuetify";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
-  plugins: [
-    vue(),
-    vuetify({ autoImport: false }),
-  ],
+  plugins: [vue(), vuetify({ autoImport: false })],
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
+      "@": path.resolve(__dirname, "./src"),
       // In test mode, redirect @auth0/auth0-vue to a lightweight mock so
       // components share the same Vue instance as the test environment.
-      ...(process.env.VITEST ? {
-        '@auth0/auth0-vue': path.resolve(__dirname, 'tests/unit/__mocks__/auth0-vue.js'),
-      } : {}),
+      ...(process.env.VITEST
+        ? {
+            "@auth0/auth0-vue": path.resolve(
+              __dirname,
+              "tests/unit/__mocks__/auth0-vue.js",
+            ),
+          }
+        : {}),
       // Playwright builds (`vite build --mode e2e`) use a fake Auth0 whose
       // user/roles are set by the tests. Never active in normal builds.
-      ...(mode === 'e2e' ? {
-        '@auth0/auth0-vue': path.resolve(__dirname, 'e2e/support/auth0-stub.js'),
-      } : {}),
+      ...(mode === "e2e"
+        ? {
+            "@auth0/auth0-vue": path.resolve(
+              __dirname,
+              "e2e/support/auth0-stub.js",
+            ),
+          }
+        : {}),
     },
-    extensions: ['.js', '.json', '.jsx', '.mjs', '.ts', '.tsx', '.vue']
+    extensions: [".js", ".json", ".jsx", ".mjs", ".ts", ".tsx", ".vue"],
   },
   server: {
     port: 8080,
     proxy: {
-      '/api': {
-        target: 'http://localhost:8081',
+      "/api": {
+        target: "http://localhost:8081",
         changeOrigin: true,
-        ws: true
-      }
-    }
+        ws: true,
+      },
+    },
   },
   define: {
-    'process.env': {},
-    __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false'
+    "process.env": {},
+    __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: "false",
   },
   build: {
     rolldownOptions: {
@@ -51,13 +58,21 @@ export default defineConfig(({ mode }) => ({
         codeSplitting: {
           groups: [
             {
-              name: 'vue',
+              name: "vue",
               test: /[\\/]node_modules[\\/](@vue|vue|vue-router|vue-i18n|@intlify|pinia)[\\/]/,
               priority: 40,
             },
-            { name: 'vuetify', test: /[\\/]node_modules[\\/]vuetify[\\/]/, priority: 30 },
-            { name: 'sentry', test: /[\\/]node_modules[\\/]@sentry/, priority: 20 },
-            { name: 'vendor', test: /[\\/]node_modules[\\/]/, priority: 10 },
+            {
+              name: "vuetify",
+              test: /[\\/]node_modules[\\/]vuetify[\\/]/,
+              priority: 30,
+            },
+            {
+              name: "sentry",
+              test: /[\\/]node_modules[\\/]@sentry/,
+              priority: 20,
+            },
+            { name: "vendor", test: /[\\/]node_modules[\\/]/, priority: 10 },
           ],
         },
       },
@@ -69,27 +84,23 @@ export default defineConfig(({ mode }) => ({
     // axios/form-data need). Let Node.js load them from CJS directly so all
     // packages share the same module instances.
     include: process.env.VITEST
-      ? ['vue-router', 'vuetify', 'luxon']
-      : ['vue', 'vue-router', 'vuetify', 'luxon', 'axios']
+      ? ["vue-router", "vuetify", "luxon"]
+      : ["vue", "vue-router", "vuetify", "luxon", "axios"],
   },
   test: {
     globals: true,
-    environment: 'jsdom',
-    setupFiles: ['tests/unit/setup.js'],
-    include: ['tests/unit/**/*.spec.js'],
+    environment: "jsdom",
+    setupFiles: ["tests/unit/setup.js"],
+    include: ["tests/unit/**/*.spec.js"],
     server: {
       deps: {
-        inline: ['vuetify'],
+        inline: ["vuetify"],
       },
     },
     coverage: {
-      provider: 'v8',
-      reporter: ['text', 'json', 'html'],
-      exclude: [
-        'node_modules/',
-        'tests/',
-        '**/*.spec.js',
-      ]
-    }
-  }
-}))
+      provider: "v8",
+      reporter: ["text", "json", "html"],
+      exclude: ["node_modules/", "tests/", "**/*.spec.js"],
+    },
+  },
+}));

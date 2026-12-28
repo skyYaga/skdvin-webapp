@@ -1,9 +1,6 @@
 <template>
   <v-container fluid>
-    <LoadingState
-      v-if="loading"
-      skeleton="heading, card"
-    />
+    <LoadingState v-if="loading" skeleton="heading, card" />
     <div v-if="!loading">
       <v-btn
         variant="text"
@@ -15,11 +12,7 @@
       </v-btn>
       <PageHeader :title="$t('appointment.details')" />
       <v-row>
-        <v-col
-          cols="12"
-          :lg="6"
-          :sm="12"
-        >
+        <v-col cols="12" :lg="6" :sm="12">
           <v-card>
             <CustomerDataForm
               ref="customerDataForm"
@@ -29,8 +22,8 @@
               @remove-jumper="removeJumperFromAppointment"
               @update-appointment-note="updateAppointmentNote"
             />
-          </v-card>
-        </v-col><v-col :lg="6">
+          </v-card> </v-col
+        ><v-col :lg="6">
           <AvailableSlotsPanel
             v-if="availableSlots.length > 0 && !slotSelected"
             id="availableSlotsPanel"
@@ -47,11 +40,7 @@
               :slots="slots"
               @update-appointment="localAppointment = $event"
             />
-            <div
-              v-if="slotSelected"
-              id="selectedSlotDiv"
-              class="pa-5"
-            >
+            <div v-if="slotSelected" id="selectedSlotDiv" class="pa-5">
               {{
                 $t("appointment.newselected", {
                   date: getDate(),
@@ -121,10 +110,7 @@
       </v-row>
     </div>
     <div class="text-center">
-      <v-dialog
-        v-model="showDeletionDialog"
-        width="500"
-      >
+      <v-dialog v-model="showDeletionDialog" width="500">
         <v-card>
           <v-card-title class="text-h5">
             {{ $t("appointment.delete.question") }}
@@ -134,17 +120,10 @@
 
           <v-card-actions>
             <v-spacer />
-            <v-btn
-              variant="text"
-              @click="showDeletionDialog = false"
-            >
+            <v-btn variant="text" @click="showDeletionDialog = false">
               {{ $t("cancel") }}
             </v-btn>
-            <v-btn
-              color="error"
-              variant="flat"
-              @click="deleteAppointment"
-            >
+            <v-btn color="error" variant="flat" @click="deleteAppointment">
               {{ $t("delete") }}
             </v-btn>
           </v-card-actions>
@@ -206,7 +185,7 @@ async function loadAppointment() {
   let token = await auth.getAccessTokenSilently();
   localAppointment.value = await appointmentsStore.getAppointment(
     props.id,
-    token
+    token,
   );
   loading.value = false;
 }
@@ -215,11 +194,11 @@ async function loadSlots(date) {
   await loadJumpdays(date);
 
   slots.value = {
-    ...jumpdayStore.getJumpdayByDate(
-      DateTime.fromISO(date).toISODate()
-    ).slots.filter(
-      (slot) => slot.time === DateTime.fromISO(date).toFormat("HH:mm")
-    )[0],
+    ...jumpdayStore
+      .getJumpdayByDate(DateTime.fromISO(date).toISODate())
+      .slots.filter(
+        (slot) => slot.time === DateTime.fromISO(date).toFormat("HH:mm"),
+      )[0],
   };
 }
 
@@ -227,7 +206,7 @@ async function loadJumpdays(date) {
   message.value = t("jumpday.loading");
   let unauthorizedMessage = await jumpdayStore.getJumpdays(
     DateTime.fromISO(date).toFormat("yyyy-MM"),
-    await auth.getAccessTokenSilently()
+    await auth.getAccessTokenSilently(),
   );
   if (unauthorizedMessage !== "") {
     message.value = t("accessdenied");
@@ -249,12 +228,12 @@ async function updateAppointment() {
     if (customerDataForm.value.adminBooking) {
       result = await appointmentsStore.updateAdminAppointment(
         localAppointment.value,
-        await auth.getAccessTokenSilently()
+        await auth.getAccessTokenSilently(),
       );
     } else {
       result = await appointmentsStore.updateAppointment(
         localAppointment.value,
-        await auth.getAccessTokenSilently()
+        await auth.getAccessTokenSilently(),
       );
     }
     updating.value = false;
@@ -272,7 +251,7 @@ async function deleteAppointment() {
   showDeletionDialog.value = false;
   let result = await appointmentsStore.deleteAppointment(
     localAppointment.value.appointmentId,
-    await auth.getAccessTokenSilently()
+    await auth.getAccessTokenSilently(),
   );
   if (result.success) {
     backToOverview();
@@ -298,7 +277,9 @@ async function searchForSlots() {
       return new Date(a.date) - new Date(b.date);
     });
     setTimeout(() => {
-      document.querySelector("#availableSlotsPanel")?.scrollIntoView({ behavior: "smooth" });
+      document
+        .querySelector("#availableSlotsPanel")
+        ?.scrollIntoView({ behavior: "smooth" });
     }, 1);
   }
 }
@@ -309,14 +290,16 @@ function selectSlot(date, time) {
   slotSelected.value = true;
   availableSlots.value = [];
   setTimeout(() => {
-    document.querySelector("#selectedSlotDiv")?.scrollIntoView({ behavior: "smooth" });
+    document
+      .querySelector("#selectedSlotDiv")
+      ?.scrollIntoView({ behavior: "smooth" });
   }, 1);
 }
 
 function getDate() {
   return d(
     DateTime.fromISO(localAppointment.value.date).toJSDate(),
-    "dateYearMonthDayShort"
+    "dateYearMonthDayShort",
   );
 }
 

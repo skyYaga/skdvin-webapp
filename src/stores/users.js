@@ -1,7 +1,7 @@
-import { defineStore } from 'pinia';
-import { userService } from '../shared/user-service';
+import { defineStore } from "pinia";
+import { userService } from "../shared/user-service";
 
-export const useUsersStore = defineStore('users', {
+export const useUsersStore = defineStore("users", {
   state: () => ({
     users: [],
     roles: [],

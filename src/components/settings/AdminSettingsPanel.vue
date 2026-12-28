@@ -27,8 +27,8 @@
                 :label="$t('interval')"
                 @update:model-value="updateAdminSettings()"
               />
-            </v-col>
-          </v-row><v-row>
+            </v-col> </v-row
+          ><v-row>
             <v-col cols="3">
               <v-select
                 v-model="tmpAdminSettings.tandemCount"
@@ -86,8 +86,8 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
+import { ref, computed, watch } from "vue";
+import { useI18n } from "vue-i18n";
 
 const props = defineProps({
   adminSettings: {
@@ -98,7 +98,7 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(['update-admin-settings']);
+const emit = defineEmits(["update-admin-settings"]);
 
 const { t } = useI18n();
 
@@ -139,6 +139,6 @@ watch(
   () => props.adminSettings,
   (val) => {
     tmpAdminSettings.value = JSON.parse(JSON.stringify(val));
-  }
+  },
 );
 </script>

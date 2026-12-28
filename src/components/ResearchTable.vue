@@ -29,10 +29,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr
-              v-for="slot in item.slots"
-              :key="slot.time"
-            >
+            <tr v-for="slot in item.slots" :key="slot.time">
               <td>{{ slot.time }}</td>
               <td>{{ slot.tandemAvailable }}</td>
               <td>{{ slot.picOrVidAvailable }}</td>
@@ -76,7 +73,7 @@ const getGroupSlots = computed(() => {
   groupSlots.forEach((slot, index) => {
     slot.date = d(
       DateTime.fromISO(slot.date).toJSDate(),
-      "dateYearMonthDayWeekdayLong"
+      "dateYearMonthDayWeekdayLong",
     );
     slot.id = index;
   });

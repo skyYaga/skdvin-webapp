@@ -1,13 +1,8 @@
 <template>
   <v-card>
-    <v-dialog
-      v-model="dialog"
-      max-width="500px"
-    >
+    <v-dialog v-model="dialog" max-width="500px">
       <v-card>
-        <v-card-title class="text-h5">
-          Benutzer bearbeiten
-        </v-card-title>
+        <v-card-title class="text-h5"> Benutzer bearbeiten </v-card-title>
         <v-card-text>
           <p>{{ currentUser.email }}</p>
           <v-select
@@ -54,10 +49,7 @@
         />
       </template>
       <template #[`item.roles`]="{ item }">
-        <span
-          v-for="role in item.roles"
-          :key="role.id"
-        >
+        <span v-for="role in item.roles" :key="role.id">
           <v-chip>{{ role.name }}</v-chip>
         </span>
       </template>
@@ -67,9 +59,9 @@
 
 <script setup>
 import { useNotify } from "@/composables/useNotify";
-import { ref, computed, onMounted } from 'vue';
-import { useI18n } from 'vue-i18n';
-import { useAuth0 } from '@auth0/auth0-vue';
+import { ref, computed, onMounted } from "vue";
+import { useI18n } from "vue-i18n";
+import { useAuth0 } from "@auth0/auth0-vue";
 import { useUsersStore } from "@/stores/users";
 
 const notify = useNotify();
@@ -106,9 +98,7 @@ const handleOptionsUpdate = ({ page, itemsPerPage }) => {
 
 const loadRoles = async () => {
   loading.value = true;
-  let result = await usersStore.getRoles(
-    await auth.getAccessTokenSilently()
-  );
+  let result = await usersStore.getRoles(await auth.getAccessTokenSilently());
   loading.value = false;
   if (result.payload != null) {
     let viewRoles = [];
@@ -130,7 +120,7 @@ const updateUser = async () => {
   loading.value = true;
   let result = await usersStore.updateUser(
     currentUser.value,
-    await auth.getAccessTokenSilently()
+    await auth.getAccessTokenSilently(),
   );
   dialog.value = false;
   loading.value = false;

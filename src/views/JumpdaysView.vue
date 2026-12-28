@@ -8,12 +8,7 @@
     <div v-if="!loading && authorized">
       <PageHeader :title="$t('jumpday.jumpdays')" />
       <v-row>
-        <v-col
-          :cols="12"
-          :lg="4"
-          :md="4"
-          :sm="12"
-        >
+        <v-col :cols="12" :lg="4" :md="4" :sm="12">
           <CalendarPicker
             d-flex
             flex-wrap
@@ -21,12 +16,7 @@
             @handle-month-change="loadJumpdays"
           />
         </v-col>
-        <v-col
-          :cols="12"
-          :lg="8"
-          :md="8"
-          :sm="12"
-        >
+        <v-col :cols="12" :lg="8" :md="8" :sm="12">
           <EditJumpdayPanel
             :jumpday="jumpday"
             @handle-jumpday-changed="loadJumpday"
@@ -35,19 +25,11 @@
         </v-col>
       </v-row>
       <v-row v-if="jumpday.jumping">
-        <v-col
-          :cols="12"
-          :md="6"
-          :lg="6"
-        >
+        <v-col :cols="12" :md="6" :lg="6">
           <AvailableTandemmasterPanel
             :tandemmasters="jumpday.tandemmaster"
-          />
-        </v-col><v-col
-          :cols="12"
-          :md="6"
-          :lg="6"
-        >
+          /> </v-col
+        ><v-col :cols="12" :md="6" :lg="6">
           <AvailableVideoflyerPanel :videoflyers="jumpday.videoflyer" />
         </v-col>
       </v-row>
@@ -107,7 +89,7 @@ async function loadJumpdays(yearMonth) {
   message.value = t("jumpday.loading");
   let unauthorizedMessage = await jumpdayStore.getJumpdays(
     yearMonth,
-    await auth.getAccessTokenSilently()
+    await auth.getAccessTokenSilently(),
   );
   if (unauthorizedMessage !== "") {
     message.value = t("accessdenied");

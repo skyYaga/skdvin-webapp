@@ -25,14 +25,32 @@ async function expectAccessible(page, screen, viewport) {
   const result = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze();
-  const serious = result.violations.filter((v) => ["serious", "critical"].includes(v.impact));
+  const serious = result.violations.filter((v) =>
+    ["serious", "critical"].includes(v.impact),
+  );
   const ids = [...new Set(serious.map((v) => v.id))].sort();
-  const known = [...new Set([...(KNOWN[screen] || []), ...(KNOWN[`${screen}@${viewport}`] || [])])].sort();
+  const known = [
+    ...new Set([
+      ...(KNOWN[screen] || []),
+      ...(KNOWN[`${screen}@${viewport}`] || []),
+    ]),
+  ].sort();
   const unexpected = serious
     .filter((v) => !known.includes(v.id))
-    .map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(", ")}`);
-  expect(unexpected, `${screen}: unexpected accessibility violations`).toEqual([]);
-  expect(ids, `${screen}: a KNOWN violation is fixed, remove it from KNOWN`).toEqual(known);
+    .map(
+      (v) =>
+        `${v.id} (${v.impact}): ${v.nodes
+          .map((n) => n.target.join(" "))
+          .slice(0, 3)
+          .join(", ")}`,
+    );
+  expect(unexpected, `${screen}: unexpected accessibility violations`).toEqual(
+    [],
+  );
+  expect(
+    ids,
+    `${screen}: a KNOWN violation is fixed, remove it from KNOWN`,
+  ).toEqual(known);
 }
 
 for (const viewport of [
@@ -42,7 +60,10 @@ for (const viewport of [
   { name: "dark", size: { width: 1280, height: 800 }, colorScheme: "dark" },
 ]) {
   test.describe(`accessibility (${viewport.name})`, () => {
-    test.use({ viewport: viewport.size, colorScheme: viewport.colorScheme ?? "light" });
+    test.use({
+      viewport: viewport.size,
+      colorScheme: viewport.colorScheme ?? "light",
+    });
 
     test("customer booking flow", async ({ page, api }) => {
       // axe on six screens: can pass 30 s when the whole suite runs in parallel
@@ -56,10 +77,17 @@ for (const viewport of [
       await expect(booking.slotsPanel).toBeVisible();
       await expectAccessible(page, "booking-slots", viewport.name);
 
-      await booking.slotsPanel.getByRole("button", { name: /^\d\d:\d\d$/ }).first().click();
+      await booking.slotsPanel
+        .getByRole("button", { name: /^\d\d:\d\d$/ })
+        .first()
+        .click();
       await booking.fillCustomer();
       await booking.fillJumper(1);
-      await booking.fillJumper(2, { firstName: "Kid", lastName: "Young", dateOfBirth: "2010-03-03" });
+      await booking.fillJumper(2, {
+        firstName: "Kid",
+        lastName: "Young",
+        dateOfBirth: "2010-03-03",
+      });
       await expectAccessible(page, "booking-customer", viewport.name);
 
       await booking.continue();
@@ -111,8 +139,10 @@ for (const viewport of [
     test("tandemmaster profile", async ({ page, api, loginAs }) => {
       await loginAs("tandemmaster");
       await page.goto("/de/profile");
-      await expect(page.getByRole("heading", { level: 1, name: t("profile") })).toBeVisible();
-    await expect(page.getByText("tm@e2e.example")).toBeVisible();
+      await expect(
+        page.getByRole("heading", { level: 1, name: t("profile") }),
+      ).toBeVisible();
+      await expect(page.getByText("tm@e2e.example")).toBeVisible();
       await expectAccessible(page, "tm-profile", viewport.name);
     });
   });

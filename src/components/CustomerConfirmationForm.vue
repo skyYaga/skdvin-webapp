@@ -5,22 +5,13 @@
       editable
       @edit="(step) => emit('on-edit-step', step)"
     />
-    <p
-      v-if="priceListUrl"
-      class="text-body-2 mt-3"
-    >
+    <p v-if="priceListUrl" class="text-body-2 mt-3">
       {{ $t("pricelist.infos") }}
-      <a
-        :href="priceListUrl"
-        target="_blank"
-        rel="noopener noreferrer"
-      >{{ $t("pricelist.pricelist") }}</a>
+      <a :href="priceListUrl" target="_blank" rel="noopener noreferrer">{{
+        $t("pricelist.pricelist")
+      }}</a>
     </p>
-    <v-form
-      ref="form"
-      v-model="valid"
-      class="mt-6"
-    >
+    <v-form ref="form" v-model="valid" class="mt-6">
       <template v-if="!isAdminOrModerator">
         <h3 class="text-h6 mb-1">
           {{ $t("jumpregulations.heading") }}
@@ -46,16 +37,14 @@
           hide-details="auto"
         >
           <template #label>
-            <i18n-t
-              keypath="privacyPolicy.accept"
-              tag="span"
-            >
+            <i18n-t keypath="privacyPolicy.accept" tag="span">
               <a
                 href="https://skdv.in/datenschutzerklaerung/"
                 target="_blank"
                 rel="noopener noreferrer"
                 @click.stop
-              >{{ $t("privacyPolicy.privacyPolicy") }}</a>
+                >{{ $t("privacyPolicy.privacyPolicy") }}</a
+              >
             </i18n-t>
           </template>
         </v-checkbox>
@@ -135,7 +124,9 @@ const loading = ref(false);
 // null: no error; "" or a text: the last booking attempt failed
 const errorMessage = ref(null);
 const settingsStore = useSettingsStore();
-const priceListUrl = computed(() => settingsStore.commonSettings?.dropzone?.priceListUrl || "");
+const priceListUrl = computed(
+  () => settingsStore.commonSettings?.dropzone?.priceListUrl || "",
+);
 const form = ref(null);
 
 const isAdminOrModerator = computed(() => roleUtil.isAdminOrModerator(auth));
@@ -149,7 +140,7 @@ async function saveAppointment() {
     if (roleUtil.isAdminOrModerator(auth)) {
       result = await appointmentsStore.addAdminAppointment(
         props.appointment,
-        await auth.getAccessTokenSilently()
+        await auth.getAccessTokenSilently(),
       );
     } else {
       result = await appointmentsStore.addAppointment(props.appointment);
@@ -163,7 +154,8 @@ function onAppointmentSaved(result) {
   if (!result.success) {
     // Stay on the review step with everything entered, so the customer can
     // pick another date or retry instead of starting over.
-    errorMessage.value = typeof result.message === "string" ? result.message : "";
+    errorMessage.value =
+      typeof result.message === "string" ? result.message : "";
     return;
   }
   router.push({

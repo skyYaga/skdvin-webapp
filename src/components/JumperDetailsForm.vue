@@ -4,21 +4,15 @@
       {{ $t("jumperHeading", { num: jumperNum }) }}
     </h3>
     <v-row>
-      <v-col
-        cols="6"
-        :lg="4"
-      >
+      <v-col cols="6" :lg="4">
         <v-text-field
           v-model="jumper.firstName"
           :label="$t('firstName')"
           :autocomplete="jumperNum === 1 ? 'given-name' : 'off'"
           :rules="nameRules"
           required
-        />
-      </v-col><v-col
-        cols="6"
-        :lg="4"
-      >
+        /> </v-col
+      ><v-col cols="6" :lg="4">
         <v-text-field
           v-model="jumper.lastName"
           :label="$t('lastName')"
@@ -27,11 +21,7 @@
           required
         />
       </v-col>
-      <v-col
-        cols="12"
-        sm="6"
-        lg="4"
-      >
+      <v-col cols="12" sm="6" lg="4">
         <!-- native date input: wheel/calendar on phones, typeable on desktop;
              the value is always an ISO date (YYYY-MM-DD) -->
         <v-text-field
@@ -44,10 +34,7 @@
           :autocomplete="jumperNum === 1 ? 'bday' : 'off'"
           required
         >
-          <template
-            v-if="isAdmin"
-            #append
-          >
+          <template v-if="isAdmin" #append>
             <v-btn
               icon="mdi-minus-circle"
               variant="text"
@@ -61,35 +48,21 @@
       </v-col>
     </v-row>
     <v-row class="mt-0">
-      <v-col
-        v-if="!isAdmin"
-        cols="12"
-        sm="6"
-        lg="4"
-      >
+      <v-col v-if="!isAdmin" cols="12" sm="6" lg="4">
         <v-checkbox
           v-model="weightConfirmed"
           :label="$t('weightMax90')"
           :rules="weightRules"
           hide-details="auto"
-        />
-      </v-col><v-col
-        v-if="!isAdmin"
-        cols="12"
-        sm="6"
-        lg="4"
-      >
+        /> </v-col
+      ><v-col v-if="!isAdmin" cols="12" sm="6" lg="4">
         <v-checkbox
           v-model="sizeConfirmed"
           :label="$t('sizeMax190')"
           :rules="sizeRules"
           hide-details="auto"
-        />
-      </v-col><v-col
-        cols="12"
-        sm="6"
-        lg="4"
-      >
+        /> </v-col
+      ><v-col cols="12" sm="6" lg="4">
         <v-checkbox
           v-model="jumper.voucher"
           :label="$t('voucher.voucher')"
@@ -106,18 +79,11 @@
     </v-row>
     <v-row>
       <v-col>
-        <v-alert
-          v-if="!isAdmin && isMinor"
-          type="warning"
-          prominent
-        >
+        <v-alert v-if="!isAdmin && isMinor" type="warning" prominent>
           <div class="text-h6">
             {{ $t("minors") }}
           </div>
-          <i18n-t
-            keypath="transportationHint"
-            tag="div"
-          >
+          <i18n-t keypath="transportationHint" tag="div">
             <template #url>
               <a
                 :href="
@@ -125,7 +91,8 @@
                 "
                 target="_blank"
                 rel="noopener noreferrer"
-              >{{ $t("transportationAgreement.download") }}</a>
+                >{{ $t("transportationAgreement.download") }}</a
+              >
             </template>
           </i18n-t>
         </v-alert>
@@ -189,17 +156,20 @@ const dateOfBirthRules = [
   (v) => !!v || t("rules.dateOfBirthNeeded"),
   (v) => {
     const dob = DateTime.fromISO(v);
-    return (dob.isValid && v >= minDate && dob <= DateTime.now()) || t("rules.dateOfBirthInvalid");
+    return (
+      (dob.isValid && v >= minDate && dob <= DateTime.now()) ||
+      t("rules.dateOfBirthInvalid")
+    );
   },
-  (v) => DateTime.fromISO(v).plus({ years: 14 }) <= DateTime.now() || t("rules.minAge14"),
+  (v) =>
+    DateTime.fromISO(v).plus({ years: 14 }) <= DateTime.now() ||
+    t("rules.minAge14"),
 ];
 
 const settings = computed(() => settingsStore);
 
 const maxDate14years = computed(() => {
-  return DateTime.now()
-    .minus({ years: 14 })
-    .toISODate();
+  return DateTime.now().minus({ years: 14 }).toISODate();
 });
 
 const isMinor = computed(() => {
@@ -217,9 +187,7 @@ const isMinor = computed(() => {
   return false;
 });
 
-
 const isAdmin = computed(() => roleUtil.isAdmin(auth));
-
 
 watch(
   () => props.bookedJumper,
@@ -227,9 +195,8 @@ watch(
     if (newJumper && Object.keys(newJumper).length > 0) {
       jumper.value = { ...emptyJumper(), ...newJumper };
     }
-  }
+  },
 );
-
 
 function getJumper() {
   return jumper.value;

@@ -4,17 +4,11 @@
       <h1 class="text-h4">
         {{ title }}
       </h1>
-      <p
-        v-if="subtitle"
-        class="text-body-1 text-medium-emphasis mt-1 mb-0"
-      >
+      <p v-if="subtitle" class="text-body-1 text-medium-emphasis mt-1 mb-0">
         {{ subtitle }}
       </p>
     </div>
-    <div
-      v-if="$slots.actions"
-      class="d-flex flex-wrap ga-2"
-    >
+    <div v-if="$slots.actions" class="d-flex flex-wrap ga-2">
       <slot name="actions" />
     </div>
   </header>

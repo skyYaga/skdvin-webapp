@@ -21,9 +21,9 @@ export function createMockAppointmentsStore(overrides = {}) {
   return {
     appointments: [],
     groupSlots: [],
-    locale: 'de',
+    locale: "de",
     ...overrides,
-  }
+  };
 }
 
 /**
@@ -35,7 +35,7 @@ export function createMockJumpdayStore(overrides = {}) {
   return {
     jumpdays: [],
     ...overrides,
-  }
+  };
 }
 
 /**
@@ -46,11 +46,11 @@ export function createMockJumpdayStore(overrides = {}) {
 export function createMockSettingsStore(overrides = {}) {
   return {
     commonSettings: {
-      selfassignment: 'READONLY',
+      selfassignment: "READONLY",
       picAndVid: false,
       dropzone: {
-        name: 'Test Dropzone',
-        priceListUrl: 'https://example.com/prices',
+        name: "Test Dropzone",
+        priceListUrl: "https://example.com/prices",
       },
     },
     adminSettings: {
@@ -60,18 +60,18 @@ export function createMockSettingsStore(overrides = {}) {
     },
     languageSettings: {
       de: {
-        dropzoneName: 'Test Dropzone',
-        contact: 'test@example.com',
-        faq: 'Test FAQ',
+        dropzoneName: "Test Dropzone",
+        contact: "test@example.com",
+        faq: "Test FAQ",
       },
       en: {
-        dropzoneName: 'Test Dropzone',
-        contact: 'test@example.com',
-        faq: 'Test FAQ',
+        dropzoneName: "Test Dropzone",
+        contact: "test@example.com",
+        faq: "Test FAQ",
       },
     },
     ...overrides,
-  }
+  };
 }
 
 /**
@@ -83,7 +83,7 @@ export function createMockTandemmasterStore(overrides = {}) {
   return {
     tandemmasters: [],
     ...overrides,
-  }
+  };
 }
 
 /**
@@ -95,7 +95,7 @@ export function createMockVideoflyerStore(overrides = {}) {
   return {
     videoflyers: [],
     ...overrides,
-  }
+  };
 }
 
 /**
@@ -107,7 +107,7 @@ export function createMockUsersStore(overrides = {}) {
   return {
     users: [],
     ...overrides,
-  }
+  };
 }
 
 /**
@@ -119,7 +119,7 @@ export function createMockLegacyVouchersStore(overrides = {}) {
   return {
     vouchers: [],
     ...overrides,
-  }
+  };
 }
 
 /**
@@ -135,6 +135,6 @@ export function createDefaultStores() {
     tandemmaster: createMockTandemmasterStore(),
     videoflyer: createMockVideoflyerStore(),
     users: createMockUsersStore(),
-    'legacy-vouchers': createMockLegacyVouchersStore(),
-  }
+    "legacy-vouchers": createMockLegacyVouchersStore(),
+  };
 }

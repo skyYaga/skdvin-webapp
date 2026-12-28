@@ -7,7 +7,13 @@ const isProduction = process.env.NODE_ENV === "production";
 
 export default [
   {
-    ignores: ["dist/**", "dist-e2e/**", "coverage/**", "playwright-report/**", "test-results/**"],
+    ignores: [
+      "dist/**",
+      "dist-e2e/**",
+      "coverage/**",
+      "playwright-report/**",
+      "test-results/**",
+    ],
   },
   js.configs.recommended,
   ...pluginVue.configs["flat/recommended"],
@@ -22,7 +28,10 @@ export default [
     },
     rules: {
       // console.error/warn are intended (router chunk errors, failed requests)
-      "no-console": [isProduction ? "error" : "off", { allow: ["warn", "error"] }],
+      "no-console": [
+        isProduction ? "error" : "off",
+        { allow: ["warn", "error"] },
+      ],
       "no-debugger": isProduction ? "error" : "off",
     },
   },

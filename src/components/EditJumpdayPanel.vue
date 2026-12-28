@@ -2,10 +2,7 @@
   <v-card>
     <v-container>
       <v-card-text>
-        <v-form
-          ref="form"
-          v-model="valid"
-        >
+        <v-form ref="form" v-model="valid">
           <v-row>
             <v-switch
               :label="$t('operating')"
@@ -17,11 +14,7 @@
           </v-row>
           <div>
             <v-row v-if="!jumpday.slots && jumpday.jumping">
-              <v-col
-                cols="12"
-                sm="6"
-                md="4"
-              >
+              <v-col cols="12" sm="6" md="4">
                 <fieldset class="time-range">
                   <legend class="text-subtitle-2 mb-1">
                     {{ $t("from") }}
@@ -40,11 +33,7 @@
                   </div>
                 </fieldset>
               </v-col>
-              <v-col
-                cols="12"
-                sm="6"
-                md="4"
-              >
+              <v-col cols="12" sm="6" md="4">
                 <fieldset class="time-range">
                   <legend class="text-subtitle-2 mb-1">
                     {{ $t("to") }}
@@ -63,12 +52,7 @@
                   </div>
                 </fieldset>
               </v-col>
-              <v-col
-                cols="12"
-                sm="6"
-                md="4"
-                class="align-self-end"
-              >
+              <v-col cols="12" sm="6" md="4" class="align-self-end">
                 <v-select
                   v-model="settings.sequence"
                   :items="sequences"
@@ -77,10 +61,7 @@
               </v-col>
             </v-row>
             <v-row v-if="jumpday.jumping && jumpday.slots">
-              <v-col
-                cols="6"
-                sm="3"
-              >
+              <v-col cols="6" sm="3">
                 <v-select
                   v-model="addHour"
                   :items="hours"
@@ -91,10 +72,7 @@
                   :label="$t('timeUnit.hour')"
                 />
               </v-col>
-              <v-col
-                cols="6"
-                sm="3"
-              >
+              <v-col cols="6" sm="3">
                 <v-select
                   v-model="addMinute"
                   :items="minutes"
@@ -107,10 +85,7 @@
               </v-col>
             </v-row>
             <v-row v-if="jumpday.jumping">
-              <v-col
-                cols="6"
-                sm="3"
-              >
+              <v-col cols="6" sm="3">
                 <v-select
                   v-model="settings.tandem"
                   :items="counts"
@@ -118,10 +93,7 @@
                   :rules="[lessVideoThanTandemRule]"
                 />
               </v-col>
-              <v-col
-                cols="6"
-                sm="3"
-              >
+              <v-col cols="6" sm="3">
                 <v-select
                   v-model="settings.picOrVid"
                   :items="countsZero"
@@ -132,10 +104,7 @@
                   ]"
                 />
               </v-col>
-              <v-col
-                cols="6"
-                sm="3"
-              >
+              <v-col cols="6" sm="3">
                 <v-select
                   v-model="settings.picAndVid"
                   :items="countsZero"
@@ -146,10 +115,7 @@
                   ]"
                 />
               </v-col>
-              <v-col
-                cols="6"
-                sm="3"
-              >
+              <v-col cols="6" sm="3">
                 <v-select
                   v-model="settings.handcam"
                   :items="countsZero"
@@ -272,7 +238,7 @@ const hasBookedAppointments = computed(() => {
   props.jumpday?.slots?.forEach(
     (s) =>
       typeof s.appointments !== "undefined" &&
-      (count = count + s.appointments.length)
+      (count = count + s.appointments.length),
   );
   return count > 0;
 });
@@ -288,7 +254,7 @@ const countsZero = computed(() => {
 async function loadSettings() {
   loading.value = true;
   let result = await settingsStore.getSettings(
-    await auth.getAccessTokenSilently()
+    await auth.getAccessTokenSilently(),
   );
   loading.value = false;
   if (result.payload != null) {
@@ -320,10 +286,10 @@ async function saveJumpday() {
   };
 
   let currentTime = DateTime.fromISO(
-    settings.value.startHour + ":" + settings.value.startMinute
+    settings.value.startHour + ":" + settings.value.startMinute,
   );
   let endTime = DateTime.fromISO(
-    settings.value.endHour + ":" + settings.value.endMinute
+    settings.value.endHour + ":" + settings.value.endMinute,
   );
   let duration = Duration.fromObject({
     hours: settings.value.sequence.split(":")[0],
@@ -345,7 +311,7 @@ async function saveJumpday() {
 
   let result = await jumpdayStore.addJumpday(
     newJumpday,
-    await auth.getAccessTokenSilently()
+    await auth.getAccessTokenSilently(),
   );
   if (result.success) {
     onJumpdayChanged(result.payload.date);
@@ -362,7 +328,7 @@ async function updateJumpday() {
   updating.value = true;
   let result = await jumpdayStore.updateJumpday(
     props.jumpday,
-    await auth.getAccessTokenSilently()
+    await auth.getAccessTokenSilently(),
   );
   onJumpdayChanged(props.jumpday.date);
   updating.value = false;
@@ -379,9 +345,11 @@ function handleHint(result) {
   if (result.success) {
     notify.success(t("jumpday.update.successful"));
   } else {
-    notify.error(t("jumpday.update.error", {
-      message: result.message,
-    }));
+    notify.error(
+      t("jumpday.update.error", {
+        message: result.message,
+      }),
+    );
   }
 }
 
@@ -389,9 +357,7 @@ function timeExistsRule() {
   let duplicateSlot = props.jumpday.slots.filter(
     (s) =>
       s.time ===
-      DateTime.fromISO(addHour.value + ":" + addMinute.value).toFormat(
-        "HH:mm"
-      )
+      DateTime.fromISO(addHour.value + ":" + addMinute.value).toFormat("HH:mm"),
   );
   return duplicateSlot.length === 0 || t("rules.slotExists");
 }
@@ -419,7 +385,7 @@ async function addSlot() {
   if (valid) {
     let slot = {
       time: DateTime.fromISO(addHour.value + ":" + addMinute.value).toFormat(
-        "HH:mm"
+        "HH:mm",
       ),
       tandemTotal: settings.value.tandem,
       picOrVidTotal: settings.value.picOrVid,
@@ -436,7 +402,7 @@ async function deleteJumpday() {
   updating.value = true;
   let result = await jumpdayStore.deleteJumpday(
     props.jumpday.date,
-    await auth.getAccessTokenSilently()
+    await auth.getAccessTokenSilently(),
   );
   onJumpdayChanged(props.jumpday.date);
   updating.value = false;

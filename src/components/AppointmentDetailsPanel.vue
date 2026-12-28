@@ -1,13 +1,7 @@
 <template>
-  <v-card
-    variant="outlined"
-    class="booking-summary"
-  >
+  <v-card variant="outlined" class="booking-summary">
     <dl>
-      <div
-        v-if="appointment.selectedDate"
-        class="summary-row"
-      >
+      <div v-if="appointment.selectedDate" class="summary-row">
         <dt>
           <v-icon
             icon="mdi-calendar-clock"
@@ -18,12 +12,14 @@
           {{ $t("appointment.appointment") }}
         </dt>
         <dd>
-          {{ $d(getDate(appointment.selectedDate), "dateYearMonthDayWeekdayLong") }}, {{ appointment.selectedTime }}
+          {{
+            $d(
+              getDate(appointment.selectedDate),
+              "dateYearMonthDayWeekdayLong",
+            )
+          }}, {{ appointment.selectedTime }}
         </dd>
-        <dd
-          v-if="editable"
-          class="summary-edit"
-        >
+        <dd v-if="editable" class="summary-edit">
           <v-btn
             variant="text"
             size="small"
@@ -49,16 +45,15 @@
         <dd v-if="appointment.picOrVid > 0">
           {{ appointment.picOrVid }}× {{ $t("picOrVid.picOrVid") }}
         </dd>
-        <dd v-if="commonSettings?.picAndVidEnabled && appointment.picAndVid > 0">
+        <dd
+          v-if="commonSettings?.picAndVidEnabled && appointment.picAndVid > 0"
+        >
           {{ appointment.picAndVid }}× {{ $t("picAndVid.picAndVid") }}
         </dd>
         <dd v-if="appointment.handcam > 0">
           {{ appointment.handcam }}× {{ $t("handcam.handcam") }}
         </dd>
-        <dd
-          v-if="editable"
-          class="summary-edit"
-        >
+        <dd v-if="editable" class="summary-edit">
           <v-btn
             variant="text"
             size="small"
@@ -80,14 +75,14 @@
           />
           {{ $t("contactData") }}
         </dt>
-        <dd>{{ appointment.customer.firstName }} {{ appointment.customer.lastName }}</dd>
+        <dd>
+          {{ appointment.customer.firstName }}
+          {{ appointment.customer.lastName }}
+        </dd>
         <dd>{{ appointment.customer.email }}</dd>
         <dd>{{ appointment.customer.tel }}</dd>
         <dd>{{ appointment.customer.zip }} {{ appointment.customer.city }}</dd>
-        <dd
-          v-if="editable"
-          class="summary-edit"
-        >
+        <dd v-if="editable" class="summary-edit">
           <v-btn
             variant="text"
             size="small"
@@ -99,10 +94,7 @@
         </dd>
       </div>
 
-      <div
-        v-if="!isAdminOrModerator"
-        class="summary-row"
-      >
+      <div v-if="!isAdminOrModerator" class="summary-row">
         <dt>
           <v-icon
             icon="mdi-account-multiple"
@@ -112,18 +104,13 @@
           />
           {{ $t("jumperData") }}
         </dt>
-        <dd
-          v-for="(jumper, i) in appointment.customer.jumpers"
-          :key="i"
-        >
-          {{ jumper.firstName }} {{ jumper.lastName }}<template v-if="getDate(jumper.dateOfBirth)">
+        <dd v-for="(jumper, i) in appointment.customer.jumpers" :key="i">
+          {{ jumper.firstName }} {{ jumper.lastName
+          }}<template v-if="getDate(jumper.dateOfBirth)">
             ({{ $d(getDate(jumper.dateOfBirth), "dateYearMonthDayShort") }})
           </template>
         </dd>
-        <dd
-          v-if="editable"
-          class="summary-edit"
-        >
+        <dd v-if="editable" class="summary-edit">
           <v-btn
             variant="text"
             size="small"
@@ -135,10 +122,7 @@
         </dd>
       </div>
 
-      <div
-        v-if="isAdminOrModerator"
-        class="summary-row"
-      >
+      <div v-if="isAdminOrModerator" class="summary-row">
         <dt>
           <v-icon
             icon="mdi-note-text-outline"

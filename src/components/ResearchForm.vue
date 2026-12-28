@@ -1,12 +1,7 @@
 <template>
   <v-form>
     <v-row>
-      <v-col
-        cols="12"
-        sm="6"
-        md="3"
-        lg="2"
-      >
+      <v-col cols="12" sm="6" md="3" lg="2">
         <v-select
           v-model="tandemCount"
           :items="items"
@@ -15,12 +10,7 @@
           required
         />
       </v-col>
-      <v-col
-        cols="12"
-        sm="6"
-        md="3"
-        lg="2"
-      >
+      <v-col cols="12" sm="6" md="3" lg="2">
         <v-btn
           color="primary"
           :disabled="loading"
@@ -50,7 +40,7 @@ async function searchGroupSlots() {
   loading.value = true;
   await appointmentsStore.getGroupSlots(
     { tandem: tandemCount.value },
-    await auth.getAccessTokenSilently()
+    await auth.getAccessTokenSilently(),
   );
   loading.value = false;
 }

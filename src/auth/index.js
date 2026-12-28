@@ -1,4 +1,4 @@
-import { createAuth0 } from '@auth0/auth0-vue';
+import { createAuth0 } from "@auth0/auth0-vue";
 
 export { createAuth0 };
 
@@ -15,7 +15,7 @@ export const setAuth0Plugin = (plugin) => {
 // This is only for use outside components (e.g., authGuard, services)
 export const getAuth0 = () => {
   if (!auth0Plugin) {
-    throw new Error('Auth0 plugin not initialized. Call setAuth0Plugin first.');
+    throw new Error("Auth0 plugin not initialized. Call setAuth0Plugin first.");
   }
   return auth0Plugin;
 };

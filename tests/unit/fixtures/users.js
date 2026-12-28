@@ -2,7 +2,7 @@
  * Test fixtures for user and staff data
  */
 
-import { ROLES } from '../helpers/mockAuth'
+import { ROLES } from "../helpers/mockAuth";
 
 /**
  * Create a mock user object
@@ -12,11 +12,11 @@ import { ROLES } from '../helpers/mockAuth'
 export function createMockUser(overrides = {}) {
   return {
     id: 1,
-    email: 'test@example.com',
-    name: 'Test User',
+    email: "test@example.com",
+    name: "Test User",
     roles: [],
     ...overrides,
-  }
+  };
 }
 
 /**
@@ -25,11 +25,11 @@ export function createMockUser(overrides = {}) {
 export function createAdminUser(overrides = {}) {
   return createMockUser({
     id: 1,
-    email: 'admin@example.com',
-    name: 'Admin User',
+    email: "admin@example.com",
+    name: "Admin User",
     roles: [ROLES.ADMIN],
     ...overrides,
-  })
+  });
 }
 
 /**
@@ -38,11 +38,11 @@ export function createAdminUser(overrides = {}) {
 export function createModeratorUser(overrides = {}) {
   return createMockUser({
     id: 2,
-    email: 'moderator@example.com',
-    name: 'Moderator User',
+    email: "moderator@example.com",
+    name: "Moderator User",
     roles: [ROLES.MODERATOR],
     ...overrides,
-  })
+  });
 }
 
 /**
@@ -53,15 +53,15 @@ export function createModeratorUser(overrides = {}) {
 export function createMockTandemmaster(overrides = {}) {
   return {
     id: 1,
-    firstName: 'John',
-    lastName: 'Tandem',
-    email: 'john.tandem@example.com',
-    tel: '+49 123 456789',
+    firstName: "John",
+    lastName: "Tandem",
+    email: "john.tandem@example.com",
+    tel: "+49 123 456789",
     handcam: true,
     favorite: false,
     assignments: [],
     ...overrides,
-  }
+  };
 }
 
 /**
@@ -70,14 +70,16 @@ export function createMockTandemmaster(overrides = {}) {
  * @returns {Array} Array of mock tandemmasters
  */
 export function createMockTandemmasters(count = 3) {
-  return Array.from({ length: count }, (_, i) => createMockTandemmaster({
-    id: i + 1,
-    firstName: `Tandem${i + 1}`,
-    lastName: 'Master',
-    email: `tandem${i + 1}@example.com`,
-    favorite: i === 0, // First one is favorite
-    handcam: i % 2 === 0, // Every other one has handcam
-  }))
+  return Array.from({ length: count }, (_, i) =>
+    createMockTandemmaster({
+      id: i + 1,
+      firstName: `Tandem${i + 1}`,
+      lastName: "Master",
+      email: `tandem${i + 1}@example.com`,
+      favorite: i === 0, // First one is favorite
+      handcam: i % 2 === 0, // Every other one has handcam
+    }),
+  );
 }
 
 /**
@@ -88,15 +90,15 @@ export function createMockTandemmasters(count = 3) {
 export function createMockVideoflyer(overrides = {}) {
   return {
     id: 1,
-    firstName: 'Jane',
-    lastName: 'Video',
-    email: 'jane.video@example.com',
-    tel: '+49 123 456789',
+    firstName: "Jane",
+    lastName: "Video",
+    email: "jane.video@example.com",
+    tel: "+49 123 456789",
     picAndVid: true,
     favorite: false,
     assignments: [],
     ...overrides,
-  }
+  };
 }
 
 /**
@@ -105,14 +107,16 @@ export function createMockVideoflyer(overrides = {}) {
  * @returns {Array} Array of mock videoflyers
  */
 export function createMockVideoflyers(count = 3) {
-  return Array.from({ length: count }, (_, i) => createMockVideoflyer({
-    id: i + 1,
-    firstName: `Video${i + 1}`,
-    lastName: 'Flyer',
-    email: `video${i + 1}@example.com`,
-    favorite: i === 0, // First one is favorite
-    picAndVid: i % 2 === 0, // Every other one does pic+vid
-  }))
+  return Array.from({ length: count }, (_, i) =>
+    createMockVideoflyer({
+      id: i + 1,
+      firstName: `Video${i + 1}`,
+      lastName: "Flyer",
+      email: `video${i + 1}@example.com`,
+      favorite: i === 0, // First one is favorite
+      picAndVid: i % 2 === 0, // Every other one does pic+vid
+    }),
+  );
 }
 
 /**
@@ -124,12 +128,12 @@ export function createMockAssignment(overrides = {}) {
   return {
     id: 1,
     jumpdayId: 1,
-    date: '2026-03-15',
+    date: "2026-03-15",
     allday: true,
     from: null,
     to: null,
     ...overrides,
-  }
+  };
 }
 
 /**
@@ -138,8 +142,8 @@ export function createMockAssignment(overrides = {}) {
 export function createTimedAssignment(overrides = {}) {
   return createMockAssignment({
     allday: false,
-    from: '10:00',
-    to: '14:00',
+    from: "10:00",
+    to: "14:00",
     ...overrides,
-  })
+  });
 }

@@ -8,30 +8,14 @@
       :loading="loading"
     >
       <template #[`item.favorite`]="{ item }">
-        <v-icon
-          v-if="item.favorite"
-          color="primary"
-        >
-          mdi-star
-        </v-icon>
+        <v-icon v-if="item.favorite" color="primary"> mdi-star </v-icon>
       </template>
       <template #[`item.picAndVid`]="{ item }">
-        <v-checkbox
-          v-model="item.picAndVid"
-          disabled
-          hide-details
-        />
-      </template><template #top>
-        <v-toolbar
-          flat
-          color="surface"
-        >
+        <v-checkbox v-model="item.picAndVid" disabled hide-details /> </template
+      ><template #top>
+        <v-toolbar flat color="surface">
           <v-toolbar-title>{{ $t("videoflyer.videoflyer") }}</v-toolbar-title>
-          <v-divider
-            class="mx-4"
-            inset
-            vertical
-          />
+          <v-divider class="mx-4" inset vertical />
           <v-text-field
             v-model="search"
             append-icon="mdi-magnify"
@@ -40,19 +24,10 @@
             hide-details
           />
           <v-spacer />
-          <v-dialog
-            v-model="dialog"
-            max-width="500px"
-          >
+          <v-dialog v-model="dialog" max-width="500px">
             <template #activator="{ props: activatorProps }">
-              <v-btn
-                color="primary"
-                class="mb-2"
-                v-bind="activatorProps"
-              >
-                {{
-                  $t("videoflyer.add")
-                }}
+              <v-btn color="primary" class="mb-2" v-bind="activatorProps">
+                {{ $t("videoflyer.add") }}
               </v-btn>
             </template>
             <v-card>
@@ -61,10 +36,7 @@
               </v-card-title>
 
               <v-card-text>
-                <v-form
-                  ref="form"
-                  v-model="valid"
-                >
+                <v-form ref="form" v-model="valid">
                   <EditVideoflyer
                     :videoflyer="editedItem"
                     @update-videoflyer="editedItem = $event"
@@ -74,23 +46,11 @@
 
               <v-card-actions>
                 <v-spacer />
-                <v-btn
-                  color="primary"
-                  variant="text"
-                  @click="close"
-                >
-                  {{
-                    $t("cancel")
-                  }}
+                <v-btn color="primary" variant="text" @click="close">
+                  {{ $t("cancel") }}
                 </v-btn>
-                <v-btn
-                  color="primary"
-                  variant="text"
-                  @click="save"
-                >
-                  {{
-                    $t("save")
-                  }}
+                <v-btn color="primary" variant="text" @click="save">
+                  {{ $t("save") }}
                 </v-btn>
               </v-card-actions>
             </v-card>
@@ -102,21 +62,27 @@
           icon="mdi-pencil"
           variant="text"
           density="comfortable"
-          :aria-label="$t('a11y.edit', { name: `${item.firstName} ${item.lastName}` })"
+          :aria-label="
+            $t('a11y.edit', { name: `${item.firstName} ${item.lastName}` })
+          "
           @click="editVideoflyer(item)"
         />
         <v-btn
           icon="mdi-delete"
           variant="text"
           density="comfortable"
-          :aria-label="$t('a11y.delete', { name: `${item.firstName} ${item.lastName}` })"
+          :aria-label="
+            $t('a11y.delete', { name: `${item.firstName} ${item.lastName}` })
+          "
           @click="deleteItem(item)"
         />
         <v-btn
           icon="mdi-calendar-month"
           variant="text"
           density="comfortable"
-          :aria-label="$t('a11y.assign', { name: `${item.firstName} ${item.lastName}` })"
+          :aria-label="
+            $t('a11y.assign', { name: `${item.firstName} ${item.lastName}` })
+          "
           @click="assignVideoflyer(item)"
         />
       </template>
@@ -183,9 +149,7 @@ const defaultItem = {
 };
 
 const formTitle = computed(() => {
-  return editedIndex.value === -1
-    ? t("videoflyer.add")
-    : t("videoflyer.edit");
+  return editedIndex.value === -1 ? t("videoflyer.add") : t("videoflyer.edit");
 });
 
 watch(dialog, (val) => {
@@ -220,7 +184,7 @@ async function deleteItem(item) {
       t("videoflyer.delete.question", {
         firstName: item.firstName,
         lastName: item.lastName,
-      })
+      }),
     )
   ) {
     await deleteVideoflyer(item);
@@ -233,7 +197,7 @@ async function saveVideoflyer() {
     updating.value = true;
     let result = await videoflyerStore.addVideoflyer(
       editedItem.value,
-      await auth.getAccessTokenSilently()
+      await auth.getAccessTokenSilently(),
     );
     updating.value = false;
     if (result.success) {
@@ -251,7 +215,7 @@ async function updateVideoflyer() {
     updating.value = true;
     let result = await videoflyerStore.updateVideoflyer(
       editedItem.value,
-      await auth.getAccessTokenSilently()
+      await auth.getAccessTokenSilently(),
     );
     updating.value = false;
     if (result.success) {
@@ -267,7 +231,7 @@ async function deleteVideoflyer(item) {
   updating.value = true;
   let result = await videoflyerStore.deleteVideoflyer(
     item.id,
-    await auth.getAccessTokenSilently()
+    await auth.getAccessTokenSilently(),
   );
   updating.value = false;
   if (result.success) {

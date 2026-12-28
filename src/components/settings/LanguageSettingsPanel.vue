@@ -20,20 +20,20 @@
                         v-model="languageSetting.dropzone.name"
                         :label="$t('dropzone.name')"
                         @update:model-value="updateLanguageSettings()"
-                      />
-                    </v-col><v-col cols="12">
+                      /> </v-col
+                    ><v-col cols="12">
                       <v-text-field
                         v-model="languageSetting.dropzone.email"
                         :label="$t('email.email')"
                         @update:model-value="updateLanguageSettings()"
-                      />
-                    </v-col><v-col cols="12">
+                      /> </v-col
+                    ><v-col cols="12">
                       <v-text-field
                         v-model="languageSetting.dropzone.phone"
                         :label="$t('tel')"
                         @update:model-value="updateLanguageSettings()"
-                      />
-                    </v-col><v-col cols="12">
+                      /> </v-col
+                    ><v-col cols="12">
                       <v-text-field
                         v-model="languageSetting.dropzone.mobile"
                         :label="$t('mobile')"
@@ -134,20 +134,17 @@
                           <v-spacer /><v-btn
                             icon="mdi-delete"
                             variant="text"
-                            :aria-label="$t('a11y.deleteFaq', { num: faqIndex + 1 })"
+                            :aria-label="
+                              $t('a11y.deleteFaq', { num: faqIndex + 1 })
+                            "
                             @click="deleteFaq(languageSetting.faq, faqIndex)"
                           />
                         </v-row>
                       </v-expansion-panel-text>
                     </v-expansion-panel>
                   </v-expansion-panels>
-                  <v-btn
-                    class="mt-3"
-                    @click="addFaq(languageSetting.faq)"
-                  >
-                    {{
-                      $t("faq.add")
-                    }}
+                  <v-btn class="mt-3" @click="addFaq(languageSetting.faq)">
+                    {{ $t("faq.add") }}
                   </v-btn>
                 </v-card-text>
               </v-card>
@@ -160,7 +157,7 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
+import { ref, watch } from "vue";
 
 const props = defineProps({
   languageSettings: {
@@ -171,9 +168,11 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(['update-language-settings']);
+const emit = defineEmits(["update-language-settings"]);
 
-const tmpLanguageSettings = ref(JSON.parse(JSON.stringify(props.languageSettings)));
+const tmpLanguageSettings = ref(
+  JSON.parse(JSON.stringify(props.languageSettings)),
+);
 
 const addFaq = (faq) => {
   faq.push({ id: "", question: "", answer: "" });
@@ -193,6 +192,6 @@ watch(
   () => props.languageSettings,
   (val) => {
     tmpLanguageSettings.value = JSON.parse(JSON.stringify(val));
-  }
+  },
 );
 </script>

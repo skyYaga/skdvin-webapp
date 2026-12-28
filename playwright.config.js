@@ -13,7 +13,9 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   workers: process.env.CI ? 2 : undefined,
-  reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : [["list"], ["html", { open: "never" }]],
+  reporter: process.env.CI
+    ? [["github"], ["html", { open: "never" }]]
+    : [["list"], ["html", { open: "never" }]],
   use: {
     locale: "de-DE",
     timezoneId: "Europe/Berlin",
@@ -24,7 +26,10 @@ export default defineConfig({
     {
       name: "mocked",
       testDir: "e2e/mocked",
-      use: { ...devices["Desktop Chrome"], baseURL: `http://localhost:${PORT}` },
+      use: {
+        ...devices["Desktop Chrome"],
+        baseURL: `http://localhost:${PORT}`,
+      },
     },
     {
       name: "smoke",
@@ -32,7 +37,8 @@ export default defineConfig({
       retries: 1,
       use: {
         ...devices["Desktop Chrome"],
-        baseURL: process.env.E2E_BASE_URL || "https://skdvin-webapp-acc.herokuapp.com",
+        baseURL:
+          process.env.E2E_BASE_URL || "https://skdvin-webapp-acc.herokuapp.com",
       },
     },
   ],

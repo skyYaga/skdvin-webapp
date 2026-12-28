@@ -1,10 +1,7 @@
 <template>
   <div>
     <v-card>
-      <v-card-title
-        tag="h2"
-        class="text-h6"
-      >
+      <v-card-title tag="h2" class="text-h6">
         {{ $t("statistics.header") }}
       </v-card-title>
       <v-container>

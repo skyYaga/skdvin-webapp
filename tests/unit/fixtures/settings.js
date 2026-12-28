@@ -9,14 +9,14 @@
  */
 export function createMockCommonSettings(overrides = {}) {
   return {
-    selfassignment: 'READONLY',
+    selfassignment: "READONLY",
     picAndVid: false,
     dropzone: {
-      name: 'Test Dropzone',
-      priceListUrl: 'https://example.com/prices',
+      name: "Test Dropzone",
+      priceListUrl: "https://example.com/prices",
     },
     ...overrides,
-  }
+  };
 }
 
 /**
@@ -30,7 +30,7 @@ export function createMockAdminSettings(overrides = {}) {
     picVidPrice: 100,
     handcamPrice: 50,
     ...overrides,
-  }
+  };
 }
 
 /**
@@ -39,24 +39,24 @@ export function createMockAdminSettings(overrides = {}) {
  * @param {Object} overrides - Properties to override
  * @returns {Object} Mock language settings
  */
-export function createMockLanguageSettings(locale = 'de', overrides = {}) {
+export function createMockLanguageSettings(locale = "de", overrides = {}) {
   const defaults = {
     de: {
-      dropzoneName: 'Test Dropzone',
-      contact: 'kontakt@test.de',
-      faq: '<h2>FAQ</h2><p>Häufige Fragen...</p>',
+      dropzoneName: "Test Dropzone",
+      contact: "kontakt@test.de",
+      faq: "<h2>FAQ</h2><p>Häufige Fragen...</p>",
     },
     en: {
-      dropzoneName: 'Test Dropzone',
-      contact: 'contact@test.com',
-      faq: '<h2>FAQ</h2><p>Frequently asked questions...</p>',
+      dropzoneName: "Test Dropzone",
+      contact: "contact@test.com",
+      faq: "<h2>FAQ</h2><p>Frequently asked questions...</p>",
     },
-  }
+  };
 
   return {
     ...defaults[locale],
     ...overrides,
-  }
+  };
 }
 
 /**
@@ -66,9 +66,9 @@ export function createMockLanguageSettings(locale = 'de', overrides = {}) {
  */
 export function createMockLanguageSettingsAll(overrides = {}) {
   return {
-    de: createMockLanguageSettings('de', overrides.de),
-    en: createMockLanguageSettings('en', overrides.en),
-  }
+    de: createMockLanguageSettings("de", overrides.de),
+    en: createMockLanguageSettings("en", overrides.en),
+  };
 }
 
 /**
@@ -81,18 +81,18 @@ export function createMockSettings(overrides = {}) {
     commonSettings: createMockCommonSettings(overrides.commonSettings),
     adminSettings: createMockAdminSettings(overrides.adminSettings),
     languageSettings: createMockLanguageSettingsAll(overrides.languageSettings),
-  }
+  };
 }
 
 /**
  * Mock settings with selfassignment enabled for write/delete
  */
-export function createSettingsWithSelfAssignment(mode = 'WRITE_DELETE') {
+export function createSettingsWithSelfAssignment(mode = "WRITE_DELETE") {
   return createMockSettings({
     commonSettings: {
       selfassignment: mode,
     },
-  })
+  });
 }
 
 /**
@@ -103,5 +103,5 @@ export function createSettingsWithPicAndVid() {
     commonSettings: {
       picAndVid: true,
     },
-  })
+  });
 }

@@ -1,10 +1,7 @@
 <template>
   <div>
     <v-card>
-      <v-card-title
-        tag="h2"
-        class="text-h6"
-      >
+      <v-card-title tag="h2" class="text-h6">
         {{ $t("tandemmaster.available") }}
       </v-card-title>
       <v-table v-scroll-region="$t('tandemmaster.available')">
@@ -31,10 +28,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr
-            v-for="tandemmaster in tandemmasters"
-            :key="tandemmaster.id"
-          >
+          <tr v-for="tandemmaster in tandemmasters" :key="tandemmaster.id">
             <td>
               {{ tandemmaster.flyer.firstName }}
               {{ tandemmaster.flyer.lastName }}
@@ -58,17 +52,9 @@
             <td>{{ tandemmaster.from }}</td>
             <td>{{ tandemmaster.to }}</td>
             <td>
-              <v-tooltip
-                v-if="tandemmaster.note"
-                location="bottom"
-              >
+              <v-tooltip v-if="tandemmaster.note" location="bottom">
                 <template #activator="{ props }">
-                  <v-icon
-                    color="primary"
-                    v-bind="props"
-                  >
-                    mdi-note
-                  </v-icon>
+                  <v-icon color="primary" v-bind="props"> mdi-note </v-icon>
                 </template>
                 <span>{{ tandemmaster.note }}</span>
               </v-tooltip>

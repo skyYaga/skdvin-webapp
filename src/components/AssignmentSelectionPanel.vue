@@ -10,10 +10,7 @@
         hide-details
         @update:model-value="updateAssignment('assigned', $event)"
       />
-      <div
-        v-if="assignment.assigned"
-        class="assignment-details"
-      >
+      <div v-if="assignment.assigned" class="assignment-details">
         <v-checkbox
           :model-value="assignment.allday"
           :readonly="!isEditable"
@@ -23,10 +20,7 @@
           hide-details
           @update:model-value="updateAssignment('allday', $event)"
         />
-        <div
-          v-if="!assignment.allday"
-          class="d-flex ga-2 mt-2"
-        >
+        <div v-if="!assignment.allday" class="d-flex ga-2 mt-2">
           <v-text-field
             :model-value="assignment.from"
             :label="$t('from')"
@@ -71,8 +65,8 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted } from 'vue';
-import { useI18n } from 'vue-i18n';
+import { ref, computed, watch, onMounted } from "vue";
+import { useI18n } from "vue-i18n";
 import { DateTime } from "luxon";
 
 const props = defineProps({
@@ -88,7 +82,7 @@ const props = defineProps({
   selfAssignmentMode: { type: String, default: "" },
 });
 
-const emit = defineEmits(['update-assignment']);
+const emit = defineEmits(["update-assignment"]);
 
 const { t } = useI18n();
 
@@ -130,8 +124,7 @@ const rules = computed(() => {
   ) {
     const beforeRule = () =>
       DateTime.fromISO(props.assignment.from) <
-        DateTime.fromISO(props.assignment.to) ||
-      t("rules.fromSmallerTo");
+        DateTime.fromISO(props.assignment.to) || t("rules.fromSmallerTo");
     rulesArray.push(beforeRule);
   }
 

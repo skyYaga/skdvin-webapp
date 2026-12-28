@@ -29,7 +29,7 @@ const addJumpday = async function (jumpday, token) {
         headers: {
           Authorization: `Bearer ${token}`, // send the access token through the 'Authorization' header
         },
-      }
+      },
     );
     return responseHandler.handleResponse(response, 201);
   } catch (error) {
@@ -46,7 +46,7 @@ const updateJumpday = async function (jumpday, token) {
         headers: {
           Authorization: `Bearer ${token}`, // send the access token through the 'Authorization' header
         },
-      }
+      },
     );
     return responseHandler.handleResponse(response, 200);
   } catch (error) {

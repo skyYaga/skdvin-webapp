@@ -6,22 +6,22 @@
           :admin-settings="tmpSettings.adminSettings"
           @update-admin-settings="updateAdminSettings"
         />
-      </v-col>
-    </v-row><v-row>
+      </v-col> </v-row
+    ><v-row>
       <v-col>
         <CommonSettingsPanel
           :common-settings="tmpSettings.commonSettings"
           @update-common-settings="updateCommonSettings"
         />
-      </v-col>
-    </v-row><v-row>
+      </v-col> </v-row
+    ><v-row>
       <v-col>
         <LanguageSettingsPanel
           :language-settings="tmpSettings.languageSettings"
           @update-language-settings="updateLanguageSettings"
         />
-      </v-col>
-    </v-row><v-row>
+      </v-col> </v-row
+    ><v-row>
       <v-spacer /><v-btn
         color="primary"
         :loading="loading"
@@ -94,7 +94,7 @@ const tmpSettings = ref({
 async function loadSettings() {
   loading.value = true;
   let result = await settingsStore.getSettings(
-    await auth.getAccessTokenSilently()
+    await auth.getAccessTokenSilently(),
   );
   loading.value = false;
   if (result.payload != null) {
@@ -112,12 +112,12 @@ async function saveSettings() {
   if (tmpSettings.value.id == null) {
     result = await settingsStore.saveSettings(
       tmpSettings.value,
-      await auth.getAccessTokenSilently()
+      await auth.getAccessTokenSilently(),
     );
   } else {
     result = await settingsStore.updateSettings(
       tmpSettings.value,
-      await auth.getAccessTokenSilently()
+      await auth.getAccessTokenSilently(),
     );
   }
   if (result.payload != null) {

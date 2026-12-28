@@ -1,8 +1,5 @@
 <template>
-  <v-menu
-    v-model="menuOpen"
-    location="bottom end"
-  >
+  <v-menu v-model="menuOpen" location="bottom end">
     <template #activator="{ props: activatorProps }">
       <v-btn
         v-bind="activatorProps"
@@ -14,10 +11,7 @@
         {{ conditionalLang(locale) }}
       </v-btn>
     </template>
-    <v-list
-      role="menu"
-      :aria-label="$t('a11y.changeLanguage')"
-    >
+    <v-list role="menu" :aria-label="$t('a11y.changeLanguage')">
       <v-list-item
         v-for="lang in availableLangs"
         :key="`lang-${lang}`"
@@ -32,10 +26,10 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
-import { useI18n } from 'vue-i18n';
-import { useRouter, useRoute } from 'vue-router';
-import { useDisplay } from 'vuetify';
+import { ref, computed } from "vue";
+import { useI18n } from "vue-i18n";
+import { useRouter, useRoute } from "vue-router";
+import { useDisplay } from "vuetify";
 import { useAppointmentsStore } from "@/stores/appointments";
 import { useSettingsStore } from "@/stores/settings";
 
@@ -50,7 +44,7 @@ const menuOpen = ref(false);
 
 const availableLangs = computed(() => {
   return availableLocales.filter(
-    (l) => l.toUpperCase() !== locale.value.toUpperCase()
+    (l) => l.toUpperCase() !== locale.value.toUpperCase(),
   );
 });
 

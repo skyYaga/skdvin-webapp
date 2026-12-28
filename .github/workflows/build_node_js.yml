@@ -16,45 +16,44 @@ permissions:
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v7
-    - name: Use Node.js from .nvmrc
-      uses: actions/setup-node@v7
-      with:
-        node-version-file: .nvmrc
-        cache: npm
-    - run: npm ci
-    - run: npm run lint
-    - run: npm run format:check
-    - run: npm run build
-    - run: npm test
+      - uses: actions/checkout@v7
+      - name: Use Node.js from .nvmrc
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run build
+      - run: npm test
 
   e2e:
     # Playwright against the e2e build (fake Auth0, mocked /api), see e2e/README.md
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v7
-    - name: Use Node.js from .nvmrc
-      uses: actions/setup-node@v7
-      with:
-        node-version-file: .nvmrc
-        cache: npm
-    # No dependency needs its install scripts (esbuild ships its binary as an optional package)
-    - run: npm ci --ignore-scripts
-    - run: npm run playwright:install
-    - run: npm run test:e2e
-    - uses: actions/upload-artifact@v7
-      if: failure()
-      with:
-        name: playwright-report
-        path: |
-          playwright-report/
-          test-results/
-        retention-days: 14
+      - uses: actions/checkout@v7
+      - name: Use Node.js from .nvmrc
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # No dependency needs its install scripts (esbuild ships its binary as an optional package)
+      - run: npm ci --ignore-scripts
+      - run: npm run playwright:install
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
 
   dependency-review:
     # Blocks PRs that add dependencies with known high/critical vulnerabilities
@@ -63,7 +62,7 @@ jobs:
     permissions:
       contents: read
     steps:
-    - uses: actions/checkout@v7
-    - uses: actions/dependency-review-action@v5
-      with:
-        fail-on-severity: high
+      - uses: actions/checkout@v7
+      - uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: high

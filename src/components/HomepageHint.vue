@@ -2,24 +2,16 @@
   <v-row
     v-if="
       typeof settings !== 'undefined' &&
-        typeof settings.commonSettings !== 'undefined' &&
-        (('homepageHintTitle' in settings.commonSettings &&
-          settings.commonSettings.homepageHintTitle !== '') ||
-          ('homepageHint' in settings.commonSettings &&
-            settings.commonSettings.homepageHint !== ''))
+      typeof settings.commonSettings !== 'undefined' &&
+      (('homepageHintTitle' in settings.commonSettings &&
+        settings.commonSettings.homepageHintTitle !== '') ||
+        ('homepageHint' in settings.commonSettings &&
+          settings.commonSettings.homepageHint !== ''))
     "
     justify="center"
   >
-    <v-col
-      cols="12"
-      md="10"
-      lg="8"
-      xl="7"
-    >
-      <v-alert
-        prominent
-        type="info"
-      >
+    <v-col cols="12" md="10" lg="8" xl="7">
+      <v-alert prominent type="info">
         <h2 class="text-h6">
           {{ settings.commonSettings.homepageHintTitle }}
         </h2>

@@ -13,7 +13,10 @@
     <template #[`item.customer`]="{ item }">
       <router-link
         class="appointment-link"
-        :to="{ name: 'appointment-details', params: { id: item.appointmentId } }"
+        :to="{
+          name: 'appointment-details',
+          params: { id: item.appointmentId },
+        }"
       >
         {{ item.appointmentId }} {{ item.customerName }}
       </router-link>
@@ -50,7 +53,9 @@ const headers = computed(() => [
   { title: t("name"), key: "customer", sortable: false },
   { title: t("tandem.tandem"), key: "tandem", align: "end" },
   { title: t("picOrVid.picOrVid"), key: "picOrVid", align: "end" },
-  ...(props.picAndVidEnabled ? [{ title: t("picAndVid.picAndVid"), key: "picAndVid", align: "end" }] : []),
+  ...(props.picAndVidEnabled
+    ? [{ title: t("picAndVid.picAndVid"), key: "picAndVid", align: "end" }]
+    : []),
   { title: t("handcam.handcam"), key: "handcam", align: "end" },
   { title: t("note"), key: "note", sortable: false },
   { title: t("appointmentsView.state"), key: "state" },
@@ -61,7 +66,8 @@ const rows = computed(() =>
   props.appointments.filter(Boolean).map((a) => ({
     appointmentId: a.appointmentId,
     time: DateTime.fromISO(a.date).toFormat("HH:mm"),
-    customerName: `${a.customer?.firstName ?? ""} ${a.customer?.lastName ?? ""}`.trim(),
+    customerName:
+      `${a.customer?.firstName ?? ""} ${a.customer?.lastName ?? ""}`.trim(),
     tandem: a.tandem,
     picOrVid: a.picOrVid,
     picAndVid: a.picAndVid,
@@ -69,7 +75,7 @@ const rows = computed(() =>
     note: a.note,
     state: a.state || "CONFIRMED",
     appointment: a,
-  }))
+  })),
 );
 </script>
 

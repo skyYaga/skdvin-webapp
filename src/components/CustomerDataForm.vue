@@ -1,9 +1,6 @@
 <template>
   <div>
-    <v-form
-      ref="form"
-      v-model="valid"
-    >
+    <v-form ref="form" v-model="valid">
       <v-container class="px-0">
         <h3 class="text-subtitle-1 font-weight-bold mb-2">
           {{ $t("contactData") }}
@@ -16,8 +13,8 @@
               autocomplete="given-name"
               :rules="nameRules"
               required
-            />
-          </v-col><v-col>
+            /> </v-col
+          ><v-col>
             <v-text-field
               v-model="customer.lastName"
               :label="$t('lastName')"
@@ -52,19 +49,15 @@
           </v-col>
         </v-row>
         <v-row>
-          <v-col
-            cols="5"
-            sm="4"
-            lg="3"
-          >
+          <v-col cols="5" sm="4" lg="3">
             <v-text-field
               v-model="customer.zip"
               :label="$t('zip')"
               autocomplete="postal-code"
               :rules="zipRules"
               required
-            />
-          </v-col><v-col>
+            /> </v-col
+          ><v-col>
             <v-text-field
               v-model="customer.city"
               :label="$t('city')"
@@ -76,10 +69,7 @@
         </v-row>
         <v-row v-if="isAdminOrModerator">
           <v-col>
-            <v-checkbox
-              v-model="adminBooking"
-              :label="$t('booking.admin')"
-            />
+            <v-checkbox v-model="adminBooking" :label="$t('booking.admin')" />
           </v-col>
         </v-row>
         <v-row v-if="!adminBooking">
@@ -101,15 +91,8 @@
           variant="outlined"
           @update:model-value="updateAppointmentNote"
         />
-        <div
-          v-if="buttonVisible"
-          class="d-flex align-center ga-2 mt-4"
-        >
-          <v-btn
-            variant="text"
-            prepend-icon="mdi-chevron-left"
-            @click="back"
-          >
+        <div v-if="buttonVisible" class="d-flex align-center ga-2 mt-4">
+          <v-btn variant="text" prepend-icon="mdi-chevron-left" @click="back">
             {{ $t("back") }}
           </v-btn>
           <v-spacer />

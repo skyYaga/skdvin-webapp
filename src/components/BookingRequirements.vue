@@ -1,9 +1,5 @@
 <template>
-  <v-card
-    variant="tonal"
-    color="secondary"
-    class="booking-requirements"
-  >
+  <v-card variant="tonal" color="secondary" class="booking-requirements">
     <v-card-title
       tag="h3"
       class="text-subtitle-1 font-weight-bold text-wrap pt-4"
@@ -12,11 +8,7 @@
     </v-card-title>
     <v-card-text>
       <ul class="requirements-list">
-        <li
-          v-for="item in items"
-          :key="item.key"
-          class="d-flex ga-3 mb-2"
-        >
+        <li v-for="item in items" :key="item.key" class="d-flex ga-3 mb-2">
           <v-icon
             :icon="item.icon"
             size="small"

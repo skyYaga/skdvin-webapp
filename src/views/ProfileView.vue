@@ -1,9 +1,6 @@
 <template>
   <v-container fluid>
-    <PageHeader
-      :title="$t('profile')"
-      :subtitle="auth.user.value?.email"
-    />
+    <PageHeader :title="$t('profile')" :subtitle="auth.user.value?.email" />
     <v-row v-if="!loading && tmError">
       <v-col>
         <v-alert type="warning">
@@ -16,7 +13,9 @@
         <TandemmasterAssignPanel
           :tandemmaster="tandemmaster"
           :self-assign="true"
-          :self-assignment-mode="settingsStore.commonSettings.selfAssignmentMode"
+          :self-assignment-mode="
+            settingsStore.commonSettings.selfAssignmentMode
+          "
         />
       </v-col>
     </v-row>
@@ -32,7 +31,9 @@
         <VideoflyerAssignPanel
           :videoflyer="videoflyer"
           :self-assign="true"
-          :self-assignment-mode="settingsStore.commonSettings.selfAssignmentMode"
+          :self-assignment-mode="
+            settingsStore.commonSettings.selfAssignmentMode
+          "
         />
       </v-col>
     </v-row>
@@ -40,12 +41,8 @@
     <v-row>
       <v-col>
         <v-card>
-          <v-card-title
-            tag="h2"
-            class="text-h6"
-          >
-            {{ $t("roles") }}
-          </v-card-title><v-card-text>
+          <v-card-title tag="h2" class="text-h6">
+            {{ $t("roles") }} </v-card-title><v-card-text>
             <ul>
               <li
                 v-for="role in auth.user.value?.['https://skdv.in/roles']"
@@ -63,8 +60,8 @@
 
 <script setup>
 import PageHeader from "@/components/PageHeader.vue";
-import { ref, computed, onMounted } from 'vue';
-import { useAuth0 } from '@auth0/auth0-vue';
+import { ref, computed, onMounted } from "vue";
+import { useAuth0 } from "@auth0/auth0-vue";
 import { roleUtil } from "../shared/roles";
 import { useSettingsStore } from "@/stores/settings";
 import { useTandemmasterStore } from "@/stores/tandemmaster";
@@ -93,7 +90,7 @@ const isVideoflyer = computed(() => {
 
 const loadTandemmaster = async () => {
   let result = await tandemmasterStore.getMeTandemmaster(
-    await auth.getAccessTokenSilently()
+    await auth.getAccessTokenSilently(),
   );
 
   if (!result.success) {
@@ -105,7 +102,7 @@ const loadTandemmaster = async () => {
 
 const loadVideoflyer = async () => {
   let result = await videoflyerStore.getMeVideoflyer(
-    await auth.getAccessTokenSilently()
+    await auth.getAccessTokenSilently(),
   );
   if (!result.success) {
     vfError.value = true;

@@ -5,55 +5,35 @@
     :title="$t('appointment.booking.success')"
   >
     <template #actions>
-      <v-btn
-        color="primary"
-        :to="{ name: 'appointments' }"
-      >
+      <v-btn color="primary" :to="{ name: 'appointments' }">
         {{ $t("result.toAppointments") }}
       </v-btn>
-      <v-btn
-        variant="text"
-        :to="{ name: 'home' }"
-      >
+      <v-btn variant="text" :to="{ name: 'home' }">
         {{ $t("result.toHome") }}
       </v-btn>
     </template>
   </ResultPage>
-  <ResultPage
-    v-else-if="!getMessage"
-    type="info"
-    :title="$t('almostdone')"
-  >
+  <ResultPage v-else-if="!getMessage" type="info" :title="$t('almostdone')">
     <!-- eslint-disable-next-line vue/no-v-html -->
     <p v-html="$t('appointment.confirmation.message')" />
     <p class="text-body-2 text-medium-emphasis mt-4">
       {{ $t("result.spamHint") }}
     </p>
     <template #actions>
-      <v-btn
-        variant="text"
-        :to="{ name: 'home' }"
-      >
+      <v-btn variant="text" :to="{ name: 'home' }">
         {{ $t("result.toHome") }}
       </v-btn>
     </template>
   </ResultPage>
   <!-- legacy links with ?message=…: booking errors are now shown in the form -->
-  <ResultPage
-    v-else
-    type="error"
-    :title="$t('error.occurred')"
-  >
+  <ResultPage v-else type="error" :title="$t('error.occurred')">
     <!-- eslint-disable-next-line vue/no-v-html -->
     <p v-html="$t('appointment.booking.error')" />
     <p class="mt-2">
       {{ getMessage }}
     </p>
     <template #actions>
-      <v-btn
-        color="primary"
-        :to="{ name: 'home' }"
-      >
+      <v-btn color="primary" :to="{ name: 'home' }">
         {{ $t("result.toHome") }}
       </v-btn>
     </template>

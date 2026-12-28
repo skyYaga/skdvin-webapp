@@ -12,8 +12,8 @@
  * @returns {DOMWrapper|undefined} Button wrapper or undefined
  */
 export function findButtonByText(wrapper, text) {
-  const buttons = wrapper.findAllComponents({ name: 'VBtn' })
-  return buttons.find(btn => btn.text().includes(text))
+  const buttons = wrapper.findAllComponents({ name: "VBtn" });
+  return buttons.find((btn) => btn.text().includes(text));
 }
 
 /**
@@ -23,8 +23,8 @@ export function findButtonByText(wrapper, text) {
  * @returns {DOMWrapper|undefined} Text field wrapper or undefined
  */
 export function findTextFieldByLabel(wrapper, label) {
-  const fields = wrapper.findAllComponents({ name: 'VTextField' })
-  return fields.find(field => field.props('label') === label)
+  const fields = wrapper.findAllComponents({ name: "VTextField" });
+  return fields.find((field) => field.props("label") === label);
 }
 
 /**
@@ -34,8 +34,8 @@ export function findTextFieldByLabel(wrapper, label) {
  * @returns {DOMWrapper|undefined} Select wrapper or undefined
  */
 export function findSelectByLabel(wrapper, label) {
-  const selects = wrapper.findAllComponents({ name: 'VSelect' })
-  return selects.find(select => select.props('label') === label)
+  const selects = wrapper.findAllComponents({ name: "VSelect" });
+  return selects.find((select) => select.props("label") === label);
 }
 
 /**
@@ -45,8 +45,8 @@ export function findSelectByLabel(wrapper, label) {
  * @returns {DOMWrapper|undefined} Checkbox wrapper or undefined
  */
 export function findCheckboxByLabel(wrapper, label) {
-  const checkboxes = wrapper.findAllComponents({ name: 'VCheckbox' })
-  return checkboxes.find(cb => cb.props('label') === label)
+  const checkboxes = wrapper.findAllComponents({ name: "VCheckbox" });
+  return checkboxes.find((cb) => cb.props("label") === label);
 }
 
 /**
@@ -55,8 +55,8 @@ export function findCheckboxByLabel(wrapper, label) {
  * @returns {boolean} True if dialog is visible
  */
 export function isDialogVisible(wrapper) {
-  const dialog = wrapper.findComponent({ name: 'VDialog' })
-  return dialog.exists() && dialog.props('modelValue') === true
+  const dialog = wrapper.findComponent({ name: "VDialog" });
+  return dialog.exists() && dialog.props("modelValue") === true;
 }
 
 /**
@@ -65,8 +65,8 @@ export function isDialogVisible(wrapper) {
  * @returns {boolean} True if snackbar is visible
  */
 export function isSnackbarVisible(wrapper) {
-  const snackbar = wrapper.findComponent({ name: 'VSnackbar' })
-  return snackbar.exists() && snackbar.props('modelValue') === true
+  const snackbar = wrapper.findComponent({ name: "VSnackbar" });
+  return snackbar.exists() && snackbar.props("modelValue") === true;
 }
 
 /**
@@ -75,8 +75,8 @@ export function isSnackbarVisible(wrapper) {
  * @returns {string} Snackbar text content
  */
 export function getSnackbarText(wrapper) {
-  const snackbar = wrapper.findComponent({ name: 'VSnackbar' })
-  return snackbar.exists() ? snackbar.text() : ''
+  const snackbar = wrapper.findComponent({ name: "VSnackbar" });
+  return snackbar.exists() ? snackbar.text() : "";
 }
 
 /**
@@ -86,10 +86,10 @@ export function getSnackbarText(wrapper) {
  * @returns {Promise<void>}
  */
 export async function clickButton(wrapper, buttonText) {
-  const button = findButtonByText(wrapper, buttonText)
+  const button = findButtonByText(wrapper, buttonText);
   if (button) {
-    await button.trigger('click')
-    await wrapper.vm.$nextTick()
+    await button.trigger("click");
+    await wrapper.vm.$nextTick();
   }
 }
 
@@ -101,10 +101,10 @@ export async function clickButton(wrapper, buttonText) {
  * @returns {Promise<void>}
  */
 export async function setTextField(wrapper, label, value) {
-  const field = findTextFieldByLabel(wrapper, label)
+  const field = findTextFieldByLabel(wrapper, label);
   if (field) {
-    await field.setValue(value)
-    await wrapper.vm.$nextTick()
+    await field.setValue(value);
+    await wrapper.vm.$nextTick();
   }
 }
 
@@ -116,10 +116,10 @@ export async function setTextField(wrapper, label, value) {
  * @returns {Promise<void>}
  */
 export async function setSelect(wrapper, label, value) {
-  const select = findSelectByLabel(wrapper, label)
+  const select = findSelectByLabel(wrapper, label);
   if (select) {
-    await select.setValue(value)
-    await wrapper.vm.$nextTick()
+    await select.setValue(value);
+    await wrapper.vm.$nextTick();
   }
 }
 
@@ -130,9 +130,9 @@ export async function setSelect(wrapper, label, value) {
  * @returns {Promise<void>}
  */
 export async function toggleCheckbox(wrapper, label) {
-  const checkbox = findCheckboxByLabel(wrapper, label)
+  const checkbox = findCheckboxByLabel(wrapper, label);
   if (checkbox) {
-    await checkbox.setValue(!checkbox.props('modelValue'))
-    await wrapper.vm.$nextTick()
+    await checkbox.setValue(!checkbox.props("modelValue"));
+    await wrapper.vm.$nextTick();
   }
 }

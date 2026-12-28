@@ -1,9 +1,5 @@
 <template>
-  <div
-    class="loading-state"
-    role="status"
-    aria-live="polite"
-  >
+  <div class="loading-state" role="status" aria-live="polite">
     <v-progress-linear
       indeterminate
       color="primary"
@@ -14,11 +10,7 @@
     <p class="text-body-2 text-medium-emphasis mb-3">
       {{ message || $t("loading") }}
     </p>
-    <v-skeleton-loader
-      v-if="skeleton"
-      :type="skeleton"
-      aria-hidden="true"
-    />
+    <v-skeleton-loader v-if="skeleton" :type="skeleton" aria-hidden="true" />
   </div>
 </template>
 

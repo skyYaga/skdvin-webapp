@@ -1,18 +1,12 @@
 <template>
-  <ResultPage
-    :type="loaded ? alertType : 'loading'"
-    :title="message"
-  >
+  <ResultPage :type="loaded ? alertType : 'loading'" :title="message">
     <p v-if="loaded && alertType === 'success'">
       {{ $t("result.verified") }}
     </p>
     <p v-if="error">
       {{ error }}
     </p>
-    <template
-      v-if="loaded"
-      #actions
-    >
+    <template v-if="loaded" #actions>
       <v-btn
         :color="alertType === 'success' ? undefined : 'primary'"
         :variant="alertType === 'success' ? 'text' : 'flat'"
@@ -47,7 +41,7 @@ async function verifyAppointment() {
   message.value = t("appointment.verify");
   error.value = await appointmentsStore.verifyAppointment(
     getId.value,
-    getToken.value
+    getToken.value,
   );
 
   loaded.value = true;

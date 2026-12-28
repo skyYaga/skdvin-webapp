@@ -1,9 +1,5 @@
 <template>
-  <v-dialog
-    v-model="dialog"
-    max-width="480"
-    scrollable
-  >
+  <v-dialog v-model="dialog" max-width="480" scrollable>
     <template #activator="{ props: activatorProps }">
       <v-btn
         v-bind="activatorProps"
@@ -15,21 +11,12 @@
       />
     </template>
     <!-- same look as the other cards: flat, bordered, rounded -->
-    <v-card
-      class="info-dialog"
-      rounded="lg"
-    >
+    <v-card class="info-dialog" rounded="lg">
       <v-card-item>
         <template #prepend>
-          <v-icon
-            icon="mdi-information-outline"
-            color="primary"
-          />
+          <v-icon icon="mdi-information-outline" color="primary" />
         </template>
-        <v-card-title
-          tag="h2"
-          class="text-h6 text-wrap"
-        >
+        <v-card-title tag="h2" class="text-h6 text-wrap">
           {{ heading }}
         </v-card-title>
         <template #append>
@@ -45,10 +32,7 @@
       <v-card-text class="text-body-1 pt-2">
         <!-- eslint-disable-next-line vue/no-v-html -->
         <div v-html="sanitizedText" />
-        <p
-          v-if="pricelist"
-          class="text-medium-emphasis mt-4"
-        >
+        <p v-if="pricelist" class="text-medium-emphasis mt-4">
           {{ $t("pricelist.hint") }}
         </p>
       </v-card-text>
@@ -66,11 +50,7 @@
           {{ $t("pricelist.open") }}
         </v-btn>
         <v-spacer />
-        <v-btn
-          color="primary"
-          variant="flat"
-          @click="dialog = false"
-        >
+        <v-btn color="primary" variant="flat" @click="dialog = false">
           {{ $t("ok") }}
         </v-btn>
       </v-card-actions>

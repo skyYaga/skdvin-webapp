@@ -25,6 +25,8 @@ const props = defineProps({
   state: { type: String, default: "CONFIRMED" },
 });
 
-const current = computed(() => (STATE_STYLE[props.state] ? props.state : "CONFIRMED"));
+const current = computed(() =>
+  STATE_STYLE[props.state] ? props.state : "CONFIRMED",
+);
 const style = computed(() => STATE_STYLE[current.value]);
 </script>

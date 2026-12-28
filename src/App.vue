@@ -4,10 +4,7 @@
     <v-main>
       <router-view />
       <v-footer>
-        <v-row
-          justify="center"
-          no-gutters
-        >
+        <v-row justify="center" no-gutters>
           <v-btn
             v-for="link in links"
             :key="link.name"
@@ -20,10 +17,7 @@
           >
             {{ $t(link.name) }}
           </v-btn>
-          <v-col
-            class="py-2 text-center"
-            cols="12"
-          >
+          <v-col class="py-2 text-center" cols="12">
             &copy; {{ new Date().getFullYear() }} —
             <strong>skdv.in / mydropzone.de</strong>
           </v-col>
@@ -31,11 +25,7 @@
       </v-footer>
     </v-main>
     <AppSnackbar />
-    <v-overlay
-      v-model="overlay"
-      class="align-center justify-center"
-      persistent
-    >
+    <v-overlay v-model="overlay" class="align-center justify-center" persistent>
       <v-progress-circular
         indeterminate
         size="64"
@@ -48,10 +38,10 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
-import { useLocale } from 'vuetify';
-import { useRouter } from 'vue-router';
+import { ref, onMounted, watch } from "vue";
+import { useI18n } from "vue-i18n";
+import { useLocale } from "vuetify";
+import { useRouter } from "vue-router";
 import * as Sentry from "@sentry/vue";
 import NavBar from "@/components/NavBar.vue";
 import AppSnackbar from "@/components/AppSnackbar.vue";
@@ -68,12 +58,16 @@ const appointmentsStore = useAppointmentsStore();
 
 // Sync vue-i18n locale (set by the /:lang route guard) with Vuetify and with
 // the Accept-Language the appointments store sends to the backend.
-watch(locale, (newLocale) => {
-  vuetifyLocale.value = newLocale;
-  appointmentsStore.setLocale(newLocale);
-  // Screen readers pick pronunciation from <html lang> (WCAG 3.1.1)
-  document.documentElement.lang = newLocale;
-}, { immediate: true });
+watch(
+  locale,
+  (newLocale) => {
+    vuetifyLocale.value = newLocale;
+    appointmentsStore.setLocale(newLocale);
+    // Screen readers pick pronunciation from <html lang> (WCAG 3.1.1)
+    document.documentElement.lang = newLocale;
+  },
+  { immediate: true },
+);
 
 const overlay = ref(false);
 const links = [

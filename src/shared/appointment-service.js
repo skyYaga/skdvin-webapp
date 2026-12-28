@@ -23,7 +23,7 @@ const verifyAppointment = async function (id, token, locale) {
         headers: {
           "Accept-Language": `${locale}`,
         },
-      }
+      },
     );
     if (!response.data.success) {
       return response.data.message;
@@ -59,7 +59,7 @@ const saveAdminAppointment = async function (appointment, token) {
         headers: {
           Authorization: `Bearer ${token}`,
         },
-      }
+      },
     );
     return responseHandler.handleResponse(response, 201);
   } catch (error) {
@@ -91,7 +91,7 @@ const getAppointment = async function (appointmentId, token) {
         headers: {
           Authorization: `Bearer ${token}`,
         },
-      }
+      },
     );
     if (response.status !== 200) throw Error(response.data.message);
     if (!response.data.success) {
@@ -109,7 +109,7 @@ const getAppointment = async function (appointmentId, token) {
 const updateAppointmentState = async function (
   appointmentId,
   appointmentState,
-  token
+  token,
 ) {
   try {
     const response = await axios.patch(
@@ -119,7 +119,7 @@ const updateAppointmentState = async function (
         headers: {
           Authorization: `Bearer ${token}`,
         },
-      }
+      },
     );
     if (response.status !== 200) throw Error(response.data.message);
     if (!response.data.success) {
@@ -154,7 +154,7 @@ const updateAdminAppointment = async function (appointment, token) {
         headers: {
           Authorization: `Bearer ${token}`,
         },
-      }
+      },
     );
     return responseHandler.handleResponse(response, 200);
   } catch (error) {
@@ -171,7 +171,7 @@ const deleteAppointment = async function (appointmentId, token, locale) {
           Authorization: `Bearer ${token}`,
           "Accept-Language": `${locale}`,
         },
-      }
+      },
     );
     return responseHandler.handleResponse(response, 200);
   } catch (error) {
@@ -195,7 +195,7 @@ const getGroupSlots = async function (query, token) {
 
 const convertDate = (appointment) => {
   let parsedDateTime = DateTime.fromISO(
-    appointment.selectedDate + "T" + appointment.selectedTime
+    appointment.selectedDate + "T" + appointment.selectedTime,
   );
   appointment.date = parsedDateTime.toISO();
   delete appointment.selectedDate;

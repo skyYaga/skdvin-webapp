@@ -25,7 +25,7 @@ const redeemVoucher = async function (id, token) {
         headers: {
           Authorization: `Bearer ${token}`,
         },
-      }
+      },
     );
     return responseHandler.handleResponse(response, 200);
   } catch (error) {

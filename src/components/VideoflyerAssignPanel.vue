@@ -11,28 +11,17 @@
           }}
         </v-card-title>
         <v-card-text>
-          <v-row
-            v-if="editable"
-            class="ma-1"
-          >
+          <v-row v-if="editable" class="ma-1">
             <v-col>
               <v-btn @click="selectAll">
                 {{ $t("jumpday.selectAll") }}
               </v-btn>
-              <v-btn
-                class="ml-2"
-                @click="selectNone"
-              >
-                {{
-                  $t("jumpday.selectNone")
-                }}
+              <v-btn class="ml-2" @click="selectNone">
+                {{ $t("jumpday.selectNone") }}
               </v-btn>
             </v-col>
           </v-row>
-          <LoadingState
-            v-if="loading"
-            :message="message"
-          />
+          <LoadingState v-if="loading" :message="message" />
           <v-row class="ma-1">
             <v-col
               v-for="month in jumpMonths()"
@@ -46,8 +35,7 @@
                 <v-card-title>
                   {{
                     $d(getDate(month), "dateYearMonthLong")
-                  }}
-                </v-card-title><v-card-text>
+                  }} </v-card-title><v-card-text>
                   <AssignmentSelectionPanel
                     v-for="day in jumpdaysInMonth(month)"
                     :key="day"
@@ -82,9 +70,9 @@
 <script setup>
 import LoadingState from "@/components/LoadingState.vue";
 import { useNotify } from "@/composables/useNotify";
-import { ref, computed, watch, onMounted } from 'vue';
-import { useI18n } from 'vue-i18n';
-import { useAuth0 } from '@auth0/auth0-vue';
+import { ref, computed, watch, onMounted } from "vue";
+import { useI18n } from "vue-i18n";
+import { useAuth0 } from "@auth0/auth0-vue";
 import { useVideoflyerStore } from "@/stores/videoflyer";
 import { DateTime } from "luxon";
 import { converters } from "../shared/converters";
@@ -121,7 +109,7 @@ const loadVideoflyer = async () => {
   } else {
     let result = await videoflyerStore.getVideoflyerDetails(
       props.videoflyer.id,
-      await auth.getAccessTokenSilently()
+      await auth.getAccessTokenSilently(),
     );
     videoflyerDetails.value = result.payload;
   }
@@ -147,12 +135,12 @@ const updateAssignments = async () => {
   if (props.selfAssign) {
     result = await videoflyerStore.updateMeVideoflyerAssigments(
       videoflyerDetails.value,
-      await auth.getAccessTokenSilently()
+      await auth.getAccessTokenSilently(),
     );
   } else {
     result = await videoflyerStore.updateVideoflyerAssigments(
       videoflyerDetails.value,
-      await auth.getAccessTokenSilently()
+      await auth.getAccessTokenSilently(),
     );
   }
 
@@ -165,19 +153,15 @@ const updateAssignments = async () => {
 };
 
 const selectAll = () => {
-  Object.values(videoflyerDetails.value.assignments).forEach(
-    (assignment) => {
-      assignment.assigned = true;
-    }
-  );
+  Object.values(videoflyerDetails.value.assignments).forEach((assignment) => {
+    assignment.assigned = true;
+  });
 };
 
 const selectNone = () => {
-  Object.values(videoflyerDetails.value.assignments).forEach(
-    (assignment) => {
-      assignment.assigned = false;
-    }
-  );
+  Object.values(videoflyerDetails.value.assignments).forEach((assignment) => {
+    assignment.assigned = false;
+  });
 };
 
 const updateLocalVideoflyerAssignment = (day, assignment) => {

@@ -36,12 +36,7 @@
         </template>
       </PageHeader>
       <v-row>
-        <v-col
-          :cols="12"
-          :lg="4"
-          :md="4"
-          :sm="12"
-        >
+        <v-col :cols="12" :lg="4" :md="4" :sm="12">
           <CalendarPicker
             d-flex
             flex-wrap
@@ -50,30 +45,16 @@
             @handle-month-change="loadJumpdays"
           />
         </v-col>
-        <v-col
-          v-if="jumpday.jumping"
-          :cols="12"
-          :lg="8"
-          :md="8"
-          :sm="12"
-        >
+        <v-col v-if="jumpday.jumping" :cols="12" :lg="8" :md="8" :sm="12">
           <JumpdayAppointmentStatsPanel :jumpday="jumpday" />
         </v-col>
       </v-row>
       <v-row v-if="jumpday.jumping">
-        <v-col
-          :cols="12"
-          :md="6"
-          :lg="6"
-        >
+        <v-col :cols="12" :md="6" :lg="6">
           <AvailableTandemmasterPanel
             :tandemmasters="jumpday.tandemmaster"
-          />
-        </v-col><v-col
-          :cols="12"
-          :md="6"
-          :lg="6"
-        >
+          /> </v-col
+        ><v-col :cols="12" :md="6" :lg="6">
           <AvailableVideoflyerPanel :videoflyers="jumpday.videoflyer" />
         </v-col>
       </v-row>
@@ -84,11 +65,7 @@
       >
         {{ $t("noJumpday") }}
       </v-alert>
-      <v-alert
-        v-else-if="getBookedTimes.length === 0"
-        type="info"
-        class="mt-4"
-      >
+      <v-alert v-else-if="getBookedTimes.length === 0" type="info" class="mt-4">
         {{ $t("appointmentsEmpty") }}
       </v-alert>
       <v-card
@@ -97,7 +74,9 @@
       >
         <AppointmentTable
           :appointments="appointmentsStore.appointments"
-          :pic-and-vid-enabled="!!settingsStore.commonSettings?.picAndVidEnabled"
+          :pic-and-vid-enabled="
+            !!settingsStore.commonSettings?.picAndVidEnabled
+          "
         />
       </v-card>
       <section
@@ -106,10 +85,7 @@
         class="pt-4"
         :aria-labelledby="`time-${time}`"
       >
-        <h2
-          :id="`time-${time}`"
-          class="appointment-time text-h5 mb-2"
-        >
+        <h2 :id="`time-${time}`" class="appointment-time text-h5 mb-2">
           {{ time }}
           <span class="text-body-1 text-medium-emphasis">
             · {{ tandemsAt(time) }}× {{ $t("tandem.tandem") }}
@@ -197,7 +173,7 @@ const getBookedTimes = computed(() => {
   let times = appointmentsStore.appointments.map(
     (appointment) =>
       appointment !== null &&
-      DateTime.fromISO(appointment?.date).toFormat("HH:mm")
+      DateTime.fromISO(appointment?.date).toFormat("HH:mm"),
   );
   let uniqueTimes = [...new Set(times)];
   return uniqueTimes;
@@ -221,7 +197,7 @@ const date = computed({
         if (
           err.name !== "NavigationDuplicated" &&
           !err.message.includes(
-            "Avoided redundant navigation to current location"
+            "Avoided redundant navigation to current location",
           )
         ) {
           console.error(err);
@@ -234,7 +210,7 @@ async function loadJumpdays(yearMonth) {
   message.value = t("jumpday.loading");
   let unauthorizedMessage = await jumpdayStore.getJumpdays(
     yearMonth,
-    await auth.getAccessTokenSilently()
+    await auth.getAccessTokenSilently(),
   );
   if (unauthorizedMessage !== "") {
     message.value = t("accessdenied");
@@ -278,13 +254,16 @@ function dateSelected(newDate) {
 }
 
 function tandemsAt(time) {
-  return getAppointmentsByTime(time).reduce((sum, a) => sum + (a.tandem ?? 0), 0);
+  return getAppointmentsByTime(time).reduce(
+    (sum, a) => sum + (a.tandem ?? 0),
+    0,
+  );
 }
 
 function getAppointmentsByTime(time) {
   return appointmentsStore.appointments.filter(
     (appointment) =>
-      DateTime.fromISO(appointment?.date).toFormat("HH:mm") === time
+      DateTime.fromISO(appointment?.date).toFormat("HH:mm") === time,
   );
 }
 

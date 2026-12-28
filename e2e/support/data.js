@@ -38,7 +38,11 @@ export const commonSettings = (overrides = {}) => ({
   homepageHintTitle: "",
   additionalReminderHint: "",
   faq: [
-    { id: 1, question: "Wie lange dauert ein Tandemsprung?", answer: "Etwa drei Stunden inklusive Einweisung." },
+    {
+      id: 1,
+      question: "Wie lange dauert ein Tandemsprung?",
+      answer: "Etwa drei Stunden inklusive Einweisung.",
+    },
     { id: 2, question: "Gibt es ein Mindestalter?", answer: "Ja, 14 Jahre." },
   ],
   ...overrides,
@@ -118,7 +122,12 @@ export const appointment = (overrides = {}) => {
       zip: "12345",
       city: "Berlin",
       jumpers: [
-        { firstName: "Erika", lastName: "Mustermann", dateOfBirth: "1990-05-15", voucher: false },
+        {
+          firstName: "Erika",
+          lastName: "Mustermann",
+          dateOfBirth: "1990-05-15",
+          voucher: false,
+        },
       ],
     },
     ...rest,

@@ -8,8 +8,8 @@
           :rules="nameRulesComputed"
           required
           @update:model-value="updateVideoflyer()"
-        />
-      </v-col><v-col :lg="6">
+        /> </v-col
+      ><v-col :lg="6">
         <v-text-field
           v-model="tmpVideoflyer.lastName"
           :label="$t('lastName')"
@@ -27,8 +27,8 @@
           :label="$t('tel')"
           :rules="telRules"
           @update:model-value="updateVideoflyer()"
-        />
-      </v-col><v-col :lg="6">
+        /> </v-col
+      ><v-col :lg="6">
         <v-text-field
           v-model="tmpVideoflyer.email"
           type="email"
@@ -89,9 +89,12 @@ const emailRules = emailRulesOptional(i18n);
 const telRules = telRulesOptional(i18n);
 const tmpVideoflyer = ref(JSON.parse(JSON.stringify(props.videoflyer)));
 
-watch(() => props.videoflyer, (val) => {
-  tmpVideoflyer.value = JSON.parse(JSON.stringify(val));
-});
+watch(
+  () => props.videoflyer,
+  (val) => {
+    tmpVideoflyer.value = JSON.parse(JSON.stringify(val));
+  },
+);
 
 function updateVideoflyer() {
   emit("update-videoflyer", tmpVideoflyer.value);

@@ -1,20 +1,12 @@
 <template>
   <v-container class="py-8">
     <v-row justify="center">
-      <v-col
-        cols="12"
-        sm="10"
-        md="8"
-        lg="6"
-      >
+      <v-col cols="12" sm="10" md="8" lg="6">
         <v-card
           class="text-center pa-6 result-page"
           :class="`result-page--${type}`"
         >
-          <div
-            v-if="type === 'loading'"
-            class="mb-4"
-          >
+          <div v-if="type === 'loading'" class="mb-4">
             <v-progress-circular
               indeterminate
               color="primary"
@@ -31,11 +23,7 @@
             class="mb-4"
             aria-hidden="true"
           />
-          <h1
-            ref="headingRef"
-            class="text-h5 mb-3"
-            tabindex="-1"
-          >
+          <h1 ref="headingRef" class="text-h5 mb-3" tabindex="-1">
             {{ title }}
           </h1>
           <div
@@ -85,7 +73,7 @@ watch(
     await nextTick();
     headingRef.value?.focus();
   },
-  { immediate: true }
+  { immediate: true },
 );
 </script>
 

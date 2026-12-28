@@ -1,11 +1,6 @@
 <template>
   <v-row justify="center">
-    <v-col
-      cols="12"
-      md="10"
-      lg="8"
-      xl="7"
-    >
+    <v-col cols="12" md="10" lg="8" xl="7">
       <v-stepper
         ref="stepperRef"
         v-model="step"
@@ -13,10 +8,7 @@
         class="booking-stepper"
       >
         <v-stepper-header>
-          <template
-            v-for="(item, i) in steps"
-            :key="item.key"
-          >
+          <template v-for="(item, i) in steps" :key="item.key">
             <v-divider v-if="i > 0" />
             <v-stepper-item
               :value="i + 1"
@@ -32,10 +24,7 @@
         <v-stepper-window>
           <!-- 1: what to book -->
           <v-stepper-window-item :value="1">
-            <section
-              id="bookingSelection"
-              aria-labelledby="booking-step-1"
-            >
+            <section id="bookingSelection" aria-labelledby="booking-step-1">
               <h2
                 id="booking-step-1"
                 ref="heading1"
@@ -45,10 +34,7 @@
                 {{ $t("tandem.book") }}
               </h2>
               <v-row>
-                <v-col
-                  cols="12"
-                  md="7"
-                >
+                <v-col cols="12" md="7">
                   <v-form
                     ref="form"
                     v-model="valid"
@@ -151,10 +137,7 @@
                     </div>
                   </v-form>
                 </v-col>
-                <v-col
-                  cols="12"
-                  md="5"
-                >
+                <v-col cols="12" md="5">
                   <BookingRequirements />
                 </v-col>
               </v-row>
@@ -163,10 +146,7 @@
 
           <!-- 2: date and time -->
           <v-stepper-window-item :value="2">
-            <section
-              id="availableSlotsPanel"
-              aria-labelledby="booking-step-2"
-            >
+            <section id="availableSlotsPanel" aria-labelledby="booking-step-2">
               <h2
                 id="booking-step-2"
                 ref="heading2"
@@ -196,10 +176,7 @@
 
           <!-- 3: customer and jumper details -->
           <v-stepper-window-item :value="3">
-            <section
-              id="customerDataForm"
-              aria-labelledby="booking-step-3"
-            >
+            <section id="customerDataForm" aria-labelledby="booking-step-3">
               <h2
                 id="booking-step-3"
                 ref="heading3"
@@ -214,7 +191,10 @@
               >
                 {{
                   $t("booking.selected", {
-                    date: $d(getDate(appointment.selectedDate), "dateYearMonthDayWeekdayLong"),
+                    date: $d(
+                      getDate(appointment.selectedDate),
+                      "dateYearMonthDayWeekdayLong",
+                    ),
                     time: appointment.selectedTime,
                   })
                 }}
@@ -232,10 +212,7 @@
 
           <!-- 4: review and book -->
           <v-stepper-window-item :value="4">
-            <section
-              id="confirmationForm"
-              aria-labelledby="booking-step-4"
-            >
+            <section id="confirmationForm" aria-labelledby="booking-step-4">
               <h2
                 id="booking-step-4"
                 ref="heading4"
@@ -348,8 +325,7 @@ const rules = computed(() => {
     appointment.value.picOrVid +
       appointment.value.picAndVid +
       appointment.value.handcam <=
-      appointment.value.tandem ||
-    t("rules.moreVideoThanTandemBookings");
+      appointment.value.tandem || t("rules.moreVideoThanTandemBookings");
 
   return [rule, allVidsRule];
 });
@@ -364,11 +340,14 @@ watch(
     appointment.value.picAndVid,
     appointment.value.handcam,
   ],
-  () => form.value?.validate()
+  () => form.value?.validate(),
 );
 
 function canJumpTo(n) {
-  return n !== step.value && (n < step.value || n <= Math.min(furthest.value, STEP.details));
+  return (
+    n !== step.value &&
+    (n < step.value || n <= Math.min(furthest.value, STEP.details))
+  );
 }
 
 // Move focus to the new step's heading: screen readers announce it and
@@ -390,8 +369,13 @@ function focusHeading(el) {
   const appBar = document.querySelector(".v-app-bar")?.offsetHeight ?? 0;
   const top = el.getBoundingClientRect().top - appBar - 16;
   if (top < 0 || top > window.innerHeight / 2) {
-    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: window.scrollY + top, behavior: reduceMotion ? "auto" : "smooth" });
+    const reduceMotion = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    window.scrollTo({
+      top: window.scrollY + top,
+      behavior: reduceMotion ? "auto" : "smooth",
+    });
   }
 }
 
@@ -407,7 +391,9 @@ async function searchForSlots() {
       handcam: appointment.value.handcam,
     };
     const found = await appointmentsStore.searchSlots(query);
-    slots.value = [...(found ?? [])].sort((a, b) => new Date(a.date) - new Date(b.date));
+    slots.value = [...(found ?? [])].sort(
+      (a, b) => new Date(a.date) - new Date(b.date),
+    );
     // a new search invalidates the previously chosen slot
     appointment.value.selectedDate = null;
     appointment.value.selectedTime = null;

@@ -15,10 +15,7 @@
           {{ appointment.appointmentId }} {{ customerName }}
         </router-link>
       </v-card-title>
-      <AppointmentStateChip
-        :state="state"
-        class="mt-1"
-      />
+      <AppointmentStateChip :state="state" class="mt-1" />
     </v-card-item>
     <v-card-text class="pb-2">
       <p>{{ appointment.tandem }}x {{ $t("tandem.tandem") }}</p>
@@ -31,15 +28,8 @@
       <p v-if="appointment.handcam > 0">
         {{ appointment.handcam }}x {{ $t("handcam.handcam") }}
       </p>
-      <p
-        v-if="appointment.note"
-        class="appointment-note text-body-2 mt-2"
-      >
-        <v-icon
-          icon="mdi-note-text-outline"
-          size="small"
-          aria-hidden="true"
-        />
+      <p v-if="appointment.note" class="appointment-note text-body-2 mt-2">
+        <v-icon icon="mdi-note-text-outline" size="small" aria-hidden="true" />
         {{ appointment.note }}
       </p>
     </v-card-text>
@@ -62,8 +52,8 @@ const props = defineProps({
 });
 
 const state = computed(() => props.appointment.state || "CONFIRMED");
-const customerName = computed(
-  () => `${props.appointment.customer?.firstName ?? ""} ${props.appointment.customer?.lastName ?? ""}`.trim()
+const customerName = computed(() =>
+  `${props.appointment.customer?.firstName ?? ""} ${props.appointment.customer?.lastName ?? ""}`.trim(),
 );
 </script>
 

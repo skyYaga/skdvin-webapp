@@ -1,15 +1,7 @@
 <template>
-  <div
-    v-if="jumpday.jumping"
-    fluid
-  >
+  <div v-if="jumpday.jumping" fluid>
     <v-row>
-      <v-col
-        v-for="slot in jumpday.slots"
-        :key="slot.time"
-        :lg="4"
-        :md="6"
-      >
+      <v-col v-for="slot in jumpday.slots" :key="slot.time" :lg="4" :md="6">
         <v-card>
           <v-card-title>{{ slot.time }}</v-card-title>
 
@@ -17,27 +9,14 @@
             <template #default>
               <thead>
                 <tr>
-                  <th
-                    scope="col"
-                    class="text-left"
-                  />
-                  <th
-                    scope="col"
-                    class="text-left"
-                    style="width: 110px"
-                  >
+                  <th scope="col" class="text-left" />
+                  <th scope="col" class="text-left" style="width: 110px">
                     {{ $t("slot.slots") }}
                   </th>
-                  <th
-                    scope="col"
-                    class="text-left"
-                  >
+                  <th scope="col" class="text-left">
                     {{ $t("booked") }}
                   </th>
-                  <th
-                    scope="col"
-                    class="text-left"
-                  >
+                  <th scope="col" class="text-left">
                     {{ $t("free") }}
                   </th>
                 </tr>
@@ -108,7 +87,7 @@
             <v-spacer /><v-btn
               v-if="
                 typeof slot.tandemBooked !== 'undefined' &&
-                  slot.tandemBooked === 0
+                slot.tandemBooked === 0
               "
               icon="mdi-trash-can"
               variant="text"
@@ -142,9 +121,7 @@ const notify = useNotify();
 
 function calculateItems(minCount) {
   if (typeof minCount !== "undefined") {
-    return [...Array(11).keys()].filter(
-      (key) => key > 0 && key >= minCount
-    );
+    return [...Array(11).keys()].filter((key) => key > 0 && key >= minCount);
   }
   return [...Array(11).keys()].filter((key) => key > 0);
 }

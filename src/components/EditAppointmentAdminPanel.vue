@@ -1,39 +1,35 @@
 <template>
   <div>
-    <v-form
-      ref="form"
-      v-model="valid"
-      :lazy-validation="false"
-    >
+    <v-form ref="form" v-model="valid" :lazy-validation="false">
       <div class="mb-5">
         {{ $t("slot.availableAt", { date: getDate(), time: getTime() }) }}:
         <ul>
           <li>
-            {{ $t("tandem.tandems") }}: <br><strong>{{
+            {{ $t("tandem.tandems") }}: <br /><strong>{{
               getTandemAvailable
             }}</strong>
-            {{ $t("additionalBookable") }} <br>({{ $t("totalSlots") }}:
+            {{ $t("additionalBookable") }} <br />({{ $t("totalSlots") }}:
             {{ maxBookableSlots.tandem }})
           </li>
           <li>
-            {{ $t("picOrVid.picOrVid") }}: <br><strong>{{
+            {{ $t("picOrVid.picOrVid") }}: <br /><strong>{{
               getPicOrVidAvailable
             }}</strong>
-            {{ $t("additionalBookable") }} <br>({{ $t("totalSlots") }}:
+            {{ $t("additionalBookable") }} <br />({{ $t("totalSlots") }}:
             {{ maxBookableSlots.picOrVid }})
           </li>
           <li>
-            {{ $t("picAndVid.picAndVid") }}: <br><strong>{{
+            {{ $t("picAndVid.picAndVid") }}: <br /><strong>{{
               getPicAndVidAvailable
             }}</strong>
-            {{ $t("additionalBookable") }} <br>({{ $t("totalSlots") }}:
+            {{ $t("additionalBookable") }} <br />({{ $t("totalSlots") }}:
             {{ maxBookableSlots.picAndVid }})
           </li>
           <li>
-            {{ $t("handcam.handcam") }}: <br><strong>{{
+            {{ $t("handcam.handcam") }}: <br /><strong>{{
               getHandcamAvailable
             }}</strong>
-            {{ $t("additionalBookable") }} <br>({{ $t("totalSlots") }}:
+            {{ $t("additionalBookable") }} <br />({{ $t("totalSlots") }}:
             {{ maxBookableSlots.handcam }})
           </li>
         </ul>
@@ -80,13 +76,20 @@ const getPicOrVidAvailable = computed(() => props.slots?.picOrVidAvailable);
 const getPicAndVidAvailable = computed(() => props.slots?.picAndVidAvailable);
 const getHandcamAvailable = computed(() => props.slots?.handcamAvailable);
 
-watch(() => props.appointment, () => {
-  validate();
-}, { deep: true });
+watch(
+  () => props.appointment,
+  () => {
+    validate();
+  },
+  { deep: true },
+);
 
-watch(() => props.slots, () => {
-  calculateMaxBookableSlots();
-});
+watch(
+  () => props.slots,
+  () => {
+    calculateMaxBookableSlots();
+  },
+);
 
 async function validate() {
   if (!form.value) return true;

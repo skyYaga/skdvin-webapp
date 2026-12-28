@@ -15,7 +15,7 @@ export {
   createAppointmentWithNote,
   createAppointmentWithVideos,
   createMockGroupSlot,
-} from './appointments'
+} from "./appointments";
 
 // Jumpday fixtures
 export {
@@ -25,7 +25,7 @@ export {
   createMockJumpdays,
   createJumpdayWithBookings,
   createFullyBookedJumpday,
-} from './jumpdays'
+} from "./jumpdays";
 
 // User and staff fixtures
 export {
@@ -38,7 +38,7 @@ export {
   createMockVideoflyers,
   createMockAssignment,
   createTimedAssignment,
-} from './users'
+} from "./users";
 
 // Settings fixtures
 export {
@@ -49,4 +49,4 @@ export {
   createMockSettings,
   createSettingsWithSelfAssignment,
   createSettingsWithPicAndVid,
-} from './settings'
+} from "./settings";

@@ -8,7 +8,7 @@ const sortedJumpMonths = (details) => {
     ...new Set(
       Object.keys(details.assignments)
         .filter((date) => DateTime.fromISO(date) >= DateTime.now())
-        .map((date) => DateTime.fromISO(date).toFormat("yyyy-MM"))
+        .map((date) => DateTime.fromISO(date).toFormat("yyyy-MM")),
     ),
   ].sort(function (a, b) {
     if (a === null) return 1;
@@ -20,7 +20,7 @@ const sortedJumpMonths = (details) => {
 const sortedJumpdaysInMonth = (details, month) => {
   return Object.keys(details.assignments)
     .filter((date) =>
-      DateTime.fromISO(date).hasSame(DateTime.fromISO(month), "month")
+      DateTime.fromISO(date).hasSame(DateTime.fromISO(month), "month"),
     )
     .map((date) => date)
     .sort(function (a, b) {

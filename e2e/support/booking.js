@@ -6,7 +6,8 @@
 import { expect } from "@playwright/test";
 import { field, selectOption, t as translate } from "./ui.js";
 
-const escapeRegExp = (text) => text.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
+const escapeRegExp = (text) =>
+  text.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 
 export const customer = {
   firstName: "Max",
@@ -40,19 +41,42 @@ export class BookingPage {
   }
 
   async choose({ tandem, picOrVid, handcam } = {}) {
-    if (tandem !== undefined) await selectOption(this.page, this.searchForm, this.t("tandem.count"), tandem);
-    if (picOrVid !== undefined) await selectOption(this.page, this.searchForm, this.t("picOrVid.count"), picOrVid);
-    if (handcam !== undefined) await selectOption(this.page, this.searchForm, this.t("handcam.count"), handcam);
+    if (tandem !== undefined)
+      await selectOption(
+        this.page,
+        this.searchForm,
+        this.t("tandem.count"),
+        tandem,
+      );
+    if (picOrVid !== undefined)
+      await selectOption(
+        this.page,
+        this.searchForm,
+        this.t("picOrVid.count"),
+        picOrVid,
+      );
+    if (handcam !== undefined)
+      await selectOption(
+        this.page,
+        this.searchForm,
+        this.t("handcam.count"),
+        handcam,
+      );
   }
 
   async search() {
-    await this.searchForm.getByRole("button", { name: this.t("booking.searchSlots") }).click();
+    await this.searchForm
+      .getByRole("button", { name: this.t("booking.searchSlots") })
+      .click();
   }
 
   /** Click the first `time` button in the slot list (times are grouped by day). */
   async pickSlot(time = "10:00") {
     await expect(this.slotsPanel).toBeVisible();
-    await this.slotsPanel.getByRole("button", { name: time, exact: true }).first().click();
+    await this.slotsPanel
+      .getByRole("button", { name: time, exact: true })
+      .first()
+      .click();
     await expect(this.customerForm).toBeVisible();
   }
 
@@ -63,7 +87,10 @@ export class BookingPage {
   async goToStep(key) {
     const title = escapeRegExp(this.t("booking.steps." + key));
     const name = new RegExp(String.raw`^(\d\.?\s*)?` + title + "$");
-    await this.stepper.locator(".v-stepper-header").getByRole("button", { name }).click();
+    await this.stepper
+      .locator(".v-stepper-header")
+      .getByRole("button", { name })
+      .click();
   }
 
   customerField(label) {
@@ -81,7 +108,11 @@ export class BookingPage {
 
   jumperForm(num) {
     return this.customerForm.locator(".jumper-details").filter({
-      has: this.page.locator("h3", { hasText: new RegExp(`^${this.t("jumperHeading", { num }).replace("*", "\\*")}$`) }),
+      has: this.page.locator("h3", {
+        hasText: new RegExp(
+          `^${this.t("jumperHeading", { num }).replace("*", "\\*")}$`,
+        ),
+      }),
     });
   }
 
@@ -96,16 +127,27 @@ export class BookingPage {
   }
 
   async continue() {
-    await this.customerForm.getByRole("button", { name: this.t("continue") }).click();
+    await this.customerForm
+      .getByRole("button", { name: this.t("continue") })
+      .click();
     await expect(this.confirmationForm).toBeVisible();
   }
 
   async acceptTermsAndBook() {
     // Wait for the step transition to finish: a check() during it can be lost
-    await expect(this.confirmationForm.getByRole("button", { name: this.t("book"), exact: true })).toBeVisible();
-    await this.confirmationForm.getByLabel(this.t("jumpregulations.accept")).check();
+    await expect(
+      this.confirmationForm.getByRole("button", {
+        name: this.t("book"),
+        exact: true,
+      }),
+    ).toBeVisible();
+    await this.confirmationForm
+      .getByLabel(this.t("jumpregulations.accept"))
+      .check();
     // the privacy label is split around a link, so address it by position
     await this.confirmationForm.getByRole("checkbox").nth(1).check();
-    await this.confirmationForm.getByRole("button", { name: this.t("book"), exact: true }).click();
+    await this.confirmationForm
+      .getByRole("button", { name: this.t("book"), exact: true })
+      .click();
   }
 }

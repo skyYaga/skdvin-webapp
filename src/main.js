@@ -45,12 +45,10 @@ const auth0 = createAuth0({
     audience,
     redirect_uri: window.location.origin,
   },
-  cacheLocation: 'localstorage',
+  cacheLocation: "localstorage",
   onRedirectCallback: (appState) => {
     router.push(
-      appState && appState.target
-        ? appState.target
-        : window.location.pathname
+      appState && appState.target ? appState.target : window.location.pathname,
     );
   },
 });

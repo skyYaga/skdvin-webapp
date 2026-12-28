@@ -11,7 +11,7 @@ export {
   mountDeep,
   nextTick,
   triggerAndWait,
-} from './mountHelper'
+} from "./mountHelper";
 
 // Auth mocks
 export {
@@ -26,7 +26,7 @@ export {
   mockVideoflyer,
   mockMultiRole,
   mockLoading,
-} from './mockAuth'
+} from "./mockAuth";
 
 // Store mocks
 export {
@@ -38,7 +38,7 @@ export {
   createMockUsersStore,
   createMockLegacyVouchersStore,
   createDefaultStores,
-} from './mockStores'
+} from "./mockStores";
 
 // Router mocks
 export {
@@ -51,14 +51,10 @@ export {
   mockSettingsRoute,
   mockErrorRoute,
   mockSuccessRoute,
-} from './mockRouter'
+} from "./mockRouter";
 
 // i18n mocks
-export {
-  createMock$t,
-  createMockI18n,
-  commonTranslations,
-} from './mockI18n'
+export { createMock$t, createMockI18n, commonTranslations } from "./mockI18n";
 
 // Vuetify helpers
 export {
@@ -73,4 +69,4 @@ export {
   setTextField,
   setSelect,
   toggleCheckbox,
-} from './mockVuetify'
+} from "./mockVuetify";

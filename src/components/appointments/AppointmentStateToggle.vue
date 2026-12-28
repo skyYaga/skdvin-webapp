@@ -55,8 +55,8 @@ const notify = useNotify();
 
 const loading = ref(false);
 const state = computed(() => props.appointment.state || "CONFIRMED");
-const customerName = computed(
-  () => `${props.appointment.customer?.firstName ?? ""} ${props.appointment.customer?.lastName ?? ""}`.trim()
+const customerName = computed(() =>
+  `${props.appointment.customer?.firstName ?? ""} ${props.appointment.customer?.lastName ?? ""}`.trim(),
 );
 
 // The store shows the new state at once and goes back if the API refuses.
@@ -68,7 +68,7 @@ async function changeAppointmentState(newState) {
     const error = await appointmentsStore.updateAppointmentState(
       props.appointment.appointmentId,
       { state: newState },
-      token
+      token,
     );
     if (error) notify.error(t("appointmentState.changeError"));
   } finally {

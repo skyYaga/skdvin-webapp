@@ -64,7 +64,7 @@ const updateVideoflyer = async function (videoflyer, token) {
         headers: {
           Authorization: `Bearer ${token}`, // send the access token through the 'Authorization' header
         },
-      }
+      },
     );
     return responseHandler.handleResponse(response, 200);
   } catch (error) {
@@ -94,7 +94,7 @@ const updateVideoflyerAssigments = async function (videoflyerDetails, token) {
         headers: {
           Authorization: `Bearer ${token}`,
         },
-      }
+      },
     );
     return responseHandler.handleResponse(response, 200);
   } catch (error) {
@@ -111,7 +111,7 @@ const updateMeVideoflyerAssigments = async function (videoflyerDetails, token) {
         headers: {
           Authorization: `Bearer ${token}`,
         },
-      }
+      },
     );
     return responseHandler.handleResponse(response, 200);
   } catch (error) {

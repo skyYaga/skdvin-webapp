@@ -9,7 +9,7 @@
  */
 export function createMockSlot(overrides = {}) {
   return {
-    time: '10:00',
+    time: "10:00",
     tandem: 4,
     picOrVid: 2,
     picAndVid: 2,
@@ -23,7 +23,7 @@ export function createMockSlot(overrides = {}) {
     picAndVidAvailable: 2,
     handcamAvailable: 3,
     ...overrides,
-  }
+  };
 }
 
 /**
@@ -34,22 +34,22 @@ export function createMockSlot(overrides = {}) {
 export function createMockJumpday(overrides = {}) {
   return {
     id: 1,
-    date: '2026-03-15',
-    from: '09:00',
-    to: '17:00',
+    date: "2026-03-15",
+    from: "09:00",
+    to: "17:00",
     interval: 60,
     allday: false,
     slots: [
-      createMockSlot({ time: '10:00' }),
-      createMockSlot({ time: '11:00' }),
-      createMockSlot({ time: '12:00' }),
-      createMockSlot({ time: '13:00' }),
-      createMockSlot({ time: '14:00' }),
-      createMockSlot({ time: '15:00' }),
-      createMockSlot({ time: '16:00' }),
+      createMockSlot({ time: "10:00" }),
+      createMockSlot({ time: "11:00" }),
+      createMockSlot({ time: "12:00" }),
+      createMockSlot({ time: "13:00" }),
+      createMockSlot({ time: "14:00" }),
+      createMockSlot({ time: "15:00" }),
+      createMockSlot({ time: "16:00" }),
     ],
     ...overrides,
-  }
+  };
 }
 
 /**
@@ -58,10 +58,10 @@ export function createMockJumpday(overrides = {}) {
 export function createAllDayJumpday(overrides = {}) {
   return createMockJumpday({
     allday: true,
-    from: '00:00',
-    to: '23:59',
+    from: "00:00",
+    to: "23:59",
     ...overrides,
-  })
+  });
 }
 
 /**
@@ -70,10 +70,12 @@ export function createAllDayJumpday(overrides = {}) {
  * @returns {Array} Array of mock jumpdays
  */
 export function createMockJumpdays(count = 3) {
-  return Array.from({ length: count }, (_, i) => createMockJumpday({
-    id: i + 1,
-    date: `2026-03-${String(15 + i).padStart(2, '0')}`,
-  }))
+  return Array.from({ length: count }, (_, i) =>
+    createMockJumpday({
+      id: i + 1,
+      date: `2026-03-${String(15 + i).padStart(2, "0")}`,
+    }),
+  );
 }
 
 /**
@@ -83,14 +85,14 @@ export function createJumpdayWithBookings(overrides = {}) {
   return createMockJumpday({
     slots: [
       createMockSlot({
-        time: '10:00',
+        time: "10:00",
         tandemBooked: 2,
         picOrVidBooked: 1,
         tandemAvailable: 2,
         picOrVidAvailable: 1,
       }),
       createMockSlot({
-        time: '11:00',
+        time: "11:00",
         tandemBooked: 1,
         handcamBooked: 1,
         tandemAvailable: 3,
@@ -98,7 +100,7 @@ export function createJumpdayWithBookings(overrides = {}) {
       }),
     ],
     ...overrides,
-  })
+  });
 }
 
 /**
@@ -108,7 +110,7 @@ export function createFullyBookedJumpday(overrides = {}) {
   return createMockJumpday({
     slots: [
       createMockSlot({
-        time: '10:00',
+        time: "10:00",
         tandemBooked: 4,
         picOrVidBooked: 2,
         picAndVidBooked: 2,
@@ -120,5 +122,5 @@ export function createFullyBookedJumpday(overrides = {}) {
       }),
     ],
     ...overrides,
-  })
+  });
 }
