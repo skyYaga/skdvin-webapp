@@ -9,6 +9,7 @@ import * as Sentry from "@sentry/vue";
 
 // Import plugins
 import { createAuth0, setAuth0Plugin } from "./auth";
+import { auth0Options } from "./auth/options";
 import vuetify from "./plugins/vuetify";
 import i18n from "./i18n";
 
@@ -32,26 +33,16 @@ if (import.meta.env.MODE === "production") {
   });
 }
 
-// Import the Auth0 configuration
-let domain = import.meta.env.VITE_AUTH0_DOMAIN;
-let clientId = import.meta.env.VITE_AUTH0_CLIENT_ID;
-let audience = import.meta.env.VITE_AUTH0_AUDIENCE;
-
-// Create Auth0 instance
-const auth0 = createAuth0({
-  domain,
-  clientId,
-  authorizationParams: {
-    audience,
-    redirect_uri: window.location.origin,
-  },
-  cacheLocation: "localstorage",
-  onRedirectCallback: (appState) => {
-    router.push(
-      appState && appState.target ? appState.target : window.location.pathname,
-    );
-  },
-});
+// Create Auth0 instance (options and why: src/auth/options.js)
+const auth0 = createAuth0(
+  auth0Options({
+    domain: import.meta.env.VITE_AUTH0_DOMAIN,
+    clientId: import.meta.env.VITE_AUTH0_CLIENT_ID,
+    audience: import.meta.env.VITE_AUTH0_AUDIENCE,
+    origin: window.location.origin,
+    router,
+  }),
+);
 
 // Use plugins
 app.use(createPinia());

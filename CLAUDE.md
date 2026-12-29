@@ -77,6 +77,7 @@ All routes are prefixed with `/:lang` (e.g., `/de/home`, `/en/appointments`). Th
 - Auth0 handles authentication via redirect
 - `authGuard` protects routes requiring authentication
 - Access token retrieved via `auth.getAccessTokenSilently()`
+- Tokens: rotating refresh tokens kept in localStorage, iframe fallback (`src/auth/options.js` explains why; needs "Allow Refresh Token Rotation" on the Auth0 app and "Allow Offline Access" on the API)
 - User roles stored in custom claim: `user['https://skdv.in/roles']`
 - Role utilities in `src/shared/roles.js` for permission checks
 

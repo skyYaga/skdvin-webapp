@@ -48,10 +48,12 @@ test("slot search answers and renders the slot panel", async ({ page }) => {
   expect((await res).status()).toBe(200);
   const panel = page.locator("#availableSlotsPanel");
   await expect(panel).toBeVisible();
+  // Either the empty state or the first time button ("10:00"), depending on
+  // UAT's jump days. Read-only: no slot is picked.
   await expect(
     panel
       .getByText(t("slot.noFreeFound"))
-      .or(panel.locator(".v-expansion-panel").first()),
+      .or(panel.getByRole("button", { name: /^\d{1,2}:\d{2}$/ }).first()),
   ).toBeVisible();
 });
 
