@@ -142,3 +142,10 @@ The app is configured for Heroku deployment:
 - Node version comes from `engines.node` in `package.json` (24.x)
 - `config/nginx.conf.erb` holds the Content-Security-Policy: new API/Auth0/Sentry hosts must be added to `connect-src`/`frame-src`
 - nginx caches `/assets/` (hashed) for a year and revalidates `index.html`; security headers live in one ERB variable because a location with its own `add_header` inherits none. `config/check-nginx.sh` (CI build job) serves `dist/` with the real config in Docker and checks the headers
+
+### Cloudflare (in preparation, replaces Heroku)
+Evaluation and migration plan: `~/.claude/plans/hosting-evaluation-webapp.md`. Until the cutover Heroku serves both environments and both setups are kept in sync.
+- Cloudflare Workers static assets: `wrangler.jsonc` (UAT `skdvin-webapp-uat`, `--env production` → `skdvin-webapp-prod`)
+- `dist/_headers` is generated at build time by the plugin in `vite.config.js` from `config/security-headers.js`: the CSP lists only this build's `VITE_API`, `VITE_AUTH0_DOMAIN` and Sentry DSN, so a CSP change goes there (and, until the cutover, into `config/nginx.conf.erb`)
+- `worker/index.js` runs only when no file matches: client-side routes get `index.html`, missing `/assets/*` a 404 (not `not_found_handling: single-page-application`, which would answer missing assets with HTML that `/assets/*` caching keeps for a year)
+- `config/check-headers.sh` checks it in `wrangler dev` (CI build job) or, with a URL, a deployed site

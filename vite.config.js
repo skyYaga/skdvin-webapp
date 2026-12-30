@@ -1,14 +1,41 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import vue from "@vitejs/plugin-vue";
 import vuetify from "vite-plugin-vuetify";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { headersFile, missingValues } from "./config/security-headers.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+// Writes dist/_headers (CSP and caching for Cloudflare, see
+// config/security-headers.js) from the VITE_* values of this build.
+function securityHeadersFile(mode) {
+  const env = loadEnv(mode, process.cwd(), "VITE_");
+  const values = {
+    api: env.VITE_API,
+    auth0Domain: env.VITE_AUTH0_DOMAIN,
+    sentryDsn: env.VITE_SENTRY_DSN,
+  };
+  return {
+    name: "skdvin-security-headers",
+    apply: "build",
+    generateBundle() {
+      const missing = missingValues(values);
+      if (missing.length) {
+        this.warn(`_headers: CSP without ${missing.join(", ")} (not set)`);
+      }
+      this.emitFile({
+        type: "asset",
+        fileName: "_headers",
+        source: headersFile(values),
+      });
+    },
+  };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
-  plugins: [vue(), vuetify({ autoImport: false })],
+  plugins: [vue(), vuetify({ autoImport: false }), securityHeadersFile(mode)],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

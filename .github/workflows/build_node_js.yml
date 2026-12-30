@@ -31,6 +31,8 @@ jobs:
       - run: npm run build
       # nginx.conf.erb in the nginx image: caching and security headers per location
       - run: config/check-nginx.sh
+      # The same for Cloudflare: dist/_headers and worker/index.js in `wrangler dev`
+      - run: config/check-headers.sh
       - run: npm test
 
   e2e:

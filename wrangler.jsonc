@@ -1,0 +1,23 @@
+// Cloudflare Workers static assets: files in dist/ are served as is. Only a
+// request that matches no file reaches worker/index.js (SPA fallback, 404 for
+// missing assets). Headers and caching: dist/_headers (config/security-headers.js).
+// Deploys: UAT `wrangler deploy`, prod `wrangler deploy --env production`.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "skdvin-webapp-uat",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-30",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // The default; the Worker does the SPA fallback, see worker/index.js
+    "not_found_handling": "none",
+  },
+  // Nothing worth logging: static asset requests aren't logged anyway.
+  "observability": { "enabled": false },
+  "env": {
+    "production": {
+      "name": "skdvin-webapp-prod",
+    },
+  },
+}
