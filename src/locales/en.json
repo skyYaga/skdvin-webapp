@@ -263,6 +263,7 @@
     "slotExists": "Slot already exists",
     "telNeeded": "A phone number is needed",
     "telValid": "Phone number has to be valid",
+    "urlValid": "Please enter a full URL (https://…)",
     "timeHasToBeSelected": "You have to select a time",
     "weight": "Weight including clothing may not exceed 90kg",
     "zipNeeded": "Zip code is needed",
@@ -285,6 +286,8 @@
       "error": "Error saving settings",
       "successful": "Settings saved successfully"
     },
+    "bookingSuccessUrl": "Redirect after booking (URL)",
+    "bookingSuccessUrlHint": "Leave empty to show the app's confirmation page. The page should remind customers to confirm the booking via the link in the email.",
     "settings": "Settings",
     "system": "System settings"
   },
@@ -301,7 +304,7 @@
     "available": "Available time slots",
     "availableAt": "Available free slots for this booking on {date} at {time}",
     "count": "Slot Count",
-    "noFreeFound": "No free slots found. You can try to book multiple appointments with less jumps.",
+    "noFreeFound": "No free slots found? Please give us a call, we're happy to help.",
     "searchnew": "Search new slot",
     "slots": "Slots"
   },

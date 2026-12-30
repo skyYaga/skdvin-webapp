@@ -36,6 +36,28 @@ describe("LanguageSettingsPanel.vue", () => {
     expect(wrapper.html()).toContain("dropzone.dropzone");
   });
 
+  it("has a validated field for the redirect after booking", async () => {
+    const settings = defaultLanguageSettings();
+    settings.de.dropzone.bookingSuccessUrl = "https://example.com/danke";
+    const wrapper = await mountComponent(LanguageSettingsPanel, {
+      props: { languageSettings: settings },
+      auth: mockAdmin(),
+    });
+    const field = wrapper
+      .findAllComponents({ name: "VTextField" })
+      .find((f) => f.props("label") === "settings.bookingSuccessUrl");
+    expect(field.props("modelValue")).toBe("https://example.com/danke");
+    const [rule] = field.props("rules");
+    expect(rule("")).toBe(true);
+    expect(rule("javascript:alert(1)")).toBe("rules.urlValid");
+
+    field.vm.$emit("update:modelValue", "https://example.com/neu");
+    const emitted = wrapper.emitted("update-language-settings").at(-1)[0];
+    expect(emitted.de.dropzone.bookingSuccessUrl).toBe(
+      "https://example.com/neu",
+    );
+  });
+
   it("renders FAQ section", async () => {
     const wrapper = await mountComponent(LanguageSettingsPanel, {
       props: { languageSettings: defaultLanguageSettings() },

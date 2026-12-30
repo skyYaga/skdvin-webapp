@@ -263,6 +263,7 @@
     "slotExists": "Zeitslot existiert bereits",
     "telNeeded": "Es wird eine Telefonnummer benötigt",
     "telValid": "Telefonnummer muss gültig sein",
+    "urlValid": "Bitte gib eine vollständige URL ein (https://…)",
     "timeHasToBeSelected": "Es muss eine Uhrzeit ausgewählt werden",
     "weight": "Gewicht inkl. Kleidung darf maximal 90kg betragen",
     "zipNeeded": "PLZ wird benötigt",
@@ -285,6 +286,8 @@
       "error": "Fehler beim Speichern der Einstellungen",
       "successful": "Einstellungen erfolgreich gespeichert"
     },
+    "bookingSuccessUrl": "Weiterleitung nach der Buchung (URL)",
+    "bookingSuccessUrlHint": "Leer lassen, um die Bestätigungsseite der App zu zeigen. Die Seite sollte daran erinnern, den Termin per Link in der E-Mail zu bestätigen.",
     "settings": "Einstellungen",
     "system": "Systemeinstellungen"
   },
@@ -301,7 +304,7 @@
     "available": "Verfügbare Zeitslots",
     "availableAt": "Für diesen Termin am {date} um {time} Uhr zubuchbare Slots",
     "count": "Anzahl Slots",
-    "noFreeFound": "Keine freien Slots gefunden. Du kannst stattdessen versuchen mehrere Termine mit weniger Sprüngen zu buchen.",
+    "noFreeFound": "Keine freien Slots gefunden? Bitte ruf uns an, wir helfen gerne weiter.",
     "searchnew": "Neuen Slot suchen",
     "slots": "Slots"
   },

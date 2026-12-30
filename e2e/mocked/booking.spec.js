@@ -2,7 +2,7 @@ import { DateTime } from "luxon";
 import { test, expect } from "../support/fixtures.js";
 import { field, t, vSelect } from "../support/ui.js";
 import { BookingPage, customer, jumpers } from "../support/booking.js";
-import { bookingDay, isoDate, ZONE } from "../support/data.js";
+import { bookingDay, commonSettings, isoDate, ZONE } from "../support/data.js";
 
 test.describe("customer booking", () => {
   let booking;
@@ -70,6 +70,52 @@ test.describe("customer booking", () => {
     await expect(page.getByText(t("appointment.booking.success"))).toHaveCount(
       0,
     );
+  });
+
+  test("forwards to the dropzone's thank-you page when one is set", async ({
+    page,
+    api,
+  }) => {
+    const thankYou = "https://dz.e2e.example/danke";
+    api.setCommonSettings({
+      dropzone: { ...commonSettings().dropzone, bookingSuccessUrl: thankYou },
+    });
+    await page.route(`${thankYou}**`, (route) =>
+      route.fulfill({
+        contentType: "text/html",
+        body: "<h1>Danke</h1>",
+      }),
+    );
+    await booking.goto();
+    await booking.search();
+    await booking.pickSlot();
+    await booking.fillCustomer();
+    await booking.fillJumper(1);
+    await booking.continue();
+    await booking.acceptTermsAndBook();
+
+    await expect(page).toHaveURL(thankYou);
+    await expect(page.getByRole("heading", { name: "Danke" })).toBeVisible();
+    expect(api.calls("POST", "/appointment")).toHaveLength(1);
+  });
+
+  test("ignores a thank-you URL that isn't http(s)", async ({ page, api }) => {
+    api.setCommonSettings({
+      dropzone: {
+        ...commonSettings().dropzone,
+        bookingSuccessUrl: "javascript:alert(1)",
+      },
+    });
+    await booking.goto();
+    await booking.search();
+    await booking.pickSlot();
+    await booking.fillCustomer();
+    await booking.fillJumper(1);
+    await booking.continue();
+    await booking.acceptTermsAndBook();
+
+    await expect(page).toHaveURL(/\/de\/appointment\/confirm/);
+    await expect(page.getByText(t("almostdone"))).toBeVisible();
   });
 
   test("two tandems need two jumper forms", async ({ page, api }) => {

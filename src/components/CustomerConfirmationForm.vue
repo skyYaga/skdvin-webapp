@@ -102,6 +102,7 @@ import { useAuth0 } from "@auth0/auth0-vue";
 import { useAppointmentsStore } from "@/stores/appointments";
 import AppointmentDetailsPanel from "./AppointmentDetailsPanel.vue";
 import { roleUtil } from "../shared/roles";
+import { isHttpUrl } from "../shared/rules";
 import { useSettingsStore } from "@/stores/settings";
 
 const props = defineProps({
@@ -127,6 +128,11 @@ const settingsStore = useSettingsStore();
 const priceListUrl = computed(
   () => settingsStore.commonSettings?.dropzone?.priceListUrl || "",
 );
+// Optional dropzone "thank you" page that replaces the in-app confirmation
+// page for customers (admin bookings send no email, so they stay in the app).
+const bookingSuccessUrl = computed(
+  () => settingsStore.commonSettings?.dropzone?.bookingSuccessUrl || "",
+);
 const form = ref(null);
 
 const isAdminOrModerator = computed(() => roleUtil.isAdminOrModerator(auth));
@@ -145,18 +151,27 @@ async function saveAppointment() {
     } else {
       result = await appointmentsStore.addAppointment(props.appointment);
     }
-    onAppointmentSaved(result);
+    if (onAppointmentSaved(result)) {
+      // Keep the button busy until the browser has left the page, so the
+      // booking can't be sent twice.
+      return;
+    }
   }
   loading.value = false;
 }
 
+// Returns true when the browser is leaving for the dropzone's own page.
 function onAppointmentSaved(result) {
   if (!result.success) {
     // Stay on the review step with everything entered, so the customer can
     // pick another date or retry instead of starting over.
     errorMessage.value =
       typeof result.message === "string" ? result.message : "";
-    return;
+    return false;
+  }
+  if (!isAdminOrModerator.value && isHttpUrl(bookingSuccessUrl.value)) {
+    window.location.assign(bookingSuccessUrl.value.trim());
+    return true;
   }
   router.push({
     name: "appointment-confirm",
@@ -164,6 +179,7 @@ function onAppointmentSaved(result) {
       noemail: roleUtil.isAdminOrModerator(auth),
     },
   });
+  return false;
 }
 
 function back() {

@@ -6,6 +6,8 @@ import {
   telRulesOptional,
   zipRules,
   nameRules,
+  isHttpUrl,
+  urlRulesOptional,
 } from "@/shared/rules";
 
 const i18n = { t: (key) => key };
@@ -96,6 +98,36 @@ describe("shared/rules", () => {
       expect(check(nameRules, "")).toBe("rules.fieldHasToBeFilled");
       expect(check(nameRules, "a".repeat(41))).toBe("rules.max40Chars");
       expect(check(nameRules, "Max")).toBe(true);
+    });
+  });
+
+  describe("urlRulesOptional / isHttpUrl", () => {
+    it.each(["https://fsz-hassfurt.de/danke", "http://example.com"])(
+      "accepts %s",
+      (url) => {
+        expect(check(urlRulesOptional, url)).toBe(true);
+        expect(isHttpUrl(url)).toBe(true);
+      },
+    );
+
+    it("accepts an empty value (no redirect)", () => {
+      expect(check(urlRulesOptional, "")).toBe(true);
+      expect(isHttpUrl("")).toBe(false);
+    });
+
+    it.each([
+      "javascript:alert(1)",
+      "fsz-hassfurt.de/danke",
+      "/relative",
+      "ftp://example.com",
+    ])("rejects %s", (url) => {
+      expect(check(urlRulesOptional, url)).toBe("rules.urlValid");
+      expect(isHttpUrl(url)).toBe(false);
+    });
+
+    it("isHttpUrl ignores non-strings", () => {
+      expect(isHttpUrl(undefined)).toBe(false);
+      expect(isHttpUrl(null)).toBe(false);
     });
   });
 });

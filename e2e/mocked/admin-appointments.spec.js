@@ -1,7 +1,12 @@
 import { test, expect } from "../support/fixtures.js";
 import { field, t } from "../support/ui.js";
 import { BookingPage, customer } from "../support/booking.js";
-import { adminJumpday, appointment, isoDate } from "../support/data.js";
+import {
+  adminJumpday,
+  appointment,
+  commonSettings,
+  isoDate,
+} from "../support/data.js";
 
 test.describe("admin: appointments", () => {
   const day = isoDate(adminJumpday());
@@ -207,6 +212,13 @@ test.describe("admin: appointments", () => {
     page,
     api,
   }) => {
+    // the dropzone's thank-you page is for customers only: staff stay in the app
+    api.setCommonSettings({
+      dropzone: {
+        ...commonSettings().dropzone,
+        bookingSuccessUrl: "https://dz.e2e.example/danke",
+      },
+    });
     const booking = new BookingPage(page);
     await booking.goto();
     await booking.search();

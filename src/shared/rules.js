@@ -8,6 +8,18 @@ const telRegex = /^[0-9 +()/-]{6,}$/;
 // inside (12345, 1010, SW1A 1AA, 1012 AB, K1A 0B6, 00-950).
 const zipRegex = /^[A-Za-z0-9][A-Za-z0-9 -]{1,8}[A-Za-z0-9]$/;
 
+// Only absolute http(s) links: settings are stored unvalidated by the API, so
+// this also keeps javascript: or relative URLs out of redirects and links.
+export const isHttpUrl = (v) => {
+  if (typeof v !== "string" || v.trim() === "") return false;
+  try {
+    const url = new URL(v.trim());
+    return url.protocol === "https:" || url.protocol === "http:";
+  } catch {
+    return false;
+  }
+};
+
 export const emailRules = (i18n) => [
   (v) => !!v || i18n.t("rules.emailNeeded"),
   (v) => emailRegex.test(v) || i18n.t("rules.emailValid"),
@@ -41,3 +53,7 @@ export const zipRules = (i18n) => [
 ];
 
 export const gdprRules = (i18n) => [(v) => !!v || i18n.t("rules.gdpr")];
+
+export const urlRulesOptional = (i18n) => [
+  (v) => !v || isHttpUrl(v) || i18n.t("rules.urlValid"),
+];

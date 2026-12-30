@@ -64,6 +64,18 @@
                     </v-col>
                     <v-col cols="12">
                       <v-text-field
+                        v-model="languageSetting.dropzone.bookingSuccessUrl"
+                        :label="$t('settings.bookingSuccessUrl')"
+                        :hint="$t('settings.bookingSuccessUrlHint')"
+                        :rules="urlRules"
+                        persistent-hint
+                        placeholder="https://"
+                        type="url"
+                        @update:model-value="updateLanguageSettings()"
+                      />
+                    </v-col>
+                    <v-col cols="12">
+                      <v-text-field
                         v-model="languageSetting.homepageHintTitle"
                         :label="$t('homepageHint.title')"
                         @update:model-value="updateLanguageSettings()"
@@ -158,6 +170,8 @@
 
 <script setup>
 import { ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
+import { urlRulesOptional } from "../../shared/rules";
 
 const props = defineProps({
   languageSettings: {
@@ -169,6 +183,8 @@ const props = defineProps({
 });
 
 const emit = defineEmits(["update-language-settings"]);
+
+const urlRules = urlRulesOptional(useI18n());
 
 const tmpLanguageSettings = ref(
   JSON.parse(JSON.stringify(props.languageSettings)),
