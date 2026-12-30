@@ -2,7 +2,7 @@
   <v-card variant="tonal" color="secondary" class="booking-requirements">
     <v-card-title
       tag="h3"
-      class="text-subtitle-1 font-weight-bold text-wrap pt-4"
+      class="text-body-large font-weight-bold text-wrap pt-4"
     >
       {{ $t("requirements.title") }}
     </v-card-title>
@@ -37,5 +37,13 @@ const items = [
 .requirements-list {
   list-style: none;
   padding: 0;
+}
+
+/* a flex item does not shrink below its longest word by default: long German
+   words ("Erziehungsberechtigten") overflowed the narrower md column */
+.requirements-list span {
+  min-width: 0;
+  hyphens: auto;
+  overflow-wrap: break-word;
 }
 </style>

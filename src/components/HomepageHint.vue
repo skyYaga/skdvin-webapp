@@ -8,11 +8,11 @@
         ('homepageHint' in settings.commonSettings &&
           settings.commonSettings.homepageHint !== ''))
     "
-    justify="center"
+    class="justify-center"
   >
     <v-col cols="12" md="10" lg="8" xl="7">
       <v-alert prominent type="info">
-        <h2 class="text-h6">
+        <h2 class="text-title-large">
           {{ settings.commonSettings.homepageHintTitle }}
         </h2>
         <span style="white-space: pre-line">{{

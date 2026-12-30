@@ -16,7 +16,7 @@
         <template #prepend>
           <v-icon icon="mdi-information-outline" color="primary" />
         </template>
-        <v-card-title tag="h2" class="text-h6 text-wrap">
+        <v-card-title tag="h2" class="text-title-large text-wrap">
           {{ heading }}
         </v-card-title>
         <template #append>
@@ -29,7 +29,7 @@
           />
         </template>
       </v-card-item>
-      <v-card-text class="text-body-1 pt-2">
+      <v-card-text class="text-body-large pt-2">
         <!-- eslint-disable-next-line vue/no-v-html -->
         <div v-html="sanitizedText" />
         <p v-if="pricelist" class="text-medium-emphasis mt-4">

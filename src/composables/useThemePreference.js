@@ -28,7 +28,7 @@ export function useThemePreference() {
 
   const apply = () => {
     const name = stored.value ?? systemTheme();
-    theme.global.name.value = name;
+    theme.change(name);
     document.documentElement.style.colorScheme = name;
     document
       .querySelector('meta[name="theme-color"]')

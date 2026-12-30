@@ -41,7 +41,7 @@
     <v-row>
       <v-col>
         <v-card>
-          <v-card-title tag="h2" class="text-h6">
+          <v-card-title tag="h2" class="text-title-large">
             {{ $t("roles") }} </v-card-title><v-card-text>
             <ul>
               <li

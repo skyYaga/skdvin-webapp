@@ -7,7 +7,7 @@
       class="mb-3"
       aria-hidden="true"
     />
-    <p class="text-body-2 text-medium-emphasis mb-3">
+    <p class="text-body-medium text-medium-emphasis mb-3">
       {{ message || $t("loading") }}
     </p>
     <v-skeleton-loader v-if="skeleton" :type="skeleton" aria-hidden="true" />

@@ -1,6 +1,6 @@
 <template>
   <div class="jumper-details mb-6">
-    <h3 class="text-subtitle-1 font-weight-bold mb-2">
+    <h3 class="text-body-large font-weight-bold mb-2">
       {{ $t("jumperHeading", { num: jumperNum }) }}
     </h3>
     <v-row>
@@ -80,7 +80,7 @@
     <v-row>
       <v-col>
         <v-alert v-if="!isAdmin && isMinor" type="warning" prominent>
-          <div class="text-h6">
+          <div class="text-title-large">
             {{ $t("minors") }}
           </div>
           <i18n-t keypath="transportationHint" tag="div">

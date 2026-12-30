@@ -183,7 +183,11 @@ function getDate(date) {
 }
 
 .summary-row dt {
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+  color: color-mix(
+    in srgb,
+    rgb(var(--v-theme-on-surface)) calc(var(--v-medium-emphasis-opacity) * 100%),
+    transparent
+  );
 }
 
 .summary-row dd {

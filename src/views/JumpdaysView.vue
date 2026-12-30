@@ -21,7 +21,7 @@
         </v-col>
         <v-col :cols="12" :lg="8" :md="8" :sm="12">
           <v-card v-if="readonly" class="jumpday-summary">
-            <v-card-title tag="h2" class="text-h6">
+            <v-card-title tag="h2" class="text-title-large">
               {{ formattedDate }}
             </v-card-title>
             <v-card-text>

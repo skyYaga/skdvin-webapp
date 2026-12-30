@@ -4,13 +4,17 @@
       {{ $t("slot.noFreeFound") }}
     </v-alert>
     <!-- announced by screen readers when the search result arrives -->
-    <p v-else class="text-body-2 text-medium-emphasis mb-2" aria-live="polite">
+    <p
+      v-else
+      class="text-body-medium text-medium-emphasis mb-2"
+      aria-live="polite"
+    >
       {{ $t("booking.slotsFound", { count: slotCount }, slotCount) }}
     </p>
     <section v-for="month in getMonthsForSlots" :key="month" class="mb-2">
       <h3
         v-if="getMonthsForSlots.length > 1"
-        class="text-overline text-medium-emphasis mt-2"
+        class="text-label-medium text-medium-emphasis mt-2"
       >
         {{ $d(getDate(month), "dateYearMonthLong") }}
       </h3>
@@ -21,7 +25,7 @@
       >
         <h4
           :id="`slot-day-${slot.date}`"
-          class="text-subtitle-1 font-weight-medium mb-1"
+          class="text-body-large font-weight-medium mb-1"
         >
           {{ $d(getDate(slot.date), "dateYearMonthDayWeekdayLong") }}
         </h4>

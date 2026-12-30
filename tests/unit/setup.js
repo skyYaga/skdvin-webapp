@@ -28,9 +28,19 @@ global.IntersectionObserver = vi.fn().mockImplementation(() => ({
   disconnect: vi.fn(),
 }));
 
-// matchMedia is not available in jsdom
+// matchMedia is not available in jsdom. Width queries are answered against
+// jsdom's window.innerWidth (1024): Vuetify 4 resolves useDisplay() with
+// (min-width: ...) queries, and a blanket `false` would make every test xs.
+// Everything else (prefers-color-scheme, ...) does not match.
+const matchesWidth = (query) => {
+  const min = /min-width:\s*([\d.]+)px/.exec(query);
+  const max = /max-width:\s*([\d.]+)px/.exec(query);
+  if (!min && !max) return false;
+  const width = window.innerWidth;
+  return (!min || width >= +min[1]) && (!max || width <= +max[1]);
+};
 global.matchMedia = vi.fn().mockImplementation((query) => ({
-  matches: false,
+  matches: matchesWidth(query),
   media: query,
   onchange: null,
   addListener: vi.fn(),

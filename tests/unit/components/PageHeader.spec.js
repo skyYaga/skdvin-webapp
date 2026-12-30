@@ -10,7 +10,7 @@ describe("PageHeader.vue", () => {
     });
     const h1 = wrapper.find("h1");
     expect(h1.text()).toBe("Termine");
-    expect(h1.classes()).toContain("text-h4");
+    expect(h1.classes()).toContain("text-headline-large");
   });
 
   it("shows subtitle and actions only when given", async () => {

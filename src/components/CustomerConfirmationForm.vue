@@ -5,7 +5,7 @@
       editable
       @edit="(step) => emit('on-edit-step', step)"
     />
-    <p v-if="priceListUrl" class="text-body-2 mt-3">
+    <p v-if="priceListUrl" class="text-body-medium mt-3">
       {{ $t("pricelist.infos") }}
       <a :href="priceListUrl" target="_blank" rel="noopener noreferrer">{{
         $t("pricelist.pricelist")
@@ -13,16 +13,16 @@
     </p>
     <v-form ref="form" v-model="valid" class="mt-6">
       <template v-if="!isAdminOrModerator">
-        <h3 class="text-h6 mb-1">
+        <h3 class="text-title-large mb-1">
           {{ $t("jumpregulations.heading") }}
         </h3>
-        <p class="text-body-2 text-medium-emphasis mb-3">
+        <p class="text-body-medium text-medium-emphasis mb-3">
           {{ $t("jumpregulations.intro") }}
         </p>
         <!-- trusted markup from our own locale files -->
         <!-- eslint-disable vue/no-v-html -->
         <ul
-          class="jump-regulations text-body-2"
+          class="jump-regulations text-body-medium"
           v-html="$t('jumpregulations.text')"
         />
         <!-- eslint-enable vue/no-v-html -->

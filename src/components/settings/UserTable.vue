@@ -2,7 +2,9 @@
   <v-card>
     <v-dialog v-model="dialog" max-width="500px">
       <v-card>
-        <v-card-title class="text-h5"> Benutzer bearbeiten </v-card-title>
+        <v-card-title class="text-headline-small">
+          Benutzer bearbeiten
+        </v-card-title>
         <v-card-text>
           <p>{{ currentUser.email }}</p>
           <v-select

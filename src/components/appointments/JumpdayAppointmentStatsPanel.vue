@@ -1,7 +1,7 @@
 <template>
   <div>
     <v-card>
-      <v-card-title tag="h2" class="text-h6">
+      <v-card-title tag="h2" class="text-title-large">
         {{ $t("statistics.header") }}
       </v-card-title>
       <v-container>
@@ -9,40 +9,40 @@
           <v-row>
             <v-col>
               <div class="text-center">
-                <p class="text-body-2 text-medium-emphasis">
+                <p class="text-body-medium text-medium-emphasis">
                   {{ $t("tandems.booked") }}
                 </p>
-                <p class="text-h5 font-weight-medium">
+                <p class="text-headline-small font-weight-medium">
                   {{ tandemsBooked }}
                 </p>
               </div>
             </v-col>
             <v-col>
               <div class="text-center">
-                <p class="text-body-2 text-medium-emphasis">
+                <p class="text-body-medium text-medium-emphasis">
                   {{ $t("picOrVid.booked") }}
                 </p>
-                <p class="text-h5 font-weight-medium">
+                <p class="text-headline-small font-weight-medium">
                   {{ picOrVidBooked }}
                 </p>
               </div>
             </v-col>
             <v-col>
               <div class="text-center">
-                <p class="text-body-2 text-medium-emphasis">
+                <p class="text-body-medium text-medium-emphasis">
                   {{ $t("picAndVid.booked") }}
                 </p>
-                <p class="text-h5 font-weight-medium">
+                <p class="text-headline-small font-weight-medium">
                   {{ picAndVidBooked }}
                 </p>
               </div>
             </v-col>
             <v-col>
               <div class="text-center">
-                <p class="text-body-2 text-medium-emphasis">
+                <p class="text-body-medium text-medium-emphasis">
                   {{ $t("handcam.booked") }}
                 </p>
-                <p class="text-h5 font-weight-medium">
+                <p class="text-headline-small font-weight-medium">
                   {{ handcamBooked }}
                 </p>
               </div>
@@ -51,40 +51,40 @@
           <v-row>
             <v-col>
               <div class="text-center">
-                <p class="text-body-2 text-medium-emphasis">
+                <p class="text-body-medium text-medium-emphasis">
                   {{ $t("tandems.available") }}
                 </p>
-                <p class="text-h5 font-weight-medium">
+                <p class="text-headline-small font-weight-medium">
                   {{ tandemsAvailable }}
                 </p>
               </div>
             </v-col>
             <v-col>
               <div class="text-center">
-                <p class="text-body-2 text-medium-emphasis">
+                <p class="text-body-medium text-medium-emphasis">
                   {{ $t("picOrVid.available") }}
                 </p>
-                <p class="text-h5 font-weight-medium">
+                <p class="text-headline-small font-weight-medium">
                   {{ picOrVidAvailable }}
                 </p>
               </div>
             </v-col>
             <v-col>
               <div class="text-center">
-                <p class="text-body-2 text-medium-emphasis">
+                <p class="text-body-medium text-medium-emphasis">
                   {{ $t("picAndVid.available") }}
                 </p>
-                <p class="text-h5 font-weight-medium">
+                <p class="text-headline-small font-weight-medium">
                   {{ picAndVidAvailable }}
                 </p>
               </div>
             </v-col>
             <v-col>
               <div class="text-center">
-                <p class="text-body-2 text-medium-emphasis">
+                <p class="text-body-medium text-medium-emphasis">
                   {{ $t("handcam.available") }}
                 </p>
-                <p class="text-h5 font-weight-medium">
+                <p class="text-headline-small font-weight-medium">
                   {{ handcamAvailable }}
                 </p>
               </div>

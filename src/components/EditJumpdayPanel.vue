@@ -16,7 +16,7 @@
             <v-row v-if="!jumpday.slots && jumpday.jumping">
               <v-col cols="12" sm="6" md="4">
                 <fieldset class="time-range">
-                  <legend class="text-subtitle-2 mb-1">
+                  <legend class="text-title-small mb-1">
                     {{ $t("from") }}
                   </legend>
                   <div class="d-flex ga-2">
@@ -35,7 +35,7 @@
               </v-col>
               <v-col cols="12" sm="6" md="4">
                 <fieldset class="time-range">
-                  <legend class="text-subtitle-2 mb-1">
+                  <legend class="text-title-small mb-1">
                     {{ $t("to") }}
                   </legend>
                   <div class="d-flex ga-2">

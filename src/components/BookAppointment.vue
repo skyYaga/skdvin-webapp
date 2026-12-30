@@ -1,5 +1,5 @@
 <template>
-  <v-row justify="center">
+  <v-row class="justify-center">
     <v-col cols="12" md="10" lg="8" xl="7">
       <v-stepper
         ref="stepperRef"
@@ -29,7 +29,7 @@
                 id="booking-step-1"
                 ref="heading1"
                 tabindex="-1"
-                class="text-h6 mb-4"
+                class="text-title-large mb-4"
               >
                 {{ $t("tandem.book") }}
               </h2>
@@ -111,7 +111,7 @@
                     </v-select>
                     <p
                       v-if="slots !== null"
-                      class="text-body-2 text-medium-emphasis mt-2"
+                      class="text-body-medium text-medium-emphasis mt-2"
                     >
                       {{ $t("booking.selectionChanged") }}
                     </p>
@@ -151,7 +151,7 @@
                 id="booking-step-2"
                 ref="heading2"
                 tabindex="-1"
-                class="text-h6 mb-2"
+                class="text-title-large mb-2"
               >
                 {{ $t("slot.available") }}
               </h2>
@@ -181,13 +181,13 @@
                 id="booking-step-3"
                 ref="heading3"
                 tabindex="-1"
-                class="text-h6"
+                class="text-title-large"
               >
                 {{ $t("reservationData") }}
               </h2>
               <p
                 v-if="appointment.selectedDate"
-                class="text-body-1 text-medium-emphasis"
+                class="text-body-large text-medium-emphasis"
               >
                 {{
                   $t("booking.selected", {
@@ -217,7 +217,7 @@
                 id="booking-step-4"
                 ref="heading4"
                 tabindex="-1"
-                class="text-h6 mb-4"
+                class="text-title-large mb-4"
               >
                 {{ $t("dataVerification") }}
               </h2>

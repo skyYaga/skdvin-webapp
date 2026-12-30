@@ -1,7 +1,7 @@
 <template>
   <div>
     <v-card>
-      <v-card-title tag="h2" class="text-h6">
+      <v-card-title tag="h2" class="text-title-large">
         {{ $t("videoflyer.available") }}
       </v-card-title>
       <v-table v-scroll-region="$t('videoflyer.available')">

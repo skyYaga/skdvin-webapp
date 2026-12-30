@@ -4,7 +4,7 @@
     :color="state.color"
     :timeout="state.timeout"
     location="bottom"
-    multi-line
+    min-height="68"
     @update:model-value="(v) => !v && notify.close()"
   >
     <span :role="state.color === 'error' ? 'alert' : 'status'">{{

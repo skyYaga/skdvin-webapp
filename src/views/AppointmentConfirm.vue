@@ -16,7 +16,7 @@
   <ResultPage v-else-if="!getMessage" type="info" :title="$t('almostdone')">
     <!-- eslint-disable-next-line vue/no-v-html -->
     <p v-html="$t('appointment.confirmation.message')" />
-    <p class="text-body-2 text-medium-emphasis mt-4">
+    <p class="text-body-medium text-medium-emphasis mt-4">
       {{ $t("result.spamHint") }}
     </p>
     <template #actions>

@@ -12,13 +12,9 @@ import { BookingPage } from "../support/booking.js";
 import { t } from "../support/ui.js";
 import { adminJumpday, appointment, isoDate } from "../support/data.js";
 
-const KNOWN = {
-  // Vuetify's own month/year button in the date picker: its aria-label
-  // ("Monat wählen") differs from the visible text. Not ours to fix.
-  "admin-jumpdays": ["label-content-name-mismatch"],
-  "admin-appointments": ["label-content-name-mismatch"],
-  "tm-jumpdays": ["label-content-name-mismatch"],
-};
+// Empty since Vuetify 4 fixed the date picker's month/year button
+// (label-content-name-mismatch). Format: { "screen[@viewport]": ["rule-id"] }
+const KNOWN = {};
 
 async function expectAccessible(page, screen, viewport) {
   // let transitions (dialogs, expansion panels) settle

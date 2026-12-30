@@ -614,3 +614,24 @@ test.describe("booking on a phone", () => {
     await expect(page).toHaveURL(/\/de\/appointment\/confirm/);
   });
 });
+
+test.describe("booking requirements box", () => {
+  // 375: phone; 1024: md since Vuetify 4 (narrower column); 1280: lg
+  for (const width of [375, 1024, 1280]) {
+    test(`long words stay inside the box at ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await new BookingPage(page).goto();
+      const box = page.locator(".booking-requirements");
+      await expect(box).toBeVisible();
+      const right =
+        (await box.boundingBox()).x + (await box.boundingBox()).width;
+      for (const item of await box.locator("li span").all()) {
+        const b = await item.boundingBox();
+        expect(b.x + b.width).toBeLessThanOrEqual(right);
+        expect(
+          await item.evaluate((el) => el.scrollWidth <= el.clientWidth),
+        ).toBe(true);
+      }
+    });
+  }
+});

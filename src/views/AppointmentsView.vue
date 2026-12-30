@@ -85,9 +85,12 @@
         class="pt-4"
         :aria-labelledby="`time-${time}`"
       >
-        <h2 :id="`time-${time}`" class="appointment-time text-h5 mb-2">
+        <h2
+          :id="`time-${time}`"
+          class="appointment-time text-headline-small mb-2"
+        >
           {{ time }}
-          <span class="text-body-1 text-medium-emphasis">
+          <span class="text-body-large text-medium-emphasis">
             · {{ tandemsAt(time) }}× {{ $t("tandem.tandem") }}
           </span>
         </h2>

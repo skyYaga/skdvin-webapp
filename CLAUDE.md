@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a Vue 3 web application for managing skydiving tandem jump appointments. It's built with Vite and uses Vuetify 3 for UI components, Auth0 for authentication, and communicates with a backend API. The application is designed to be deployed on Heroku with nginx.
+This is a Vue 3 web application for managing skydiving tandem jump appointments. It's built with Vite and uses Vuetify 4 for UI components, Auth0 for authentication, and communicates with a backend API. The application is designed to be deployed on Heroku with nginx.
 
 ## Common Commands
 
@@ -32,7 +32,7 @@ npx vitest run path/to/test.spec.js
 
 ### Tech Stack
 - **Framework**: Vue 3 with Vue Router 5 and Pinia
-- **UI**: Vuetify 3 (Material Design components)
+- **UI**: Vuetify 4 (Material Design 3): MD3 typography classes (`text-headline-large`, `text-title-large`, `text-body-medium`, ...), CSS-gap grid, breakpoints md 840 / lg 1145 / xl 1545 px. Its CSS sits in cascade layers, so any unlayered app CSS beats it regardless of specificity. `src/styles/reset.css` restores the minimal margin/padding reset v4 dropped. Switch themes with `theme.change(name)` (setting `theme.global.name.value` is deprecated)
 - **Auth**: Auth0 Vue SDK (@auth0/auth0-vue)
 - **HTTP**: Axios for API communication
 - **i18n**: vue-i18n with locales in `src/locales/` (default: German, fallback: English)
@@ -125,6 +125,7 @@ Tests are located in `tests/unit/` and mirror the `src/` structure. Vitest confi
 - Path alias: `@/` → `src/`
 - Test environment: jsdom
 - Test helpers in `tests/unit/helpers/` (mountComponent, mockAuth, mockStores, etc.)
+- `tests/unit/setup.js` mocks `matchMedia`: width queries are evaluated against jsdom's 1024 px (`useDisplay()` resolves breakpoints through them), all others don't match
 - `mountComponent` shallow-mounts by default with all Vuetify components registered: they render as stubs (`<v-text-field-stub>`) with their default slot. Find them with `findComponent({ name: 'VTextField' })` and assert on `.props()`; named/scoped slots (`#activator`, `#append`) need a custom stub
 - Test fixtures in `tests/unit/fixtures/`
 - Auth0 mock at `tests/unit/__mocks__/auth0-vue.js`

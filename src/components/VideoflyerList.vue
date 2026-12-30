@@ -32,7 +32,7 @@
             </template>
             <v-card>
               <v-card-title>
-                <span class="text-h5">{{ formTitle }}</span>
+                <span class="text-headline-small">{{ formTitle }}</span>
               </v-card-title>
 
               <v-card-text>

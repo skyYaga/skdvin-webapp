@@ -112,7 +112,7 @@
     <div class="text-center">
       <v-dialog v-model="showDeletionDialog" width="500">
         <v-card>
-          <v-card-title class="text-h5">
+          <v-card-title class="text-headline-small">
             {{ $t("appointment.delete.question") }}
           </v-card-title>
 

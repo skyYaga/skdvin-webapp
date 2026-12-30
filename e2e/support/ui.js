@@ -78,7 +78,11 @@ export async function pickBirthDate(page, input, iso) {
     .click();
 }
 
-/** A day cell of a Vuetify v-date-picker calendar, by ISO date. */
+/**
+ * The day button of a Vuetify v-date-picker calendar, by ISO date. Vuetify 4
+ * puts data-v-date and the event dots (.v-date-picker-month__events) on the
+ * button inside the day cell.
+ */
 export function calendarDay(scope, iso) {
-  return scope.locator(`.v-date-picker-month__day[data-v-date="${iso}"]`);
+  return scope.locator(`.v-date-picker-month__day-btn[data-v-date="${iso}"]`);
 }

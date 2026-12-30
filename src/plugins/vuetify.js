@@ -1,5 +1,6 @@
 import "@mdi/font/css/materialdesignicons.css";
 import "vuetify/styles";
+import "@/styles/reset.css";
 import { createVuetify } from "vuetify";
 import * as directives from "vuetify/directives";
 import { en, de } from "vuetify/locale";
@@ -207,9 +208,6 @@ export default createVuetify({
     },
   },
   defaults: {
-    VBtn: {
-      style: [{ textTransform: "none" }],
-    },
     VCard: {
       elevation: 2,
     },

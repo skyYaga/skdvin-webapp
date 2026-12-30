@@ -85,7 +85,20 @@ export default defineConfig(({ mode }) => ({
     // packages share the same module instances.
     include: process.env.VITEST
       ? ["vue-router", "vuetify", "luxon"]
-      : ["vue", "vue-router", "vuetify", "luxon", "axios"],
+      : [
+          "vue",
+          "vue-router",
+          "vuetify",
+          "luxon",
+          "axios",
+          // Vuetify 4 upgrade guide: keeps a single useStack instance in dev,
+          // otherwise overlays inside a dialog can open behind it
+          "vuetify/components/VOverlay",
+          "vuetify/components/VDialog",
+          "vuetify/components/VMenu",
+          "vuetify/components/VSelect",
+          "vuetify/components/VTooltip",
+        ],
   },
   test: {
     globals: true,

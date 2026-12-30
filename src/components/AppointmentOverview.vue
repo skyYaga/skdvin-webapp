@@ -4,7 +4,7 @@
     :class="`appointment-card--${state.toLowerCase()}`"
   >
     <v-card-item>
-      <v-card-title class="text-subtitle-1 font-weight-bold text-wrap">
+      <v-card-title class="text-body-large font-weight-bold text-wrap">
         <router-link
           class="appointment-link"
           :to="{
@@ -28,7 +28,7 @@
       <p v-if="appointment.handcam > 0">
         {{ appointment.handcam }}x {{ $t("handcam.handcam") }}
       </p>
-      <p v-if="appointment.note" class="appointment-note text-body-2 mt-2">
+      <p v-if="appointment.note" class="appointment-note text-body-medium mt-2">
         <v-icon icon="mdi-note-text-outline" size="small" aria-hidden="true" />
         {{ appointment.note }}
       </p>
@@ -84,7 +84,7 @@ const customerName = computed(() =>
 }
 
 .appointment-note {
-  background: rgba(var(--v-theme-warning), 0.08);
+  background: color-mix(in srgb, rgb(var(--v-theme-warning)) 8%, transparent);
   border-radius: 4px;
   padding: 4px 8px;
   white-space: pre-line;

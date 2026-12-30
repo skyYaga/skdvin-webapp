@@ -1,6 +1,6 @@
 <template>
   <v-container class="py-8">
-    <v-row justify="center">
+    <v-row class="justify-center">
       <v-col cols="12" sm="10" md="8" lg="6">
         <v-card
           class="text-center pa-6 result-page"
@@ -23,11 +23,11 @@
             class="mb-4"
             aria-hidden="true"
           />
-          <h1 ref="headingRef" class="text-h5 mb-3" tabindex="-1">
+          <h1 ref="headingRef" class="text-headline-small mb-3" tabindex="-1">
             {{ title }}
           </h1>
           <div
-            class="text-body-1"
+            class="text-body-large"
             :role="type === 'error' ? 'alert' : undefined"
             aria-live="polite"
           >

@@ -7,10 +7,13 @@
     <v-container class="welcome-hero__content">
       <v-row>
         <v-col cols="12" md="8" lg="6">
-          <h1 id="welcome-title" class="text-h4 font-weight-medium mb-3">
+          <h1
+            id="welcome-title"
+            class="text-headline-large font-weight-medium mb-3"
+          >
             {{ $t("welcome.title", { name: dropzone.name }) }}
           </h1>
-          <p class="text-body-1">
+          <p class="text-body-large">
             <i18n-t keypath="welcome.message">
               <template #mail>
                 <a :href="'mailto:' + dropzone.email">{{ dropzone.email }}</a>

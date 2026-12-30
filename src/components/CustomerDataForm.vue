@@ -2,7 +2,7 @@
   <div>
     <v-form ref="form" v-model="valid">
       <v-container class="px-0">
-        <h3 class="text-subtitle-1 font-weight-bold mb-2">
+        <h3 class="text-body-large font-weight-bold mb-2">
           {{ $t("contactData") }}
         </h3>
         <v-row>
