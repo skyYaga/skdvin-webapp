@@ -243,5 +243,3 @@ onMounted(async () => {
   authorized.value = true;
 });
 </script>
-
-<style lang="scss" scoped></style>
