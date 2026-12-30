@@ -15,7 +15,9 @@ if [ -z "$base" ]; then
   [ -n "$asset" ] || { echo "no build in dist/: run npm run build" >&2; exit 1; }
   port=8787
   log=$(mktemp)
-  WRANGLER_SEND_METRICS=false npx wrangler dev --ip 127.0.0.1 --port "$port" >"$log" 2>&1 &
+  # The installed wrangler (npm ci), never one npx would fetch
+  [ -x node_modules/.bin/wrangler ] || { echo "wrangler missing: run npm ci" >&2; exit 1; }
+  WRANGLER_SEND_METRICS=false node_modules/.bin/wrangler dev --ip 127.0.0.1 --port "$port" >"$log" 2>&1 &
   pid=$!
   trap 'kill "$pid" 2>/dev/null || true; rm -f "$log"' EXIT
   base="http://127.0.0.1:$port"
