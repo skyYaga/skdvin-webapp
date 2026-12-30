@@ -31,7 +31,7 @@ npx vitest run path/to/test.spec.js
 ## Architecture
 
 ### Tech Stack
-- **Framework**: Vue 3 with Vue Router 4 and Pinia
+- **Framework**: Vue 3 with Vue Router 5 and Pinia
 - **UI**: Vuetify 3 (Material Design components)
 - **Auth**: Auth0 Vue SDK (@auth0/auth0-vue)
 - **HTTP**: Axios for API communication
@@ -71,7 +71,7 @@ npx vitest run path/to/test.spec.js
 ### Key Architectural Patterns
 
 #### Routing with i18n
-All routes are prefixed with `/:lang` (e.g., `/de/home`, `/en/appointments`). The router enforces available locales and redirects invalid locales to German. Routes use lazy loading for code splitting.
+All routes are prefixed with `/:lang` (e.g., `/de/home`, `/en/appointments`). The router enforces available locales and redirects invalid locales to German. Routes use lazy loading for code splitting. Guards return their result (`true`/`false`/a location) instead of calling `next`, which Vue Router 5 deprecates. The `/:lang` guard only runs when that record is entered (page load, or coming from outside it), not on a `/de/...` → `/en/...` push: `LocaleChanger` sets the locale itself.
 
 #### Authentication Flow
 - Auth0 handles authentication via redirect

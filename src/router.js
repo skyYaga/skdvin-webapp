@@ -12,18 +12,19 @@ const router = createRouter({
     {
       path: "/:lang",
       component: RouterView,
-      beforeEnter(to, from, next) {
+      // return values instead of next(): next is deprecated in vue-router 5
+      beforeEnter(to) {
         const lang = to.params.lang;
-        if (!i18n.global.availableLocales.includes(lang)) return next("de");
+        if (!i18n.global.availableLocales.includes(lang)) return "/de";
         if (i18n.global.locale.value !== lang) {
           i18n.global.locale.value = lang;
         }
-        return next();
       },
       children: [
         {
           path: "",
-          redirect: () => "/" + i18n.global.locale.value + "/home",
+          // from the path: redirects resolve before the guard above sets the locale
+          redirect: (to) => `/${to.params.lang}/home`,
         },
         {
           path: "home",
