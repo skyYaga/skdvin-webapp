@@ -24,9 +24,17 @@
   "env": {
     "production": {
       "name": "skdvin-webapp-prod",
-      // Explicit: environments inherit the top-level routes. Prod gets
-      // hassfurt.mydropz.one at its cutover from Heroku.
-      "routes": [],
+      // A Worker route, not a Custom Domain (environments inherit the
+      // top-level routes, so this must stay explicit). It only takes effect
+      // while the DNS record hassfurt is proxied (orange); the zone's
+      // Universal SSL certificate (*.mydropz.one) covers it. Cutover from
+      // Heroku: switch the record to proxied. Rollback: back to DNS only.
+      "routes": [
+        { "pattern": "hassfurt.mydropz.one/*", "zone_name": "mydropz.one" },
+      ],
+      // workers.dev to test a deploy before the cutover; no PR previews
+      "workers_dev": true,
+      "preview_urls": false,
     },
   },
 }
