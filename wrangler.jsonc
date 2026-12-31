@@ -15,9 +15,15 @@
   },
   // Nothing worth logging: static asset requests aren't logged anyway.
   "observability": { "enabled": false },
+  // Cloudflare creates the DNS record and the certificate. workers.dev stays
+  // on: PR previews live there.
+  "routes": [{ "pattern": "uat.hassfurt.mydropz.one", "custom_domain": true }],
   "env": {
     "production": {
       "name": "skdvin-webapp-prod",
+      // Explicit: environments inherit the top-level routes. Prod gets
+      // hassfurt.mydropz.one at its cutover from Heroku.
+      "routes": [],
     },
   },
 }

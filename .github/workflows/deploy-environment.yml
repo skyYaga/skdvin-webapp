@@ -88,9 +88,13 @@ jobs:
               | .preview_alias_url // .preview_url // empty' "$WRANGLER_OUTPUT_FILE_PATH" | tail -1)
           else
             node_modules/.bin/wrangler deploy "${args[@]}" --message "$message"
-            url=$(jq -r 'select(.type == "deploy") | .targets[]?
+            # Targets: the custom domain ("host (custom domain)") and workers.dev.
+            # Check the custom domain if there is one.
+            targets=$(jq -r 'select(.type == "deploy") | .targets[]?
               | if type == "object" then (.url // .pattern // empty) else . end' \
-              "$WRANGLER_OUTPUT_FILE_PATH" | head -1)
+              "$WRANGLER_OUTPUT_FILE_PATH" | sed 's/ (.*)$//')
+            url=$(grep -v 'workers\.dev' <<<"$targets" | head -1 || true)
+            url=${url:-$(head -1 <<<"$targets")}
           fi
           if [[ -z "$url" ]]; then
             echo "::error::wrangler reported no URL"

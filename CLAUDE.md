@@ -145,7 +145,8 @@ The app is configured for Heroku deployment:
 
 ### Cloudflare (in preparation, replaces Heroku)
 Evaluation and migration plan: `~/.claude/plans/hosting-evaluation-webapp.md`. Until the cutover Heroku serves both environments and both setups are kept in sync.
-- Cloudflare Workers static assets: `wrangler.jsonc` (UAT `skdvin-webapp-uat`, `--env production` → `skdvin-webapp-prod`)
+- Cloudflare Workers static assets: `wrangler.jsonc` (UAT `skdvin-webapp-uat` on `uat.hassfurt.mydropz.one` + workers.dev, `--env production` → `skdvin-webapp-prod`, no custom domain until its cutover: `routes` must stay explicit there, environments inherit the top-level ones)
+- DNS: zone `mydropz.one` on Cloudflare since 2026-12-31 (Hetzner zone kept as rollback); Heroku hostnames `hassfurt`/`api.hassfurt` are DNS only (grey)
 - `dist/_headers` is generated at build time by the plugin in `vite.config.js` from `config/security-headers.js`: the CSP lists only this build's `VITE_API`, `VITE_AUTH0_DOMAIN` and Sentry DSN, so a CSP change goes there (and, until the cutover, into `config/nginx.conf.erb`)
 - `worker/index.js` runs only when no file matches: client-side routes get `index.html`, missing `/assets/*` a 404 (not `not_found_handling: single-page-application`, which would answer missing assets with HTML that `/assets/*` caching keeps for a year)
 - `config/check-headers.sh` checks it in `wrangler dev` (CI build job) or, with a URL, a deployed site
