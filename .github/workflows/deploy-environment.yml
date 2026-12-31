@@ -68,9 +68,11 @@ jobs:
       - name: Deploy to Cloudflare
         id: wrangler
         run: |
+          # run steps use `bash -e` without pipefail: wrangler | tee must fail
+          set -o pipefail
           # --env "": the top level (UAT), explicitly
           args=(--env "$WRANGLER_ENV")
-          message="${GITHUB_SHA::12} ${GITHUB_REF_NAME}"
+          message="${GITHUB_SHA::12} ${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
           if [[ -n "$PREVIEW_ALIAS" ]]; then
             log="$RUNNER_TEMP/wrangler.log"
             if ! node_modules/.bin/wrangler versions upload "${args[@]}" \
