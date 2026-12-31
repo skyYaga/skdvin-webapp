@@ -97,7 +97,13 @@ jobs:
             url=${url:-$(head -1 <<<"$targets")}
           fi
           if [[ -z "$url" ]]; then
-            echo "::error::wrangler reported no URL"
+            if [[ -n "$PREVIEW_ALIAS" ]]; then
+              # workers_dev/preview_urls are triggers: a version upload uses the
+              # live Worker's, which only `wrangler deploy` (from main) changes
+              echo "::error::no preview URL: the live UAT Worker has preview URLs or workers.dev off (wrangler.jsonc workers_dev/preview_urls take effect with the next deploy from main)"
+            else
+              echo "::error::wrangler reported no URL"
+            fi
             cat "$WRANGLER_OUTPUT_FILE_PATH"
             exit 1
           fi
