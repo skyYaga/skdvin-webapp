@@ -47,7 +47,9 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
+      # No dependency needs its install scripts (esbuild and workerd ship
+      # their binaries as optional packages)
+      - run: npm ci --ignore-scripts
 
       - name: Build
         run: npm run build
@@ -66,12 +68,20 @@ jobs:
       - name: Deploy to Cloudflare
         id: wrangler
         run: |
-          args=()
-          if [[ -n "$WRANGLER_ENV" ]]; then args+=(--env "$WRANGLER_ENV"); fi
+          # --env "": the top level (UAT), explicitly
+          args=(--env "$WRANGLER_ENV")
           message="${GITHUB_SHA::12} ${GITHUB_REF_NAME}"
           if [[ -n "$PREVIEW_ALIAS" ]]; then
-            node_modules/.bin/wrangler versions upload "${args[@]}" \
-              --preview-alias "$PREVIEW_ALIAS" --message "$message"
+            log="$RUNNER_TEMP/wrangler.log"
+            if ! node_modules/.bin/wrangler versions upload "${args[@]}" \
+              --preview-alias "$PREVIEW_ALIAS" --message "$message" 2>&1 | tee "$log"; then
+              # A preview needs the Worker: the first deploy to UAT creates it
+              if grep -q "does not yet exist" "$log"; then
+                echo "::notice::No preview: the UAT Worker does not exist until the first deploy from main"
+                exit 0
+              fi
+              exit 1
+            fi
             url=$(jq -r 'select(.type == "version-upload")
               | .preview_alias_url // .preview_url // empty' "$WRANGLER_OUTPUT_FILE_PATH" | tail -1)
           else
@@ -96,6 +106,7 @@ jobs:
           PREVIEW_ALIAS: ${{ inputs.preview-alias }}
 
       - name: Wait until the new version answers
+        if: steps.wrangler.outputs.url != ''
         run: |
           for _ in $(seq 30); do
             curl -sf -o /dev/null "$URL/" && exit 0
@@ -107,16 +118,17 @@ jobs:
           URL: ${{ steps.wrangler.outputs.url }}
 
       # Caching, security headers, SPA fallback, 404 for missing assets
-      - run: config/check-headers.sh "$URL"
+      - if: steps.wrangler.outputs.url != ''
+        run: config/check-headers.sh "$URL"
         env:
           URL: ${{ steps.wrangler.outputs.url }}
 
       # Read-only Playwright smoke tests against the real API. Off until the
       # API allows this origin (CORS): set the Environment variable
       # SMOKE_TESTS=true then.
-      - if: vars.SMOKE_TESTS == 'true'
+      - if: vars.SMOKE_TESTS == 'true' && steps.wrangler.outputs.url != ''
         run: npm run playwright:install
-      - if: vars.SMOKE_TESTS == 'true'
+      - if: vars.SMOKE_TESTS == 'true' && steps.wrangler.outputs.url != ''
         run: npm run test:e2e:smoke
         env:
           E2E_BASE_URL: ${{ steps.wrangler.outputs.url }}

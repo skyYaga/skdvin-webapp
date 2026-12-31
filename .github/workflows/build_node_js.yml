@@ -90,6 +90,7 @@ jobs:
 
   preview-comment:
     needs: preview
+    if: needs.preview.outputs.url != ''
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write
