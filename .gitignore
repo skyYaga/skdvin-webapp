@@ -28,3 +28,6 @@ jsconfig.json
 /blob-report/
 /playwright/.cache/
 /dist-e2e/
+
+# Wrangler (wrangler dev state, config/check-headers.sh)
+/.wrangler/

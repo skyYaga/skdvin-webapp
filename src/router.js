@@ -3,6 +3,10 @@ import HomeView from "./views/HomeView.vue";
 import { authGuard } from "./auth/authGuard";
 import i18n from "./i18n.js";
 import RouterView from "./components/RouterView";
+import {
+  isStaleChunkError,
+  reloadForStaleChunk,
+} from "./shared/stale-chunk.js";
 
 const parseProps = (r) => ({ id: parseInt(r.params.id) });
 
@@ -119,14 +123,12 @@ const router = createRouter({
   },
 });
 
-router.onError((error) => {
+// A lazy route of an older deploy is gone: load the target page anew
+router.onError((error, to) => {
   console.error(error);
-  if (
-    /ChunkLoadError:.*failed./i.test(error.message) ||
-    /Loading.*chunk.*failed./i.test(error.message)
-  ) {
+  if (isStaleChunkError(error)) {
     console.error("Reloading Window...");
-    window.location.reload();
+    reloadForStaleChunk(to?.fullPath);
   }
 });
 
