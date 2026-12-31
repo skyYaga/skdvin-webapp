@@ -98,7 +98,7 @@ jobs:
       - run: |
           gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --edit-last --create-if-none --body "**Cloudflare preview** (UAT configuration): $URL
 
-          Commit ${HEAD_SHA::12}. Login and API calls only work there once Auth0 and the API allow this origin."
+          Commit ${HEAD_SHA::12}. The API acc allows preview origins (CORS), so pages with data work; login doesn't, since Auth0 only knows the UAT origins."
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}

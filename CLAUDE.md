@@ -20,7 +20,7 @@ npm test             # Run unit tests once (vitest run)
 npm run test:unit    # Run unit tests in watch mode
 npm run test:e2e     # Playwright e2e tests (mocked API, fake Auth0; builds with --mode e2e)
 npm run test:e2e:ui  # Same, in Playwright's UI mode
-npm run test:e2e:smoke  # Read-only smoke tests against UAT (or E2E_BASE_URL)
+npm run test:e2e:smoke  # Read-only smoke tests against UAT, uat.hassfurt.mydropz.one (or E2E_BASE_URL)
 ```
 
 ### Single Test Execution
@@ -143,14 +143,14 @@ The app is configured for Heroku deployment:
 - `config/nginx.conf.erb` holds the Content-Security-Policy: new API/Auth0/Sentry hosts must be added to `connect-src`/`frame-src`
 - nginx caches `/assets/` (hashed) for a year and revalidates `index.html`; security headers live in one ERB variable because a location with its own `add_header` inherits none. `config/check-nginx.sh` (CI build job) serves `dist/` with the real config in Docker and checks the headers
 
-### Cloudflare (in preparation, replaces Heroku)
-Evaluation and migration plan: `~/.claude/plans/hosting-evaluation-webapp.md`. Until the cutover Heroku serves both environments and both setups are kept in sync.
+### Cloudflare (replaces Heroku)
+Evaluation and migration plan: `~/.claude/plans/hosting-evaluation-webapp.md`. **UAT runs on Cloudflare** (`https://uat.hassfurt.mydropz.one`) since 2026-12-31; the Heroku app `skdvin-webapp-acc` no longer auto-deploys. **Prod still runs on Heroku** (`skdvin-webapp-prod`, `hassfurt.mydropz.one`) until its cutover, so `config/nginx.conf.erb` and `check-nginx.sh` stay until then and CSP changes go into both.
 - Cloudflare Workers static assets: `wrangler.jsonc` (UAT `skdvin-webapp-uat` on `uat.hassfurt.mydropz.one` + workers.dev, `--env production` → `skdvin-webapp-prod`, no custom domain until its cutover: `routes` must stay explicit there, environments inherit the top-level ones)
 - DNS: zone `mydropz.one` on Cloudflare since 2026-12-31 (Hetzner zone kept as rollback); Heroku hostnames `hassfurt`/`api.hassfurt` are DNS only (grey)
 - `dist/_headers` is generated at build time by the plugin in `vite.config.js` from `config/security-headers.js`: the CSP lists only this build's `VITE_API`, `VITE_AUTH0_DOMAIN` and Sentry DSN, so a CSP change goes there (and, until the cutover, into `config/nginx.conf.erb`)
 - `worker/index.js` runs only when no file matches: client-side routes get `index.html`, missing `/assets/*` a 404 (not `not_found_handling: single-page-application`, which would answer missing assets with HTML that `/assets/*` caching keeps for a year)
 - `config/check-headers.sh` checks it in `wrangler dev` (CI build job) or, with a URL, a deployed site
-- Deploys (`.github/workflows/deploy-environment.yml`, reusable): builds with the `VITE_*` variables of a GitHub Environment (`uat`, `production`; secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `SENTRY_AUTH_TOKEN`), deploys with wrangler, runs `check-headers.sh` against the URL, and the smoke suite if the Environment variable `SMOKE_TESTS` is `true` (off until the API allows the Cloudflare origins via CORS)
+- Deploys (`.github/workflows/deploy-environment.yml`, reusable): builds with the `VITE_*` variables of a GitHub Environment (`uat`, `production`; secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `SENTRY_AUTH_TOKEN`), deploys with wrangler, runs `check-headers.sh` against the URL, and the smoke suite if the Environment variable `SMOKE_TESTS` is `true` (`true` in `uat`: the API acc allows the Cloudflare origins via `SKDVIN_CORS_ALLOWED_ORIGINS`, PR previews included)
   - PRs (not forks/Dependabot): preview version `pr-<n>` after `build` + `e2e`, URL as PR comment
   - push to `main`: UAT (`skdvin-webapp-uat`), Sentry project `webapp-acc`
   - prod: `deploy-production.yml` by hand (Actions tab), Environment `production` needs approval and allows only `main`; Sentry project `webapp-prod`. Rollback: `npx wrangler rollback --env production` or the dashboard
