@@ -29,7 +29,8 @@ export function sentryEndpoints(dsn) {
   } catch {
     return null;
   }
-  const project = url.pathname.replace(/^\/+|\/+$/g, "");
+  // "/5219798" → "5219798" (no regex: Sonar S8786, backtracking)
+  const project = url.pathname.split("/").filter(Boolean).join("/");
   if (!url.username || !project) return null;
   return {
     origin: url.origin,
@@ -84,14 +85,14 @@ export function securityHeaders(env) {
  *   "! Cache-Control" drops the no-cache inherited from the /* rule.
  */
 export function headersFile(env) {
-  const lines = ["/*"];
-  for (const [name, value] of securityHeaders(env)) {
-    lines.push(`  ${name}: ${value}`);
-  }
-  lines.push("  Cache-Control: no-cache");
-  lines.push("/assets/*");
-  lines.push("  ! Cache-Control");
-  lines.push("  Cache-Control: public, max-age=31536000, immutable");
+  const lines = [
+    "/*",
+    ...securityHeaders(env).map(([name, value]) => `  ${name}: ${value}`),
+    "  Cache-Control: no-cache",
+    "/assets/*",
+    "  ! Cache-Control",
+    "  Cache-Control: public, max-age=31536000, immutable",
+  ];
   return lines.join("\n") + "\n";
 }
 
