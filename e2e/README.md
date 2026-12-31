@@ -3,7 +3,7 @@
 | Suite | Folder | Runs against | Command |
 |-------|--------|--------------|---------|
 | mocked | `e2e/mocked/` | `vite build --mode e2e` served on :4173, `/api` mocked in the browser | `npm run test:e2e` (CI) |
-| smoke | `e2e/smoke/` | a real deployment, read-only (`E2E_BASE_URL`, default UAT) | `npm run test:e2e:smoke` |
+| smoke | `e2e/smoke/` | a real deployment, read-only (`E2E_BASE_URL`, default UAT `https://uat.hassfurt.mydropz.one`) | `npm run test:e2e:smoke`; also after every Cloudflare deploy whose GitHub Environment has `SMOKE_TESTS=true` |
 
 First time: `npm run playwright:install`. Debug with `npm run test:e2e:ui` or
 `npx playwright show-trace test-results/<test>/trace.zip`.

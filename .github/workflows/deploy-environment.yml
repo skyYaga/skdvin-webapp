@@ -138,9 +138,9 @@ jobs:
         env:
           URL: ${{ steps.wrangler.outputs.url }}
 
-      # Read-only Playwright smoke tests against the real API. Off until the
-      # API allows this origin (CORS): set the Environment variable
-      # SMOKE_TESTS=true then.
+      # Read-only Playwright smoke tests against the real API, if the
+      # Environment variable SMOKE_TESTS is true (the API must allow this
+      # origin via CORS; on for uat since 2026-12-31).
       - if: vars.SMOKE_TESTS == 'true' && steps.wrangler.outputs.url != ''
         run: npm run playwright:install
       - if: vars.SMOKE_TESTS == 'true' && steps.wrangler.outputs.url != ''

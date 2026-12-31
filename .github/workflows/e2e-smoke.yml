@@ -9,7 +9,7 @@ on:
       base_url:
         description: App URL to test
         required: false
-        default: https://skdvin-webapp-acc.herokuapp.com
+        default: https://uat.hassfurt.mydropz.one
 
 permissions:
   contents: read

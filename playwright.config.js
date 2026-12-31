@@ -37,8 +37,7 @@ export default defineConfig({
       retries: 1,
       use: {
         ...devices["Desktop Chrome"],
-        baseURL:
-          process.env.E2E_BASE_URL || "https://skdvin-webapp-acc.herokuapp.com",
+        baseURL: process.env.E2E_BASE_URL || "https://uat.hassfurt.mydropz.one",
       },
     },
   ],
