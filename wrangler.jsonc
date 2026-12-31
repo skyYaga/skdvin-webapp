@@ -15,9 +15,12 @@
   },
   // Nothing worth logging: static asset requests aren't logged anyway.
   "observability": { "enabled": false },
-  // Cloudflare creates the DNS record and the certificate. workers.dev stays
-  // on: PR previews live there.
+  // Cloudflare creates the DNS record and the certificate.
   "routes": [{ "pattern": "uat.hassfurt.mydropz.one", "custom_domain": true }],
+  // Explicit: with routes set, wrangler turns workers.dev off by default, and
+  // the PR previews (pr-<n>-<name>.<subdomain>.workers.dev) with it.
+  "workers_dev": true,
+  "preview_urls": true,
   "env": {
     "production": {
       "name": "skdvin-webapp-prod",
