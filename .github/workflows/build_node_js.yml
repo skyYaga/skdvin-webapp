@@ -70,3 +70,50 @@ jobs:
       - uses: actions/dependency-review-action@v5
         with:
           fail-on-severity: high
+
+  # Cloudflare preview of the PR with the UAT configuration (not for forks
+  # and Dependabot: they get no Environment secrets). URL comes as a PR comment.
+  preview:
+    needs: [build, e2e]
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    concurrency:
+      group: preview-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    uses: ./.github/workflows/deploy-environment.yml
+    with:
+      environment: uat
+      preview-alias: pr-${{ github.event.pull_request.number }}
+    secrets: inherit
+
+  preview-comment:
+    needs: preview
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - run: |
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --edit-last --create-if-none --body "**Cloudflare preview** (UAT configuration): $URL
+
+          Commit ${HEAD_SHA::12}. Login and API calls only work there once Auth0 and the API allow this origin."
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          URL: ${{ needs.preview.outputs.url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+
+  # Every push to main goes to UAT on Cloudflare (Heroku UAT keeps
+  # auto-deploying until the cutover)
+  deploy-uat:
+    needs: [build, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    concurrency:
+      group: deploy-uat
+      cancel-in-progress: false
+    uses: ./.github/workflows/deploy-environment.yml
+    with:
+      environment: uat
+      sentry-project: webapp-acc
+    secrets: inherit

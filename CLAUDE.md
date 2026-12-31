@@ -149,3 +149,8 @@ Evaluation and migration plan: `~/.claude/plans/hosting-evaluation-webapp.md`. U
 - `dist/_headers` is generated at build time by the plugin in `vite.config.js` from `config/security-headers.js`: the CSP lists only this build's `VITE_API`, `VITE_AUTH0_DOMAIN` and Sentry DSN, so a CSP change goes there (and, until the cutover, into `config/nginx.conf.erb`)
 - `worker/index.js` runs only when no file matches: client-side routes get `index.html`, missing `/assets/*` a 404 (not `not_found_handling: single-page-application`, which would answer missing assets with HTML that `/assets/*` caching keeps for a year)
 - `config/check-headers.sh` checks it in `wrangler dev` (CI build job) or, with a URL, a deployed site
+- Deploys (`.github/workflows/deploy-environment.yml`, reusable): builds with the `VITE_*` variables of a GitHub Environment (`uat`, `production`; secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `SENTRY_AUTH_TOKEN`), deploys with wrangler, runs `check-headers.sh` against the URL, and the smoke suite if the Environment variable `SMOKE_TESTS` is `true` (off until the API allows the Cloudflare origins via CORS)
+  - PRs (not forks/Dependabot): preview version `pr-<n>` after `build` + `e2e`, URL as PR comment
+  - push to `main`: UAT (`skdvin-webapp-uat`), Sentry project `webapp-acc`
+  - prod: `deploy-production.yml` by hand (Actions tab), Environment `production` needs approval and allows only `main`; Sentry project `webapp-prod`. Rollback: `npx wrangler rollback --env production` or the dashboard
+- Sentry release `skdvin-webapp@<sha>` with source maps only in deploy builds (`SENTRY_AUTH_TOKEN` set): hidden maps, uploaded and deleted (`sentryRelease()` in `vite.config.js`)

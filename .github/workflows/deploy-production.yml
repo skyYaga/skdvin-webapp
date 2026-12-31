@@ -1,0 +1,27 @@
+# Deploys main to production (Cloudflare Worker skdvin-webapp-prod).
+# Started by hand from the Actions tab; the GitHub Environment "production"
+# asks for approval and only allows main.
+# Rollback: `npx wrangler rollback --env production` or Cloudflare dashboard →
+# Workers → skdvin-webapp-prod → Deployments.
+
+name: Deploy production
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  production:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/deploy-environment.yml
+    with:
+      environment: production
+      wrangler-env: production
+      sentry-project: webapp-prod
+    secrets: inherit
