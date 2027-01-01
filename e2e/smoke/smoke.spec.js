@@ -95,9 +95,12 @@ test.describe("mock data matches the real API", () => {
       },
     );
     expect(res.status()).toBe(200);
-    const real = (await res.json()).payload;
-    expect(Array.isArray(real)).toBe(true);
-    if (real.length) expect(keys(real[0])).toEqual(keys(data.slots()[0]));
+    const body = await res.json();
+    // No free slots (e.g. no upcoming jumpday): success false, payload null
+    if (!body.success && body.payload === null) return;
+    expect(Array.isArray(body.payload)).toBe(true);
+    if (body.payload.length)
+      expect(keys(body.payload[0])).toEqual(keys(data.slots()[0]));
   });
 });
 

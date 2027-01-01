@@ -31,7 +31,7 @@ violations. Violations already scheduled for a later fix are listed in its `KNOW
 also fails when a listed violation no longer occurs.
 
 Mock payloads follow the API's OpenAPI schemas
-(https://skdvin-api-acc.herokuapp.com/docs/api-docs). The smoke suite's
+(https://skdvin-api-uat.fly.dev/docs/api-docs). The smoke suite's
 "mock data matches the real API" tests compare field names of live public responses
 with `support/data.js`, so drift shows up when the smoke suite runs. Set `E2E_API_URL`
 if the API can't be found from the app's own requests.
