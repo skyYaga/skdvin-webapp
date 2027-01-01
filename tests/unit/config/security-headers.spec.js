@@ -10,7 +10,7 @@ import {
 const dsn =
   "https://9d3f0ac6e237457099e846b977f69d69@o381189.ingest.sentry.io/5219798";
 const uat = {
-  api: "https://skdvin-api-acc.herokuapp.com/api",
+  api: "https://skdvin-api-uat.fly.dev/api",
   auth0Domain: "skdvin-dev.eu.auth0.com",
   sentryDsn: dsn,
 };
@@ -37,7 +37,7 @@ describe("contentSecurityPolicy", () => {
     expect(contentSecurityPolicy(uat)).toBe(
       "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; " +
         "font-src 'self'; script-src 'self'; " +
-        "connect-src https://skdvin-api-acc.herokuapp.com https://skdvin-dev.eu.auth0.com https://o381189.ingest.sentry.io; " +
+        "connect-src https://skdvin-api-uat.fly.dev https://skdvin-dev.eu.auth0.com https://o381189.ingest.sentry.io; " +
         "frame-src 'self' https://skdvin-dev.eu.auth0.com; " +
         "report-uri https://o381189.ingest.sentry.io/api/5219798/security/?sentry_key=9d3f0ac6e237457099e846b977f69d69",
     );
@@ -53,7 +53,7 @@ describe("contentSecurityPolicy", () => {
       "connect-src https://api.hassfurt.mydropz.one https://skdvin-prod.eu.auth0.com https://o381189.ingest.sentry.io;",
     );
     expect(csp).toContain("frame-src 'self' https://skdvin-prod.eu.auth0.com;");
-    expect(csp).not.toMatch(/skdvin-dev|skdvin-api-acc/);
+    expect(csp).not.toMatch(/skdvin-dev|skdvin-api-uat/);
   });
 
   it("allows the own origin for a relative API path", () => {

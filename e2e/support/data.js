@@ -1,6 +1,6 @@
 /**
  * Default backend payloads for the mocked e2e suite, shaped after the API's
- * OpenAPI schemas (https://skdvin-api-acc.herokuapp.com/docs/api-docs).
+ * OpenAPI schemas (https://skdvin-api-uat.fly.dev/docs/api-docs).
  * Dates are relative to today so the tests never go stale.
  */
 import { DateTime } from "luxon";
